@@ -148,14 +148,18 @@
       return /jeans|denim/i.test(pants.name)?'Jeans':pants.name;
     }
     if(ui.group==='outer'){
+      if(pieces.some(piece=>/\b(?:overcoat|topcoat|coat|parka|trench)\b/i.test(piece.name)))return 'Coats';
       const layer=pieces.find(piece=>['Blazers','Outerwear'].includes(V.pieceKind(piece)))
         ||pieces.find(piece=>V.pieceKind(piece)==='Knitwear');
       if(!layer)return 'No outer layer';
+      if(/vest|waistcoat/i.test(layer.name))return 'Vests';
       if(V.pieceKind(layer)==='Blazers')return 'Blazers';
+      if(/leather|suede/i.test(layer.name))return 'Leather & suede';
       if(/overshirt|shirt jacket/i.test(layer.name))return 'Overshirts';
-      if(/vest/i.test(layer.name))return 'Vests';
-      if(/cardigan/i.test(layer.name))return 'Cardigans';
-      return V.pieceKind(layer)==='Knitwear'?'Sweaters':'Jackets';
+      if(V.pieceKind(layer)!=='Knitwear')return 'Other jackets';
+      if(/quarter[- ]zip|cardigan/i.test(layer.name))return 'Quarter-zips & cardigans';
+      if(/turtleneck/i.test(layer.name))return 'Turtlenecks';
+      return 'Crewnecks & V-necks';
     }
     const top=pieces.find(piece=>['Tees & polos','Shirts'].includes(V.pieceKind(piece)));
     if(!top)return 'No shirt layer';
@@ -175,7 +179,7 @@
     const heading=`<div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">${esc(title)}</h2>${viewControls()}</div>`;
     const tiles=list=>list.map(c=>card(c,{needs})).join('');
     if(open)return `${heading}<div class="v5-pad"><button class="v5-link" type="button" data-action="group-back">‹ All groups</button></div><div class="v5-grid">${tiles(open)}</div>`;
-    const names=[...groups.keys()].sort((a,b)=>Number(b==='Jeans')-Number(a==='Jeans')||a.localeCompare(b));
+    const names=[...groups.keys()].sort((a,b)=>Number(b==='Jeans')-Number(a==='Jeans')||Number(a==='No outer layer')-Number(b==='No outer layer')||a.localeCompare(b));
     return heading+names.map(name=>{
       const entries=groups.get(name),count=entries.length;
       return `<section class="v5-favs v5-look-group"><div class="v5-row-head">
