@@ -3,17 +3,18 @@
    classic app uses (fitsWishlistPieces): on owned pieces it reads as a favorite, on missing ones as
    a wish. */
 (()=>{
-  const V=window.FITS_V5,D=window.FITS_DATA,root=document.getElementById('root');
+  const V=window.FITS_V5,D=window.FITS_DATA,S=window.FITS_SWAPS,root=document.getElementById('root');
   if(!V||!D||!root)return;
   const esc=V.esc,params=new URLSearchParams(location.search);
   // Older links opened a piece inside Wardrobe (wardrobe.html?piece=id); pieces have their own page now.
   if(params.get('piece')){location.replace(V.pieceHref(params.get('piece')));return}
+  const editOnEntry=params.get('edit')==='1';
   const ui={
     tab:params.get('status')==='missing'?'missing':(sessionStorage.getItem('fitsV5WardTab')||'owned'),
-    kind:sessionStorage.getItem('fitsV5WardKind')||'All',
+    kind:editOnEntry?'All':sessionStorage.getItem('fitsV5WardKind')||'All',
     view:params.get('view')==='hidden'?'hidden':'main',
-    rowAll:false,
-    editing:false,edits:new Map()
+    rowAll:false,showSuggestions:false,
+    editing:editOnEntry,edits:new Map()
   };
 
   const ICON={
@@ -35,6 +36,7 @@
     eyeOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.1 6.1C3.6 7.8 2.5 12 2.5 12s3.5 7 9.5 7a9.7 9.7 0 0 0 4.2-1"/></svg>',
     chevron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
     back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
+    chain:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 13a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-2 2m3 5a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l2-2"/></svg>',
     check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>'
   };
 
@@ -43,8 +45,9 @@
     const looks=(D.looks||[]).filter(l=>!st.hidden.has(l.id));
     const buys=new Map(V.nextBuys(st).map(b=>[b.id,b]));
     const wearCounts=V.pieceWearCounts(V.wearRecords());
+    const links=S?.readGroups();
     const pieces=(D.pieces||[]).filter(p=>!hiddenPieces.has(p.id)).map(p=>({
-      p,owned:V.owned(p.id,st),kind:V.pieceKind(p),star:st.wishlist.has(p.id),
+      p,links:S?.interchangeable(p.id,links).length||0,owned:V.owned(p.id,st),kind:V.pieceKind(p),star:st.wishlist.has(p.id),
       looks:looks.filter(l=>(l.pieces||[]).includes(p.id)).length,
       completes:buys.get(p.id)?.completes.length||0,
       worn:wearCounts.get(p.id)||0,inSeason:V.pieceInSeason(p,s)
@@ -53,11 +56,13 @@
   }
   const img=p=>V.pieceImage(p.id);
 
+  const linkBadge=x=>x.links?`<span class="w5-link-badge" aria-hidden="true">${I.chain}${x.links}</span>`:'';
+  const linkLabel=x=>x.links?`, ${x.links} linked ${x.links===1?'piece':'pieces'}`:'';
   function pieceTile(x,label,tagClass,size){
     const src=img(x.p);
-    return`<a class="w5-tile${size==='rail'?' w5-rail-tile':''}${x.inSeason?'':' is-off'}" href="${esc(V.pieceHref(x.p.id))}" aria-label="${esc(x.p.name)}">
+    return`<a class="w5-tile${size==='rail'?' w5-rail-tile':''}${x.inSeason?'':' is-off'}" href="${esc(V.pieceHref(x.p.id))}" aria-label="${esc(x.p.name+linkLabel(x))}">
       ${src?`<img src="${esc(src)}" alt="${esc(x.p.name)}" loading="lazy" onerror="this.classList.add('is-broken')">`:`<span class="w5-noimg">${esc(x.p.name)}</span>`}
-      ${label?`<span class="w5-tag ${tagClass||''}">${esc(label)}</span>`:''}</a>`;
+      ${linkBadge(x)}${label?`<span class="w5-tag ${tagClass||''}">${esc(label)}</span>`:''}</a>`;
   }
   function chips(list){
     const present=new Set(list.map(x=>x.kind));
@@ -90,6 +95,22 @@
   const ownedLabel=x=>`In ${x.looks} ${x.looks===1?'look':'looks'}`;
   const bySeason=(a,b)=>(b.inSeason?1:0)-(a.inSeason?1:0);
 
+  function suggestedSwaps(m){
+    if(!S)return '';
+    const pieces=new Map(m.pieces.map(x=>[x.p.id,x])),groups=S.readGroups();
+    const pairs=S.suggestions.map(([a,b])=>[pieces.get(a),pieces.get(b)])
+      .filter(([a,b])=>a&&b&&!S.interchangeable(a.p.id,groups).includes(b.p.id))
+      .sort(([a,b],[c,d])=>Number(c.owned||d.owned)-Number(a.owned||b.owned));
+    return `<section class="w5-suggestions" aria-label="Suggested swaps">
+      <button class="w5-edit w5-suggest-toggle" type="button" data-action="suggest-swaps" aria-expanded="${ui.showSuggestions}">${I.chain}${ui.showSuggestions?'Hide suggested swaps':'Suggest swaps'}</button>
+      ${ui.showSuggestions?(pairs.length?`<ul>${pairs.map(([a,b])=>`<li>
+        <div><span>${esc(a.p.name)} <small>${a.owned?'Owned':'Missing'}</small></span>
+          <span>${esc(b.p.name)} <small>${b.owned?'Owned':'Missing'}</small></span></div>
+        <button class="v5-link" type="button" data-action="link-suggestion" data-id="${esc(a.p.id)}" data-other="${esc(b.p.id)}" aria-label="${esc('Link '+a.p.name+' and '+b.p.name)}">Link</button>
+      </li>`).join('')}</ul>`:'<p class="v5-note">You’ve linked all suggested pairs.</p>'):''}
+    </section>`;
+  }
+
   function mainView(){
     const m=model();
     const owned=m.pieces.filter(x=>x.owned),miss=m.pieces.filter(x=>!x.owned);
@@ -119,6 +140,7 @@
       <button class="w5-start-go" type="button" data-action="edit">Start</button><button class="w5-start-close" type="button" data-action="start-dismiss" aria-label="Dismiss">×</button></div>`;
     return`<header class="v5-header"><h1>Wardrobe</h1><button class="w5-edit" type="button" data-action="edit">Edit</button></header>
       ${start}
+      ${suggestedSwaps(m)}
       <div class="v5-tabs w5-tabs" role="tablist" aria-label="Wardrobe">${tab('owned',`Owned · ${owned.length}`)}${tab('missing',`Missing · ${miss.length}`)}</div>
       ${chips(list)}
       ${body}
@@ -129,8 +151,8 @@
     const m=model(),own=x=>ui.edits.has(x.p.id)?ui.edits.get(x.p.id)==='owned':x.owned;
     const order=x=>V.KINDS.indexOf(x.kind);
     const list=m.pieces.filter(x=>ui.kind==='All'||x.kind===ui.kind).sort((a,b)=>order(a)-order(b)||a.p.name.localeCompare(b.p.name));
-    const tile=x=>{const src=img(x.p),on=own(x);return`<button class="w5-pick${on?' is-owned':''}" type="button" data-action="toggle" data-id="${esc(x.p.id)}" aria-pressed="${on}" aria-label="${esc(x.p.name)}">
-      <span class="w5-tile">${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.classList.add('is-broken')">`:`<span class="w5-noimg">${esc(x.p.name)}</span>`}<span class="w5-check" aria-hidden="true">${on?I.check:''}</span></span>
+    const tile=x=>{const src=img(x.p),on=own(x);return`<button class="w5-pick${on?' is-owned':''}" type="button" data-action="toggle" data-id="${esc(x.p.id)}" aria-pressed="${on}" aria-label="${esc(x.p.name+linkLabel(x))}">
+      <span class="w5-tile">${src?`<img src="${esc(src)}" alt="" loading="lazy" onerror="this.classList.add('is-broken')">`:`<span class="w5-noimg">${esc(x.p.name)}</span>`}<span class="w5-check" aria-hidden="true">${on?I.check:''}</span>${linkBadge(x)}</span>
       <span class="w5-pick-name">${esc(x.p.name)}</span></button>`};
     return`<header class="v5-header"><h1>Edit wardrobe</h1><span>${m.pieces.filter(own).length} OWNED</span></header>
       <p class="v5-note">Tap what you own; tap again to mark it missing. Nothing changes until you save.</p>
@@ -155,12 +177,23 @@
     root.innerHTML=ui.editing?`<div class="v5 v5-wide">${editView()}</div>${editBar()}`:`<div class="v5 v5-wide">${ui.view==='hidden'?hiddenView():mainView()}</div>${V.nav('wardrobe')}`;
     window.scrollTo(0,y);
   }
+  function closeEdit(){
+    ui.editing=false;
+    ui.edits.clear();
+    if(params.has('edit')){
+      const url=new URL(location.href);
+      url.searchParams.delete('edit');
+      history.replaceState(history.state,'',url);
+    }
+  }
   root.addEventListener('click',e=>{
     const el=e.target.closest('[data-action]');if(!el)return;
     const a=el.dataset.action;
     if(a==='open-buy'){V.track('nextBuyTap');return}
     e.preventDefault();
     if(a==='tab'){ui.tab=el.dataset.tab;ui.rowAll=false;sessionStorage.setItem('fitsV5WardTab',ui.tab)}
+    else if(a==='suggest-swaps'){ui.showSuggestions=!ui.showSuggestions}
+    else if(a==='link-suggestion'){S.link(el.dataset.id,el.dataset.other);V.track('swapLinked')}
     else if(a==='kind'){ui.kind=el.dataset.value;sessionStorage.setItem('fitsV5WardKind',ui.kind)}
     else if(a==='sort'){V.write(ui.tab==='owned'?'fitsWardSortOwned':'fitsWardSortMissing',el.dataset.value)}
     else if(a==='row-all'){ui.rowAll=true;window.scrollTo(0,0)}
@@ -170,10 +203,10 @@
       const id=el.dataset.id,saved=V.owned(id,V.state())?'owned':'missing',cur=ui.edits.get(id)||saved,next=cur==='owned'?'missing':'owned';
       next===saved?ui.edits.delete(id):ui.edits.set(id,next);
     }
-    else if(a==='edit-cancel'){ui.editing=false;ui.edits=new Map()}
+    else if(a==='edit-cancel'){closeEdit()}
     else if(a==='edit-save'){
       const w=V.read('fitsWardrobe',{});ui.edits.forEach((v,id)=>{w[id]=v});V.write('fitsWardrobe',w);
-      V.write('fitsWardrobeReviewed',true);V.track('wardrobeEditSave');ui.editing=false;ui.edits=new Map();
+      V.write('fitsWardrobeReviewed',true);V.track('wardrobeEditSave');closeEdit();
     }
     else if(a==='start-dismiss'){V.write('fitsWardrobeReviewed',true)}
     else if(a==='unhide'){const h=new Set(V.read('fitsHiddenPieces',[]));h.delete(el.dataset.id);V.write('fitsHiddenPieces',[...h])}
@@ -182,5 +215,6 @@
   window.addEventListener('storage',e=>{if(/^fits/.test(e.key||''))render()});
   window.addEventListener('pageshow',e=>{if(e.persisted)render()});
   V.track('wardrobeOpen');
+  if(editOnEntry)V.track('wardrobeEditOpen');
   render();
 })();

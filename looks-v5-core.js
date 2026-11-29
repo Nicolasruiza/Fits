@@ -18,6 +18,8 @@
     return{
       wardrobe:read('fitsWardrobe',{}),
       swaps:read('fitsClosetSwaps',{}),
+      swapGroups:S?.readGroups(),
+      rejectedSwaps:read('fitsRejectedSwaps',{}),
       saved:read('fitsSavedVariants',{}),
       hidden:new Set(read('fitsHiddenLooks',[])),
       wishlist:new Set(read('fitsWishlistPieces',[])),
@@ -25,7 +27,9 @@
     };
   }
   const owned=(id,st)=>S?S.owned(id,st.wardrobe):(st.wardrobe[id]==='owned'||(!st.wardrobe[id]&&piece(id)?.status==='owned'));
-  const missing=(l,st)=>S?S.missing(l,st.wardrobe,st.swaps):(l.pieces||[]).filter(id=>!owned(id,st));
+  const readiness=(l,st)=>S?S.resolve(l,st.wardrobe,st.swaps,st.swapGroups,st.rejectedSwaps)
+    :{missing:(l.pieces||[]).filter(id=>!owned(id,st)),replacements:[]};
+  const missing=(l,st)=>readiness(l,st).missing;
 
   /* ---------- Season: decided by the week's weather, overridable for today only ---------- */
   const SEASONS=['Summer','Transition','Winter'];
@@ -114,11 +118,21 @@
       const recent=variants.filter(l=>isNewLook(l,today));
       const eligible=opts.newOnly?recent:variants;
       if(!eligible.length)return;
-      const ranked=eligible.map(l=>({look:l,missing:missing(l,st)}))
-        .sort((a,b)=>a.missing.length-b.missing.length||(opts.newOnly?b.look.publishedOn.localeCompare(a.look.publishedOn):0)||(st.saved[b.look.id]?1:0)-(st.saved[a.look.id]?1:0)||(a.look.id===f.hero?-1:b.look.id===f.hero?1:0));
-      const best=ranked[0];
-      const newBadge=recent.length?(f.looks.every(id=>isNewLook(look(id)||{},today))?'New':'New variant'):'';
-      out.push({family:f,look:best.look,missing:best.missing,saved:eligible.some(l=>st.saved[l.id]),newBadge});
+      const ranked=eligible.map(l=>{
+        const result=readiness(l,st);
+        return {look:l,missing:result.missing,swapCount:result.replacements.length};
+      }).sort((a,b)=>a.missing.length-b.missing.length||(!a.missing.length?a.swapCount-b.swapCount:0)||(opts.newOnly?b.look.publishedOn.localeCompare(a.look.publishedOn):0)||(st.saved[b.look.id]?1:0)-(st.saved[a.look.id]?1:0)||(a.look.id===f.hero?-1:b.look.id===f.hero?1:0));
+      const byGroup=new Map();
+      for(const item of ranked){
+        const group=opts.groupBy?.(item.look)||'';
+        if(!byGroup.has(group))byGroup.set(group,[]);
+        byGroup.get(group).push(item);
+      }
+      for(const [group,items] of byGroup){
+        const best=items[0],newBadge=items.some(item=>isNewLook(item.look,today))
+          ?(f.looks.every(id=>isNewLook(look(id)||{},today))?'New':'New variant'):'';
+        out.push({family:f,look:best.look,missing:best.missing,swapCount:best.swapCount,saved:items.some(item=>st.saved[item.look.id]),newBadge,group});
+      }
     });
     return out;
   }
@@ -236,22 +250,23 @@
   const pieceHref=id=>`piece.html?id=${encodeURIComponent(id)}`;
 
   /* ---------- Buying: preferred stores first, then everywhere ---------- */
-  // Stores searched directly on their own site, in this order. Only add a store whose search URL opens
-  // with the term filled in and men's results; Massimo Dutti and COS ignore the term and Club Monaco
-  // redirects home, so they are not here. "Everywhere else" is the Google Shopping search Fits always used.
+  // Use a retailer's search when it supports a shareable query. UNIQLO uses a site-restricted
+  // product search. "Everywhere else" opens Google Shopping.
   const SHOP_STORES=[
     // "men" in the term pulls in men's styles (they're named "dress shirt", not "button-up"), and the
     // #department=Men filter then drops women's items; either alone leaves women's results or none.
     {name:'Banana Republic',url:q=>`https://bananarepublic.gapcanada.ca/browse/search.do?searchText=${encodeURIComponent(`men ${q}`)}#department=Men`},
     // section=MAN opens the search on the Man tab, so the term needs no "men".
-    {name:'Zara',url:q=>`https://www.zara.com/ca/en/search?searchTerm=${encodeURIComponent(q)}&section=MAN`}
+    {name:'Zara',url:q=>`https://www.zara.com/ca/en/search?searchTerm=${encodeURIComponent(q)}&section=MAN`},
+    {name:'UNIQLO',url:q=>`https://www.google.com/search?q=${encodeURIComponent(`site:uniqlo.com/ca/en/products men ${q}`)}`}
   ];
   const everywhereUrl=q=>`https://www.google.com/search?udm=28&q=${encodeURIComponent(`${q} men's clothing Canada`)}`;
   function shopLinks(id){
     const p=piece(id);if(!p)return'';
+    const query=p.shopQuery||p.name;
     const link=(label,url,cls='')=>`<a class="v5-shop-link${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer"><span>${esc(label)}</span><span aria-hidden="true">↗</span></a>`;
     return`<section class="v5-shop" id="shop" aria-label="Find it to buy"><h2 class="v5-h2">Find it to buy</h2>
-      <div class="v5-shop-links">${SHOP_STORES.map(s=>link(s.name,s.url(p.name))).join('')}${link('Everywhere else',everywhereUrl(p.name),' is-all')}</div></section>`;
+      <div class="v5-shop-links">${SHOP_STORES.map(s=>link(s.name,s.url(query))).join('')}${link('Everywhere else',everywhereUrl(query),' is-all')}</div></section>`;
   }
 
   /* ---------- Shared bottom navigation ---------- */
@@ -277,6 +292,6 @@
   function hideNav(){const el=document.querySelector('body>.v5-nav');if(el)el.hidden=true}
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  window.FITS_V5={bestBuyCard,read,write,todayKey,piece,look,state,owned,missing,SEASONS,OCCASIONS,GARMENTS,season,setSeason,autoSeason,seasonMatch,occasion,setOccasion,occasionMatch,STYLES,styles,setStyles,styleMatch,garmentMatch,feel,warmth,isNewLook,familyCards,sortByWarmth,nextBuys,betterTogether,pairsWithOwned,pieceImage,detailHref,track,
+  window.FITS_V5={bestBuyCard,read,write,todayKey,piece,look,state,owned,readiness,missing,SEASONS,OCCASIONS,GARMENTS,season,setSeason,autoSeason,seasonMatch,occasion,setOccasion,occasionMatch,STYLES,styles,setStyles,styleMatch,garmentMatch,feel,warmth,isNewLook,familyCards,sortByWarmth,nextBuys,betterTogether,pairsWithOwned,pieceImage,detailHref,track,
     KINDS,pieceKind,pieceInSeason,wearRecords,pieceWearCounts,logWear,unlogWear,daysSince,relativeDay,pieceHref,nav,esc,SHOP_STORES,shopLinks,hideNav};
 })();

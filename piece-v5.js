@@ -2,7 +2,8 @@
 (()=>{
   const V=window.FITS_V5,D=window.FITS_DATA,root=document.getElementById('root');
   if(!V||!D||!root)return;
-  const esc=V.esc,id=new URLSearchParams(location.search).get('id');
+  const esc=V.esc,requestedId=new URLSearchParams(location.search).get('id');
+  const id=window.FITS_CANONICAL_PIECE?.(requestedId)??requestedId;
   const I={
     back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
     star:on=>`<svg viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>`,
@@ -16,11 +17,11 @@
     const families=new Map();
     for(const look of D.looks||[]){
       if(st.hidden.has(look.id)||!(look.pieces||[]).includes(id))continue;
-      const key=look.family||look.id,missing=V.missing(look,st);
+      const key=look.family||look.id,{missing,replacements}=V.readiness(look,st),swapCount=replacements.length;
       const current=families.get(key);
-      if(!current){families.set(key,{look,missing,variants:1});continue}
+      if(!current){families.set(key,{look,missing,swapCount,variants:1});continue}
       current.variants++;
-      if(missing.length<current.missing.length)Object.assign(current,{look,missing});
+      if(missing.length<current.missing.length||(!missing.length&&!current.missing.length&&swapCount<current.swapCount))Object.assign(current,{look,missing,swapCount});
     }
     return [...families.values()];
   }
@@ -28,8 +29,8 @@
     if(!cards.length)return'';
     return`<section class="p5-section"><div class="v5-row-head v5-pad-x"><h2 class="v5-h2">${title}</h2><span class="v5-count">${cards.length} ${cards.length===1?'look':'looks'}</span></div>
       <div class="v5-rail">${cards.slice(0,10).map(card=>{
-        const {look,variants}=card,variantLabel=variants>1?`${variants} variants`:'';
-        return`<a class="p5-look" href="${esc(V.detailHref(look))}" aria-label="${esc(look.name+(variantLabel?` · ${variantLabel}`:''))}"><img src="${esc(look.image)}" alt="" loading="lazy" onerror="this.classList.add('is-broken')">${variantLabel?`<span class="p5-variants">${variantLabel}</span>`:''}${labelFn?`<span class="v5-needs">${esc(labelFn(card))}</span>`:''}</a>`;
+        const {look,variants,missing,swapCount}=card,variantLabel=variants>1?`${variants} variants`:'',swap=!missing.length&&swapCount?'Ready with swap':'';
+        return`<a class="p5-look" href="${esc(V.detailHref(look))}" aria-label="${esc([look.name,variantLabel,swap].filter(Boolean).join(' · '))}"><img src="${esc(look.image)}" alt="" loading="lazy" onerror="this.classList.add('is-broken')">${variantLabel?`<span class="p5-variants">${variantLabel}</span>`:''}${labelFn?`<span class="v5-needs">${esc(labelFn(card))}</span>`:''}${swap?`<span class="v5-swap-badge">${swap}</span>`:''}</a>`;
       }).join('')}</div></section>`;
   }
   // Interchangeable pieces (same category, linked both ways by FITS_SWAPS): Looks and Detail suggest
@@ -45,7 +46,7 @@
     if(!window.FITS_SWAPS)return'';
     const linked=new Set(swaps.map(s=>s.id)),options=(D.pieces||[]).filter(x=>x.category===p.category&&x.id!==id&&!linked.has(x.id)).sort((a,b)=>Number(V.owned(b.id,st))-Number(V.owned(a.id,st))||a.name.localeCompare(b.name));
     return`<section class="p5-section"><div class="v5-row-head v5-pad-x"><h2 class="v5-h2">Can swap with</h2>${options.length?`<button class="v5-link" type="button" data-action="pick">${picking?'Done':'Add'}</button>`:''}</div>
-      <p class="v5-note">${swaps.length?'When this piece is missing from a look, FITS suggests one of these instead.':'Nothing yet. Add a piece that can stand in for this one and FITS will suggest the swap.'}</p>
+      <p class="v5-note">${swaps.length?'FITS uses an owned linked piece when the other is missing.':'Link a piece you’d wear in its place.'}</p>
       ${swaps.length?`<div class="v5-rail">${swaps.map(s=>swapTile(s,st,'unlink')).join('')}</div>`:''}
       ${picking&&options.length?`<h3 class="p5-swap-head v5-pad-x">Choose a piece that can stand in</h3><div class="v5-rail">${options.map(s=>swapTile(s,st,'link')).join('')}</div>`:''}</section>`;
   }
@@ -82,6 +83,7 @@
       ${!owned?`<div class="p5-actions"><a class="p5-why" href="next-buy.html?piece=${encodeURIComponent(id)}&from=wardrobe"><span>Why it’s worth buying</span>${I.chevron}</a></div>${V.shopLinks(id)}`:''}
       ${rails}
       ${swapSection(p,swaps,st)}
+      ${owned?V.shopLinks(id):''}
       <div class="p5-hide"><button type="button" data-action="hide">${I.eyeOff}${hidden?'Unhide this piece':'Hide this piece'}</button></div>
     </div>${V.nav('wardrobe')}`;
   }

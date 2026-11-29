@@ -6306,7 +6306,9 @@
    "look-65",
    "look-67"
   ],
-  "noAlpha": [],
+  "noAlpha": [
+   "cream-joggers"
+  ],
   "opaqueBackground": [],
   "pendingImages": [],
   "orphanPieces": [

@@ -56,13 +56,13 @@
     if(!m.length)score+=1000;else score+=Math.max(0,190-m.length*55);
     if(s.saved[v.id])score+=24;
     if(days===Infinity)score+=28;else if(days>=30)score+=22;else if(days>=14)score+=14;else if(days<=0)score-=45;else if(days<=3)score-=18;
-    return{v,m,days,wx,score};
+    return{v,m,days,wx,score,swaps:!m.length?adapted(v,s):0};
   }
   function bestForFamily(f,s,activeFilters){
     const autoSeason=activeFilters.season==='All',recommended=activeFilters.recommendedSeason||null;
     const candidates=familyLooks(f).filter(v=>matchesFilters(v,{...activeFilters,season:autoSeason?'All':activeFilters.season},s));
     if(!candidates.length)return null;
-    return candidates.map(v=>{const result=variantScore(v,s);if(autoSeason&&recommended&&(v.seasons||[]).includes(recommended))result.score+=35;return result}).sort((a,b)=>b.score-a.score||(a.v.id===f.hero?-1:1))[0];
+    return candidates.map(v=>{const result=variantScore(v,s);if(autoSeason&&recommended&&(v.seasons||[]).includes(recommended))result.score+=35;return result}).sort((a,b)=>(!a.m.length&&!b.m.length?a.swaps-b.swaps:0)||b.score-a.score||(a.v.id===f.hero?-1:1))[0];
   }
   function familyIdFromCard(card){try{return new URL(card.getAttribute('href'),location.href).searchParams.get('family')||card.dataset.family||null}catch(e){return card.dataset.family||null}}
   function setCardDestination(card,fid,lookId){
@@ -97,7 +97,7 @@
       setCardDestination(card,fid,best.v.id);
       const img=card.querySelector('.look-img');if(img&&best.v.image&&img.getAttribute('src')!==best.v.image){img.src=best.v.image;img.alt=best.v.name;img.style.display='block'}
       const p=card.querySelector('.body p');if(p){const text=hasWardrobe?(ready?`Ready now · ${best.wx.reason}`:`${best.m.length} ${best.m.length===1?'piece':'pieces'} away · ${best.wx.reason}`):best.wx.reason;if(p.textContent!==text)p.textContent=text}
-      const visual=card.querySelector('.visual');if(visual){let pill=visual.querySelector('.readiness-pill');if(!pill){pill=document.createElement('span');pill.className='readiness-pill';visual.appendChild(pill)}const swapCount=adapted(best.v,s),cls=`readiness-pill ${ready?'ready':'need'}`,text=hasWardrobe?(ready?(swapCount?`ADAPTED · ${swapCount}`:'READY'):`${best.m.length} TO GO`):'SET WARDROBE';if(pill.className!==cls)pill.className=cls;if(pill.textContent!==text)pill.textContent=text}
+      const visual=card.querySelector('.visual');if(visual){let pill=visual.querySelector('.readiness-pill');if(!pill){pill=document.createElement('span');pill.className='readiness-pill';visual.appendChild(pill)}const swapCount=adapted(best.v,s),cls=`readiness-pill ${ready?'ready':'need'}`,text=hasWardrobe?(ready?(swapCount?'READY WITH SWAP':'READY'):`${best.m.length} TO GO`):'SET WARDROBE';if(pill.className!==cls)pill.className=cls;if(pill.textContent!==text)pill.textContent=text}
       const tier=Math.min(2,best.m.length),color=dominantColor(best.v);card.dataset.dominantColor=color;
       ranked.push({card,score:best.score,tier,color});
     });
@@ -144,7 +144,7 @@
     window.render=wrapped;
   }
   window.addEventListener('fits:filters-changed',schedule);
-  window.addEventListener('storage',e=>{if(['fitsOccasionFilter','fitsSeasonFilter','fitsGarmentFilter','fitsWeatherHome','fitsWardrobe','fitsClosetSwaps','fitsWearHistory','fitsSavedVariants','fitsHiddenLooks','fitsLookFeedback'].includes(e.key))schedule()});
+  window.addEventListener('storage',e=>{if(['fitsOccasionFilter','fitsSeasonFilter','fitsGarmentFilter','fitsWeatherHome','fitsWardrobe','fitsClosetSwaps','fitsInterchangeable','fitsRejectedSwaps','fitsWearHistory','fitsSavedVariants','fitsHiddenLooks','fitsLookFeedback'].includes(e.key))schedule()});
   document.addEventListener('DOMContentLoaded',schedule);
   schedule();
 })();

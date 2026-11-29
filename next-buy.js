@@ -13,11 +13,13 @@
       +(more>0?`<a href="#all" class="nb-more" data-action="all" style="display:grid;place-items:center;font-weight:700;color:#3f4549;text-decoration:none">+${more}</a>`:'');
   }
 
-  const fromWardrobe=new URLSearchParams(location.search).get('from')==='wardrobe';
+  const params=new URLSearchParams(location.search);
+  const fromWardrobe=params.get('from')==='wardrobe';
+  const requestedPiece=window.FITS_CANONICAL_PIECE(params.get('piece'));
   let showAll=false;
   function render(){
     const st=V.state(),ranked=V.nextBuys(st);
-    const id=new URLSearchParams(location.search).get('piece')||ranked[0]?.id;
+    const id=requestedPiece||ranked[0]?.id;
     const p=V.piece(id);
     if(!p){root.innerHTML=`<div class="v5"><div class="v5-back-row"><a class="v5-back" href="looks.html">${back}Looks</a></div><p class="v5-empty">Nothing to recommend right now. Every look is either ready or needs several pieces.</p></div>`;return}
 
@@ -75,7 +77,7 @@
 
   root.addEventListener('click',e=>{
     const el=e.target.closest('[data-action]');if(!el)return;
-    const id=new URLSearchParams(location.search).get('piece')||V.nextBuys()[0]?.id;if(!id)return;
+    const id=requestedPiece||V.nextBuys()[0]?.id;if(!id)return;
     if(el.dataset.action==='all'){e.preventDefault();showAll=true;render();return}
     if(el.dataset.action==='own'){
       const w=V.read('fitsWardrobe',{});const st=V.state();

@@ -10,7 +10,6 @@ Object.entries(legacyFeedback).forEach(([id,value])=>{if(value==='like'&&!saved[
 if(migratedFeedback){localStorage.setItem('fitsSavedVariants',JSON.stringify(saved));localStorage.setItem('fitsHiddenLooks',JSON.stringify([...hidden]))}
 DATA.pieces.forEach(p=>{if(!wardrobe[p.id])wardrobe[p.id]=p.status==='owned'?'owned':'missing';if(wardrobe[p.id]!=='owned')wardrobe[p.id]='missing'});localStorage.setItem('fitsWardrobe',JSON.stringify(wardrobe));
 function isOwned(id){return wardrobe[id]==='owned'}
-window.goBack=function(){location.assign('index.html')};
 function icon(c){if(c===0)return'☀️';if(c<=2)return'🌤️';if(c===3)return'☁️';if(c===45||c===48)return'🌫️';if((c>=51&&c<=67)||(c>=80&&c<=82))return'🌧️';if(c>=71&&c<=86)return'❄️';if(c>=95)return'⛈️';return'☁️'}
 function currentWeather(){const w=safe('fitsWeatherHome',null);return w&&Date.now()-w.ts<3600000?w:null}
 function fit(w){if(!w)return{level:'neutral',label:'Weather pending',reason:'Enable weather on Looks for live suggestions.'};const items=active.pieces.map(id=>piece(id)).filter(Boolean),names=items.map(p=>p.name.toLowerCase()).join(' '),t=Math.round(w.temp),rain=w.currentRain||w.maxRain>=40,outer=/blazer|jacket|vest|coat|overshirt|bomber|sweater|cardigan/.test(names),outerPiece=items.find(p=>/blazer|jacket|coat|overshirt|bomber/i.test(p.name)),dress=/loafer|derbies|dress shoe/.test(names),sneakers=/sneaker/.test(names);if(t>=25&&outer)return{level:'caution',label:'Might feel warm',reason:'The extra layer may feel heavy.'};if(t<=12&&outerPiece)return{level:'good',label:'Good for cooler weather',reason:`The ${outerPiece.name.toLowerCase()} already provides the outer layer.`};if(t<=12&&!outer)return{level:'caution',label:'Could feel cool',reason:'Consider a light layer.'};if(rain&&dress&&!sneakers)return{level:'caution',label:'Weather note',reason:'Rain may make dress shoes less practical.'};if(t>=22&&!outer)return{level:'good',label:'Great today',reason:'Lighter pieces suit the temperature.'};if(rain&&sneakers)return{level:'good',label:'Good today',reason:'Sneakers are easier if rain shows up.'};return{level:'neutral',label:'Could work',reason:'Weather should not be a major issue.'}}
@@ -50,51 +49,94 @@ function winterPanelHTML(){
   return`<section class="winter-layer-panel${selected?' is-layered':''}"><div class="winter-layer-head"><div><span>${selected?'WINTER VERSION':'MAKE IT WINTER'}</span><h2>${selected?'Coat added':'Add a coat'}</h2></div>${selected?'<button type="button" onclick="chooseWinterLayer(null)">Remove</button>':''}</div><p>${selected?`${esc(active.name)} + ${esc(selected.name)}`:'Keep this base look and add one of your coats. It stays one look, with a warmer version.'}</p>${options?`<div class="coat-options">${options}</div>`:`<a class="set-coats" href="wardrobe.html">Choose your coats in Wardrobe →</a>`}</section>`;
 }
 
-// Closet swaps: owned pieces the user marked interchangeable can stand in for missing ones.
-window.acceptClosetSwap=(originalId,replacementId)=>{SWAPS.accept(active.id,originalId,replacementId);render()};
-window.rejectClosetSwap=(originalId,replacementId)=>{SWAPS.reject(active.id,originalId,replacementId);render()};
-window.removeClosetSwap=originalId=>{SWAPS.remove(active.id,originalId);render()};
-function swapState(){const w=safe('fitsWardrobe',{}),swaps=safe('fitsClosetSwaps',{}),rejected=safe('fitsRejectedSwaps',{});return{w,swaps,rejected,accepted:SWAPS?SWAPS.accepted(active,w,swaps):[]}}
+// Approved wardrobe links apply to every look unless skipped here.
+window.skipClosetSwap=(originalId,replacementId)=>{
+  SWAPS.remove(active.id,originalId);
+  SWAPS.reject(active.id,originalId,replacementId);
+  render();
+};
+window.restoreClosetSwaps=originalId=>{SWAPS.clearRejected(active.id,originalId);render()};
+function swapState(){
+  const w=safe('fitsWardrobe',{}),swaps=safe('fitsClosetSwaps',{}),rejected=safe('fitsRejectedSwaps',{});
+  const result=SWAPS?SWAPS.resolve(active,w,swaps):{missing:active.pieces.filter(id=>!isOwned(id)),replacements:[]};
+  return {w,swaps,rejected,missing:result.missing,replacements:new Map(result.replacements.map(({original,replacement})=>[original.id,replacement]))};
+}
 function swapBox(id,st){
-  if(!SWAPS)return'';const replacement=SWAPS.replacementFor(active,id,st.w,st.swaps),suggestion=!SWAPS.owned(id,st.w)&&!replacement?SWAPS.suggest(active,id,st.w,st.rejected):null;
-  if(replacement)return`<div class="closet-swap accepted"><span>Closet swap</span><strong>${piece(id)?.name} → ${replacement.name}</strong><small>This adapted look counts as complete.</small><button type="button" onclick="event.stopPropagation();removeClosetSwap('${id}')">Use original instead</button></div>`;
-  if(suggestion)return`<div class="closet-swap suggested"><span>Suggested replacement</span><strong>${piece(id)?.name} → ${suggestion.piece.name}</strong><small>You marked these as interchangeable.</small><div><button class="use" type="button" onclick="event.stopPropagation();acceptClosetSwap('${id}','${suggestion.piece.id}')">Use this swap</button><button type="button" onclick="event.stopPropagation();rejectClosetSwap('${id}','${suggestion.piece.id}')">Not similar enough</button></div></div>`;
-  return'';
+  const replacement=st.replacements.get(id);
+  if(replacement)return `<div class="closet-swap accepted"><span>Using your linked item</span><strong>${esc(replacement.name)}</strong><button type="button" onclick="event.stopPropagation();skipClosetSwap('${id}','${replacement.id}')">Skip this swap</button></div>`;
+  if(!isOwned(id)&&st.rejected[active.id]?.[id]?.length)return `<div class="closet-swap"><button type="button" onclick="event.stopPropagation();restoreClosetSwaps('${id}')">Allow swaps again</button></div>`;
+  return '';
 }
 
 // Readiness banner: is this exact variant wearable, or is another variant in the family?
 function shortVariant(v){const add=(v.pieces||[]).filter(x=>!(active.pieces||[]).includes(x)).map(x=>piece(x)?.name).filter(Boolean),rem=(active.pieces||[]).filter(x=>!(v.pieces||[]).includes(x)).map(x=>piece(x)?.name).filter(Boolean);if(add.length===1&&rem.length===1)return`${rem[0]} → ${add[0]}`;return v.name}
 function readinessHTML(st){
-  const missing=l=>SWAPS?SWAPS.missing(l,st.w,st.swaps):(l.pieces||[]).filter(id=>st.w[id]!=='owned'),m=missing(active),ready=looks.filter(v=>!missing(v).length&&v.id!==active.id);let cls='missing',html='';
-  if(!m.length){cls='ready';html=st.accepted.length?`<div><b>✓ Ready with ${st.accepted.length} closet ${st.accepted.length===1?'swap':'swaps'}</b><span>The original photo stays as inspiration; your accepted replacement completes the look.</span></div>`:`<div><b>✓ Ready from your wardrobe</b><span>You own every required piece for this exact variant.</span></div>`}
+  const missing=l=>SWAPS?SWAPS.missing(l,st.w,st.swaps):(l.pieces||[]).filter(id=>st.w[id]!=='owned'),m=st.missing,ready=looks.filter(v=>!missing(v).length&&v.id!==active.id).sort((a,b)=>SWAPS?SWAPS.accepted(a,st.w,st.swaps).length-SWAPS.accepted(b,st.w,st.swaps).length:0);let cls='missing',html='';
+  if(!m.length){cls='ready';html=st.replacements.size?`<div><b>✓ Ready with ${st.replacements.size} closet ${st.replacements.size===1?'swap':'swaps'}</b><span>The photo shows the original outfit. See what to wear in its place below.</span></div>`:`<div><b>✓ Ready from your wardrobe</b><span>You own every required piece for this exact variant.</span></div>`}
   else if(ready.length){const alt=ready[0];cls='switch';html=`<div><b>You can wear this family now</b><span>This variant needs ${m.length} ${m.length===1?'piece':'pieces'}, but another saved combination is complete.</span></div><a href="detail.html?family=${encodeURIComponent(fam.id)}&look=${encodeURIComponent(alt.id)}">Switch · ${shortVariant(alt)} →</a>`}
   else{const names=m.slice(0,2).map(id=>piece(id)?.name||id).join(' + '),more=m.length>2?` + ${m.length-2} more`:'';html=`<div><b>${m.length} ${m.length===1?'piece':'pieces'} away</b><span>${names}${more}</span></div><a href="wardrobe.html?status=missing">See missing wardrobe items →</a>`}
   return`<div class="wardrobe-smart-banner ${cls}">${html}</div>`;
 }
 
-// Previous / next look: the order the user was browsing on Looks, else the saved Looks filters.
-// Looks saves the cards it shows (families in screen order, plus the look each card shows); without one, fall back
-// to the classic filters.
-let sequenceLooks={};
-const sequenceIds=(()=>{
-  try{const s=JSON.parse(sessionStorage.getItem('fitsLookSequence')||'null');if(s&&Array.isArray(s.families)&&s.families.includes(fam.id)){sequenceLooks=s.looks||{};return s.families}}catch(_){}
-  const occasion=localStorage.getItem('fitsOccasionFilter')||'All',season=localStorage.getItem('fitsSeasonFilter')||'All';
-  return DATA.families.filter(f=>{const variants=(f.looks||[]).map(look).filter(Boolean);return(occasion==='All'||variants.some(v=>(v.badges||[]).includes(occasion)))&&(season==='All'||variants.some(v=>(v.seasons||['Summer']).includes(season)))}).map(f=>f.id);
+const visitToken=q.get('visit');
+const visit=(()=>{
+  if(!visitToken)return null;
+  try{return JSON.parse(sessionStorage.getItem('fitsLookVisit:'+visitToken))}catch(_){return null}
 })();
-const seqIndex=sequenceIds.indexOf(fam.id),prevFamily=seqIndex>0?sequenceIds[seqIndex-1]:null,nextFamily=seqIndex>=0&&seqIndex<sequenceIds.length-1?sequenceIds[seqIndex+1]:null;
-function goToFamily(id,direction){const f=family(id);if(!f)return;const shown=(f.looks||[]).includes(sequenceLooks[id])?look(sequenceLooks[id]):null,hero=shown||look(f.hero)||(f.looks||[]).map(look).find(Boolean);document.documentElement.dataset.swipeExit=direction;setTimeout(()=>location.assign(`detail.html?family=${encodeURIComponent(id)}${hero?`&look=${encodeURIComponent(hero.id)}`:''}`),130)}
-function swipeNavHTML(){return`<div class="look-swipe-nav"><button type="button" class="swipe-prev" ${prevFamily?'':'disabled'} aria-label="Previous look">‹<span>Previous</span></button><small>${seqIndex>=0?`${seqIndex+1} of ${sequenceIds.length}`:'Swipe between looks'}</small><button type="button" class="swipe-next" ${nextFamily?'':'disabled'} aria-label="Next look"><span>Next</span>›</button></div>`}
+const position=q.has('position')?Number(q.get('position')):-1;
+const cards=visit?.cards||[];
+const previous=cards[position-1],next=cards[position+1];
+function appReferrer(){
+  try{
+    const url=new URL(document.referrer);
+    if(url.origin===location.origin&&url.pathname.startsWith(new URL('.',location.href).pathname))return url.href;
+  }catch(_){}
+  return null;
+}
+window.goBack=function(){
+  if(history.length>1&&(visit||appReferrer()))history.back();
+  else location.replace(visit?.source||'looks.html');
+};
+function visitHref(href,index){
+  const url=new URL(href,location.href);
+  if(visit){
+    url.searchParams.set('visit',visitToken);
+    url.searchParams.set('position',index);
+  }
+  return url.href;
+}
+function goToLook(href,index,direction){
+  if(!href||document.documentElement.dataset.swipeExit)return;
+  document.documentElement.dataset.swipeExit=direction;
+  setTimeout(()=>location.replace(visitHref(href,index)),130);
+}
+function swipeNavHTML(){
+  if(cards.length<2)return '';
+  return `<div class="look-swipe-nav"><button type="button" class="swipe-prev" ${previous?'':'disabled'} aria-label="Previous look">‹<span>Previous</span></button><small>${position+1} of ${cards.length}</small><button type="button" class="swipe-next" ${next?'':'disabled'} aria-label="Next look"><span>Next</span>›</button></div>`;
+}
+// Switching variants stays at the same position in the source list.
+document.addEventListener('click',event=>{
+  if(!visit||event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  const link=event.target.closest('.variant, .wardrobe-smart-banner a[href^="detail.html"]');
+  if(!link)return;
+  event.preventDefault();
+  location.replace(visitHref(link.href,position));
+});
+
 function bindSwipe(){
   const hero=document.querySelector('.hero');if(!hero)return;
-  document.querySelector('.swipe-prev').onclick=()=>goToFamily(prevFamily,'right');document.querySelector('.swipe-next').onclick=()=>goToFamily(nextFamily,'left');
+  const prevButton=document.querySelector('.swipe-prev'),nextButton=document.querySelector('.swipe-next');
+  if(!prevButton||!nextButton)return;
+  prevButton.onclick=()=>goToLook(previous,position-1,'right');
+  nextButton.onclick=()=>goToLook(next,position+1,'left');
   let startX=0,startY=0,tracking=false;
   hero.addEventListener('touchstart',e=>{if(e.touches.length!==1)return;startX=e.touches[0].clientX;startY=e.touches[0].clientY;tracking=true;hero.classList.add('is-touching')},{passive:true});
   hero.addEventListener('touchmove',e=>{if(!tracking)return;const dx=e.touches[0].clientX-startX,dy=e.touches[0].clientY-startY;if(Math.abs(dx)>Math.abs(dy)+8){e.preventDefault();hero.style.setProperty('--swipe-x',`${Math.max(-90,Math.min(90,dx))}px`)}},{passive:false});
-  hero.addEventListener('touchend',e=>{if(!tracking)return;tracking=false;const t=e.changedTouches[0],dx=t.clientX-startX,dy=t.clientY-startY;hero.classList.remove('is-touching');hero.style.removeProperty('--swipe-x');if(Math.abs(dx)>=58&&Math.abs(dx)>Math.abs(dy)*1.25){if(dx<0&&nextFamily)goToFamily(nextFamily,'left');else if(dx>0&&prevFamily)goToFamily(prevFamily,'right')}});
+  hero.addEventListener('touchend',e=>{if(!tracking)return;tracking=false;const t=e.changedTouches[0],dx=t.clientX-startX,dy=t.clientY-startY;hero.classList.remove('is-touching');hero.style.removeProperty('--swipe-x');if(Math.abs(dx)>=58&&Math.abs(dx)>Math.abs(dy)*1.25){if(dx<0&&next)goToLook(next,position+1,'left');else if(dx>0&&previous)goToLook(previous,position-1,'right')}});
 }
-document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&prevFamily)goToFamily(prevFamily,'right');if(e.key==='ArrowRight'&&nextFamily)goToFamily(nextFamily,'left')});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&previous)goToLook(previous,position-1,'right');if(e.key==='ArrowRight'&&next)goToLook(next,position+1,'left')});
 
-function render(){const w=currentWeather(),f=fit(w),today=new Date().toISOString().slice(0,10),worn=(wear[active.id]||[]).includes(today),isHidden=hidden.has(active.id),st=swapState();document.getElementById('root').innerHTML=`<div class="app"><header class="top"><div class="toprow"><button class="iconbtn back-to-looks" type="button" onclick="goBack()" aria-label="Back to Looks"><span aria-hidden="true">‹</span> Looks</button><button class="iconbtn bookmark" onclick="toggleSaved()" aria-label="${saved[active.id]?'Remove from favorites':'Add to favorites'}">${saved[active.id]?'★':'☆'}</button></div><div class="look-heading"><div class="title">${esc(lookHeading().title)}</div>${lookHeading().subtitle?`<div class="look-subtitle">${esc(lookHeading().subtitle)}</div>`:''}</div>${weatherHTML(w)}</header><main><div class="hero swipe-surface"><img src="${active.image}" alt="${active.name}">${st.accepted.length?`<span class="adapted-look-badge">ADAPTED · ${st.accepted.length} ${st.accepted.length===1?'SWAP':'SWAPS'}</span>`:''}</div>${swipeNavHTML()}<div class="statusrow">${seasonBadges()}<span class="status ${f.level}">${f.label}</span>${active.badges.map(x=>`<span class="status">${x}</span>`).join('')}</div>${readinessHTML(st)}<div class="actions" aria-label="Look actions"><button class="btn primary" onclick="wearToday()">${worn?'✓ Worn today':'I’ll wear this'}</button><button class="btn ${saved[active.id]?'saved':''}" onclick="toggleSaved()">${saved[active.id]?'★ Favorited':'☆ Favorite'}</button><button class="btn ${isHidden?'hidden-action':''}" onclick="toggleHidden()">${isHidden?'↩ Show again':'◉ Hide'}</button></div>${winterPanelHTML()}${looks.length>1?`<section class="section"><div class="sectionhead"><h2>Variants</h2><span>${looks.length} versions of this look</span></div><div class="variants">${looks.map(v=>`<a class="variant ${v.id===active.id?'active':''}" href="detail.html?family=${fam.id}&look=${v.id}"><div class="variant-media"><img src="${v.image}" alt="${v.name}"></div><div class="vname">${v.name}</div><div class="vdiff">${diff(v)}</div></a>`).join('')}</div></section>`:''}<section class="section"><div class="sectionhead"><h2>Items in this look</h2><span>tap to open in Wardrobe</span></div><div class="pieces">${active.pieces.map(id=>{const p=piece(id),own=isOwned(id),img=CATALOG[id],swapped=SWAPS&&SWAPS.replacementFor(active,id,st.w,st.swaps);return`<article class="piece piece-link" data-piece-id="${id}" role="link" tabindex="0" onclick="openWardrobePiece('${id}')" onkeydown="if(event.key==='Enter')openWardrobePiece('${id}')">${img?`<div class="piece-photo"><img src="${img}" alt="${p.name}" loading="lazy"></div>`:`<div class="piece-photo"></div>`}${swapped?'<span class="own-pill swap">SWAPPED</span>':`<span class="own-pill ${own?'':'no'}">${own?'OWNED':'NEED'}</span>`}<strong>${p.name}</strong><small>${p.category} · View in Wardrobe →</small>${!own?`<button class="find-btn" onclick="event.stopPropagation();findItem('${id}')">⌕ Find item to buy →</button>`:''}${swapBox(id,st)}</article>`}).join('')}</div></section><section class="section"><div class="sectionhead"><h2>Rotation</h2><span>this exact look</span></div><div class="wearmeta"><div class="meta"><b>${count()}×</b><span>Worn</span></div><div class="meta"><b>${last()}</b><span>Last worn</span></div></div></section></main><nav class="nav"><a class="active" href="index.html"><b>▦</b>Looks</a><a href="wardrobe.html"><b>◇</b>Wardrobe</a><a href="stats.html"><b>◫</b>Stats</a></nav></div>`;bindSwipe()}
+function render(){const w=currentWeather(),f=fit(w),today=new Date().toISOString().slice(0,10),worn=(wear[active.id]||[]).includes(today),isHidden=hidden.has(active.id),st=swapState();document.getElementById('root').innerHTML=`<div class="app"><header class="top"><div class="toprow"><button class="iconbtn back-to-looks" type="button" onclick="goBack()" aria-label="Back"><span aria-hidden="true">‹</span> Back</button><button class="iconbtn bookmark" onclick="toggleSaved()" aria-label="${saved[active.id]?'Remove from favorites':'Add to favorites'}">${saved[active.id]?'★':'☆'}</button></div><div class="look-heading"><div class="title">${esc(lookHeading().title)}</div>${lookHeading().subtitle?`<div class="look-subtitle">${esc(lookHeading().subtitle)}</div>`:''}</div>${weatherHTML(w)}</header><main><div class="hero swipe-surface"><img src="${active.image}" alt="${active.name}">${!st.missing.length&&st.replacements.size?'<span class="adapted-look-badge">Ready with swap</span>':''}</div>${swipeNavHTML()}<div class="statusrow">${seasonBadges()}<span class="status ${f.level}">${f.label}</span>${active.badges.map(x=>`<span class="status">${x}</span>`).join('')}</div>${readinessHTML(st)}<div class="actions" aria-label="Look actions"><button class="btn primary" onclick="wearToday()">${worn?'✓ Worn today':'I’ll wear this'}</button><button class="btn ${saved[active.id]?'saved':''}" onclick="toggleSaved()">${saved[active.id]?'★ Favorited':'☆ Favorite'}</button><button class="btn ${isHidden?'hidden-action':''}" onclick="toggleHidden()">${isHidden?'↩ Show again':'◉ Hide'}</button></div>${winterPanelHTML()}${looks.length>1?`<section class="section"><div class="sectionhead"><h2>Variants</h2><span>${looks.length} versions of this look</span></div><div class="variants">${looks.map(v=>`<a class="variant ${v.id===active.id?'active':''}" href="detail.html?family=${fam.id}&look=${v.id}"><div class="variant-media"><img src="${v.image}" alt="${v.name}"></div><div class="vname">${v.name}</div><div class="vdiff">${diff(v)}</div></a>`).join('')}</div></section>`:''}<section class="section"><div class="sectionhead"><h2>Items in this look</h2><span>tap to open in Wardrobe</span></div><div class="pieces">${active.pieces.map(id=>{const p=piece(id),own=isOwned(id),img=CATALOG[id],swapped=st.replacements.has(id);return`<article class="piece piece-link" data-piece-id="${id}" role="link" tabindex="0" onclick="openWardrobePiece('${id}')" onkeydown="if(event.key==='Enter')openWardrobePiece('${id}')">${img?`<div class="piece-photo"><img src="${img}" alt="${p.name}" loading="lazy"></div>`:`<div class="piece-photo"></div>`}${swapped?'<span class="own-pill swap">SWAPPED</span>':`<span class="own-pill ${own?'':'no'}">${own?'OWNED':'NEED'}</span>`}<strong>${p.name}</strong><small>${p.category} · View in Wardrobe →</small>${!own&&!swapped?`<button class="find-btn" onclick="event.stopPropagation();findItem('${id}')">⌕ Find item to buy →</button>`:''}${swapBox(id,st)}</article>`}).join('')}</div></section><section class="section"><div class="sectionhead"><h2>Rotation</h2><span>this exact look</span></div><div class="wearmeta"><div class="meta"><b>${count()}×</b><span>Worn</span></div><div class="meta"><b>${last()}</b><span>Last worn</span></div></div></section></main><nav class="nav"><a class="active" href="index.html"><b>▦</b>Looks</a><a href="wardrobe.html"><b>◇</b>Wardrobe</a><a href="stats.html"><b>◫</b>Stats</a></nav></div>`;bindSwipe()}
 const renderDetail=render;
 render=function(){
   renderDetail();

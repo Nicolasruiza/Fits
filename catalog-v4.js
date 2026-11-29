@@ -80,7 +80,7 @@ Object.assign(window.FITS_CATALOG_IMAGES, {
 'brown-knit-quarterzip':'assets/catalog-brown-knit-quarterzip.webp?v=1',
 'charcoal-denim':'assets/catalog-charcoal-denim.webp?v=1',
 'grey-suede-court-sneakers':'assets/catalog-grey-suede-court-sneakers.webp?v=1',
-'cream-cargo-joggers':'assets/catalog-cream-cargo-joggers.webp?v=1',
+'cream-joggers':'assets/catalog-cream-joggers.jpg?v=1',
 'navy-lightweight-joggers':'assets/catalog-navy-lightweight-joggers.webp?v=1',
 'tobacco-workwear-overshirt':'assets/catalog-tobacco-workwear-overshirt.webp?v=1',
 'black-denim':'assets/catalog-black-denim.webp?v=1',

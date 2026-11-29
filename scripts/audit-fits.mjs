@@ -111,7 +111,7 @@ for(const p of D.pieces){
   if(seen.has(p.id))err(`Duplicate piece ID: ${p.id}`);seen.add(p.id);
   if(!validStatus.has(p.status))err(`${p.id}: invalid status "${p.status}"`);
   if(!validCategory.has(p.category))err(`${p.id}: invalid category "${p.category}"`);
-  if(/^owned-/.test(p.id)&&p.status!=='owned')err(`${p.id}: owned-* piece is not marked owned`);
+  if(p.status!=='missing')err(`${p.id}: a fresh wardrobe must start unselected`);
 }
 const pieceById=new Map(D.pieces.map(p=>[p.id,p]));
 const looksByPiece=new Map(D.pieces.map(p=>[p.id,[]]));
@@ -203,11 +203,11 @@ if(C.weatherContext({temp:15,apparent:8},{indoor:true}).feelsC<=8)err('Indoor us
     const original=pieceById.get(look.pieces.find(id=>pieceById.get(id)?.category==='Shoes'));
     const other=shoes.find(p=>p.id!==original.id&&!look.pieces.includes(p.id));
     const wardrobe={[original.id]:'missing',[other.id]:'owned'};
-    if(SW.suggest(look,original.id,wardrobe,{})!==null)err('Swaps must not be suggested before the user links pieces');
+    if(SW.accepted(look,wardrobe).length)err('An unlinked piece must not be applied as a swap');
     SW.link(original.id,other.id);
     if(!SW.interchangeable(other.id).includes(original.id))err('Interchangeable links must work both ways');
-    if(SW.suggest(look,original.id,wardrobe,{})?.piece.id!==other.id)err('Linked owned piece must be suggested as the swap');
-    if(SW.suggest(look,original.id,{[original.id]:'missing',[other.id]:'missing'},{})!==null)err('A missing piece must not be suggested as a replacement');
+    if(!SW.accepted(look,wardrobe).some(x=>x.original.id===original.id&&x.replacement.id===other.id))err('A linked owned piece must apply automatically');
+    if(SW.accepted(look,{[original.id]:'missing',[other.id]:'missing'}).length)err('A missing piece must not be applied as a swap');
     SW.link(original.id,pants.id);
     if(SW.interchangeable(original.id).includes(pants.id))err('Pieces from different categories must not be linkable');
     SW.unlink(original.id,other.id);

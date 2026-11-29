@@ -20,24 +20,68 @@
     [a,b].forEach(k=>{if(!groups[k].length)delete groups[k]});
     localStorage.setItem('fitsInterchangeable',JSON.stringify(groups));
   }
-  // A swap is only suggested when the user said the two pieces are interchangeable and the replacement is owned.
-  function suggest(look,originalId,wardrobe,rejected=safe('fitsRejectedSwaps',{}),groups=readGroups()){
-    const blocked=new Set(rejected?.[look.id]?.[originalId]||[]),inLook=new Set(look.pieces||[]);
-    const candidates=interchangeable(originalId,groups).map(piece).filter(p=>p&&owned(p.id,wardrobe)&&!blocked.has(p.id)&&!inLook.has(p.id)).sort((a,b)=>a.name.localeCompare(b.name));
-    return candidates[0]?{piece:candidates[0],score:200}:null;
+  function resolve(look,wardrobe,swaps=safe('fitsClosetSwaps',{}),groups=readGroups(),rejected=safe('fitsRejectedSwaps',{})){
+    const unavailable=new Set(look.pieces||[]);
+    const originals=[...unavailable].filter(id=>!owned(id,wardrobe));
+    const matches=new Map();
+    const candidates=new Map(originals.map(id=>{
+      const preferred=swaps?.[look.id]?.[id],blocked=rejected?.[look.id]?.[id]||[];
+      const available=interchangeable(id,groups).filter(other=>
+        owned(other,wardrobe)&&!unavailable.has(other)&&(other===preferred||!blocked.includes(other)));
+      available.sort((a,b)=>Number(b===preferred)-Number(a===preferred)||a.localeCompare(b));
+      return [id,available];
+    }));
+    // Find the most replacements possible while using each owned piece only once.
+    function match(id,visited){
+      for(const other of candidates.get(id)){
+        if(visited.has(other))continue;
+        visited.add(other);
+        if(!matches.has(other)||match(matches.get(other),visited)){
+          matches.set(other,id);
+          return true;
+        }
+      }
+      return false;
+    }
+    const missing=originals.filter(id=>!match(id,new Set()));
+    const byOriginal=new Map([...matches].map(([other,id])=>[id,other]));
+    const replacements=originals.filter(id=>byOriginal.has(id)).map(id=>({
+      original:piece(id),replacement:piece(byOriginal.get(id))
+    }));
+    return {missing,replacements};
   }
-  function replacementFor(look,originalId,wardrobe,swaps=safe('fitsClosetSwaps',{}),groups=readGroups()){
-    const id=swaps?.[look.id]?.[originalId],original=piece(originalId),replacement=piece(id);
-    return id&&replacement&&original?.category===replacement.category&&owned(id,wardrobe)&&interchangeable(originalId,groups).includes(id)?replacement:null;
-  }
-  function accepted(look,wardrobe,swaps=safe('fitsClosetSwaps',{})){
-    return(look.pieces||[]).map(id=>({original:piece(id),replacement:replacementFor(look,id,wardrobe,swaps)})).filter(x=>x.replacement);
-  }
-  function missing(look,wardrobe,swaps=safe('fitsClosetSwaps',{})){
-    return(look.pieces||[]).filter(id=>!owned(id,wardrobe)&&!replacementFor(look,id,wardrobe,swaps));
-  }
-  function accept(lookId,originalId,replacementId){const all=safe('fitsClosetSwaps',{});all[lookId]={...(all[lookId]||{}),[originalId]:replacementId};localStorage.setItem('fitsClosetSwaps',JSON.stringify(all))}
+  const accepted=(look,wardrobe,swaps)=>resolve(look,wardrobe,swaps).replacements;
+  const missing=(look,wardrobe,swaps)=>resolve(look,wardrobe,swaps).missing;
+  const suggestions=[
+    ['white-tee','white-long-sleeve-crew-neck-tee'],
+    ['white-tee','white-polo'],
+    ['white-long-sleeve-crew-neck-tee','white-polo'],
+    ['navy-crewneck','navy-vneck-sweater'],
+    ['owned-black-vneck','dark-crewneck'],
+    ['owned-brown-leather-captoe','brown-casual-shoes'],
+    ['owned-darkbrown-suede-italian-laceup','darkbrown-suede-loafers']
+  ];
   function reject(lookId,originalId,replacementId){const all=safe('fitsRejectedSwaps',{}),ids=new Set(all?.[lookId]?.[originalId]||[]);ids.add(replacementId);all[lookId]={...(all[lookId]||{}),[originalId]:[...ids]};localStorage.setItem('fitsRejectedSwaps',JSON.stringify(all))}
+  function clearRejected(lookId,originalId){
+    const all=safe('fitsRejectedSwaps',{});
+    if(!all[lookId])return;
+    delete all[lookId][originalId];
+    if(!Object.keys(all[lookId]).length)delete all[lookId];
+    localStorage.setItem('fitsRejectedSwaps',JSON.stringify(all));
+  }
   function remove(lookId,originalId){const all=safe('fitsClosetSwaps',{});if(all[lookId]){delete all[lookId][originalId];if(!Object.keys(all[lookId]).length)delete all[lookId]}localStorage.setItem('fitsClosetSwaps',JSON.stringify(all))}
-  window.FITS_SWAPS={owned,interchangeable,link,unlink,suggest,replacementFor,accepted,missing,accept,reject,remove,read:()=>safe('fitsClosetSwaps',{})};
+  // Seed close substitutes once so removing them in Wardrobe remains effective.
+  try{
+    const key='fitsTanTaupeChelseaLinked';
+    if(!localStorage.getItem(key)){
+      link('tan-chelsea','taupe-suede-chelsea');
+      localStorage.setItem(key,'1');
+    }
+    const teeKey='fitsNeutralTeesLinked';
+    if(!localStorage.getItem(teeKey)){
+      link('white-tee','offwhite-tee');
+      localStorage.setItem(teeKey,'1');
+    }
+  }catch(_){}
+  window.FITS_SWAPS={owned,interchangeable,link,unlink,readGroups,suggestions,resolve,accepted,missing,reject,clearRejected,remove,read:()=>safe('fitsClosetSwaps',{})};
 })();

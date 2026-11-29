@@ -8,20 +8,27 @@
 
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const params=new URLSearchParams(location.search);
+  const previousView=history.state?.looksView;
   const ui={
-    tab:sessionStorage.getItem('fitsV5Tab')||'ready',
-    favoritesOnly:false,
-    newOnly:sessionStorage.getItem('fitsV5NewOnly')==='true',
-    expanded:{},
+    tab:previousView?.tab||sessionStorage.getItem('fitsV5Tab')||'ready',
+    favoritesOnly:previousView?.favoritesOnly||false,
+    group:previousView?.group||'all',
+    openGroup:previousView?.openGroup||'',
+    styleOpen:previousView?.styleOpen||false,
+    expanded:previousView?.expanded||{},
     sheet:false,
     view:params.get('view')==='hidden'?'hidden':'main',
     loadingWeather:false
   };
+  const groupingOptions=[['all','All'],['pants','Pants'],['outer','Outer layer'],['shirts','Shirt type']];
   const sortDir=()=>V.read('fitsWarmthSortV5','warmer')==='colder'?'colder':'warmer';
 
   /* ---------- Icons ---------- */
   const I={
     stack:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="13" height="13" rx="2.5"/><path d="M4 8v10.5A2.5 2.5 0 0 0 6.5 21H16"/></svg>',
+    layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>',
+    down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>',
+    snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3m-6 16 3-3 3 3M4 10l4-1-1-4m13 9-4 1 1 4M7 19l1-4-4-1M17 5l-1 4 4 1"/></svg>',
     pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
     refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4"/></svg>',
     leaf:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.5 19 2c1 2 2 4.2 2 8 0 5.5-4.8 10-10 10z"/><path d="M2 21c0-3 1.9-5.4 5.1-6"/></svg>',
@@ -106,18 +113,76 @@
     const note=o.occasion==='All'?'Showing every occasion · tap one to filter':o.auto?`Auto: ${o.occasion==='Weekend'?'weekend':'weekday'} · tap ${o.occasion} again to see every occasion`:`Set by you today · tap ${o.occasion} again to see every occasion`;
     return `<div class="v5-chips" role="radiogroup" aria-label="Occasion">${V.OCCASIONS.map(chip).join('')}</div><p class="v5-note">${esc(note)}</p>`;
   }
-  // How dressed-up: any mix of the three styles, starting from the occasion's default (see looks-v5-core.js).
-  function styleChips(o,sel,showNew,recentCount){
-    const chip=x=>`<button class="v5-garment-chip${sel.values.includes(x)?' is-active':''}" type="button" role="checkbox" aria-checked="${sel.values.includes(x)}" data-action="style" data-value="${esc(x)}">${esc(x)}</button>`;
-    const note=sel.auto?(o.occasion==='All'?'every style':`auto for ${o.occasion.toLowerCase()}`):'set by you today';
-    const fresh=showNew?`<div class="v5-new-control"><button class="v5-new-switch" type="button" role="switch" aria-checked="${ui.newOnly}" aria-label="Only new looks" data-action="new-only"><span>New · ${recentCount}</span><span class="v5-new-track" aria-hidden="true"></span></button></div>`:'';
-    return `<section class="v5-garment-filter"><div class="v5-filter-head"><strong>Style</strong><span>${esc(note)}</span></div><div class="v5-style-row"><div class="v5-garment-chips" role="group" aria-label="Style">${V.STYLES.map(chip).join('')}</div>${fresh}</div></section>`;
+  const styleLabel=style=>style==='Smart casual'?'Casual':style;
+  function styleControl(sel){
+    const checks=V.STYLES.map(style=>{
+      const checked=sel.values.includes(style);
+      return `<label class="v5-style-check"><input type="checkbox" data-style="${esc(style)}" ${checked?'checked':''} ${checked&&sel.values.length===1?'disabled':''}><span>${esc(styleLabel(style))}</span></label>`;
+    }).join('');
+    return `<section class="v5-style">
+      <button class="v5-style-toggle" type="button" aria-expanded="${ui.styleOpen}" aria-controls="looks-style-options" data-action="style-toggle"><strong>Style</strong><span>${sel.auto?'Auto':`${sel.values.length} selected`}</span>${I.down}</button>
+      <div id="looks-style-options" ${ui.styleOpen?'':'hidden'}>
+        <div class="v5-style-checks" role="group" aria-label="Style">${checks}</div>
+        ${sel.auto?'':'<button type="button" class="v5-link" data-action="style-auto">Use auto</button>'}
+      </div>
+    </section>`;
   }
-  function sortToggle(){
-    const d=sortDir();
-    return `<div class="v5-sort" role="radiogroup" aria-label="Sort by warmth">
-      <button type="button" role="radio" aria-checked="${d==='warmer'}" class="v5-sort-btn warm${d==='warmer'?' is-active':''}" data-action="sort" data-value="warmer">↑ Warmer</button>
-      <button type="button" role="radio" aria-checked="${d==='colder'}" class="v5-sort-btn cold${d==='colder'?' is-active':''}" data-action="sort" data-value="colder">↓ Colder</button></div>`;
+  function viewControls(){
+    const direction=sortDir(),label=groupingOptions.find(([id])=>id===ui.group)?.[1]||'All';
+    return `<div class="v5-view-controls">
+      <details class="v5-group-control">
+        <summary aria-label="Group by: ${label}" title="Group by">${I.layers}${ui.group==='all'?'':label}${I.down}</summary>
+        <div class="v5-group-menu" role="group" aria-label="Group by">${groupingOptions.map(([id,name])=>`<button type="button" data-action="group" data-value="${id}" aria-pressed="${id===ui.group}">${name}${id===ui.group?' ✓':''}</button>`).join('')}</div>
+      </details>
+      <div class="v5-sort v5-temperature-sort" role="radiogroup" aria-label="Sort by warmth">
+        <button type="button" role="radio" aria-label="Warmer first" title="Warmer first" aria-checked="${direction==='warmer'}" class="v5-sort-btn warm${direction==='warmer'?' is-active':''}" data-action="sort" data-value="warmer">${I.weekend}</button>
+        <button type="button" role="radio" aria-label="Colder first" title="Colder first" aria-checked="${direction==='colder'}" class="v5-sort-btn cold${direction==='colder'?' is-active':''}" data-action="sort" data-value="colder">${I.snow}</button>
+      </div>
+    </div>`;
+  }
+  function groupName(look){
+    const pieces=look.pieces.map(V.piece).filter(Boolean);
+    if(ui.group==='pants'){
+      const pants=pieces.find(piece=>piece.category==='Pants');
+      if(!pants)return 'Other bottoms';
+      return /jeans|denim/i.test(pants.name)?'Jeans':pants.name;
+    }
+    if(ui.group==='outer'){
+      const layer=pieces.find(piece=>['Blazers','Outerwear'].includes(V.pieceKind(piece)))
+        ||pieces.find(piece=>V.pieceKind(piece)==='Knitwear');
+      if(!layer)return 'No outer layer';
+      if(V.pieceKind(layer)==='Blazers')return 'Blazers';
+      if(/overshirt|shirt jacket/i.test(layer.name))return 'Overshirts';
+      if(/vest/i.test(layer.name))return 'Vests';
+      if(/cardigan/i.test(layer.name))return 'Cardigans';
+      return V.pieceKind(layer)==='Knitwear'?'Sweaters':'Jackets';
+    }
+    const top=pieces.find(piece=>['Tees & polos','Shirts'].includes(V.pieceKind(piece)));
+    if(!top)return 'No shirt layer';
+    if(/henley/i.test(top.name))return 'Henleys';
+    if(/polo/i.test(top.name))return 'Polos';
+    if(/t-shirt/i.test(top.name))return 'T-shirts';
+    return 'Button-downs';
+  }
+  function groupedResults(cards,needs){
+    const groups=new Map();
+    for(const entry of cards){
+      if(!groups.has(entry.group))groups.set(entry.group,[]);
+      groups.get(entry.group).push(entry);
+    }
+    const open=groups.get(ui.openGroup);
+    const title=open?ui.openGroup:needs?'Ideas':'All ready';
+    const heading=`<div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">${esc(title)}</h2>${viewControls()}</div>`;
+    const tiles=list=>list.map(c=>card(c,{needs})).join('');
+    if(open)return `${heading}<div class="v5-pad"><button class="v5-link" type="button" data-action="group-back">‹ All groups</button></div><div class="v5-grid">${tiles(open)}</div>`;
+    const names=[...groups.keys()].sort((a,b)=>Number(b==='Jeans')-Number(a==='Jeans')||a.localeCompare(b));
+    return heading+names.map(name=>{
+      const entries=groups.get(name),count=entries.length;
+      return `<section class="v5-favs v5-look-group"><div class="v5-row-head">
+        <h3 class="v5-h3">${esc(name)} <span class="v5-count">${count} ${count===1?'look':'looks'}</span></h3>
+        <button class="v5-link" type="button" data-action="group-open" data-value="${esc(name)}" aria-label="View group: ${esc(name)}">View group</button>
+        </div><div class="v5-rail" aria-label="${esc(name)}" data-look-group="${esc(name)}">${tiles(entries)}</div></section>`;
+    }).join('');
   }
   function needsText(card){
     const m=card.missing;
@@ -126,6 +191,8 @@
     if(m.length===2)return`Needs ${m.map(id=>(V.piece(id)?.name||id).toLowerCase()).join(' + ')}`;
     return`Needs ${m.length} pieces`;
   }
+  const readyWithSwap=c=>!c.missing.length&&c.swapCount;
+  const swapBadge=c=>readyWithSwap(c)?'<span class="v5-swap-badge">Ready with swap</span>':'';
   function card(c,opts={}){
     const l=c.look;
     const needs=opts.needs?`<span class="v5-needs">${esc(needsText(c))}</span>`:'';
@@ -134,15 +201,15 @@
     const hidden=new Set(V.read('fitsHiddenLooks',[])),more=(c.family?.looks||[]).filter(id=>id!==l.id&&V.look(id)&&!hidden.has(id)).length;
     const variants=more?`<span class="v5-variants" aria-label="${more} more ${more===1?'variant':'variants'}">${I.stack}+${more}</span>`:'';
     const fresh=!opts.unhide&&c.newBadge?`<span class="v5-new-badge">${esc(c.newBadge)}</span>`:'';
-    return `<div class="v5-card-wrap"><a class="v5-card" href="${esc(V.detailHref(l))}" data-action="open-look" aria-label="${esc([l.name,!opts.unhide&&c.newBadge].filter(Boolean).join(' · '))}">
+    return `<div class="v5-card-wrap"><a class="v5-card" href="${esc(V.detailHref(l))}" data-action="open-look" aria-label="${esc([l.name,!opts.unhide&&c.newBadge,!opts.unhide&&readyWithSwap(c)&&'Ready with swap'].filter(Boolean).join(' · '))}">
       <img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy" onerror="this.classList.add('is-broken')">
-      ${variants}${fresh}${needs}</a>${extra}</div>`;
+      ${variants}${fresh}${needs}${opts.unhide?'':swapBadge(c)}</a>${extra}</div>`;
   }
   function favRow(cards){
     if(!cards.length)return'';
     return `<section class="v5-favs"><div class="v5-row-head"><h2 class="v5-h2"><span class="v5-star">${I.star}</span>Your favorites</h2>
       <button class="v5-link" type="button" data-action="fav-all">See all</button></div>
-      <div class="v5-rail">${cards.map(c=>`<a class="v5-rail-card" href="${esc(V.detailHref(c.look))}" data-action="open-look" aria-label="${esc(c.look.name)}"><img src="${esc(c.look.image)}" alt="${esc(c.look.name)}" loading="lazy" onerror="this.classList.add('is-broken')"></a>`).join('')}</div></section>`;
+      <div class="v5-rail">${cards.map(c=>`<a class="v5-rail-card" href="${esc(V.detailHref(c.look))}" data-action="open-look" aria-label="${esc(c.look.name+(readyWithSwap(c)?' · Ready with swap':''))}"><img src="${esc(c.look.image)}" alt="${esc(c.look.name)}" loading="lazy" onerror="this.classList.add('is-broken')">${swapBadge(c)}</a>`).join('')}</div></section>`;
   }
   function hiddenLink(){
     return `<a class="v5-hidden-link" href="looks.html?view=hidden"><span>${I.eyeOff}Looks you hid</span>${I.chevron}</a>`;
@@ -162,51 +229,55 @@
       </div>`;
   }
 
-  // Detail's Previous / Next walks this list: the cards on screen, in screen order, each with the look its card
-  // shows (the most complete version), so it follows the tab, filters and sort the user is looking at.
-  function saveSequence(cards){
-    try{sessionStorage.setItem('fitsLookSequence',JSON.stringify({families:cards.map(c=>c.family.id),looks:Object.fromEntries(cards.map(c=>[c.family.id,c.look.id]))}))}catch(e){}
-  }
-
   /* ---------- Views ---------- */
   function mainView(){
-    const st=V.state(),s=V.season(st),o=V.occasion();
+    const st=V.state();
+    const heading=`<header class="v5-header"><h1>Looks</h1><span>${(D.looks||[]).length} LOOKS</span></header>`;
+    if(!(D.pieces||[]).some(p=>V.owned(p.id,st))){
+      return `${heading}<section class="v5-welcome" aria-labelledby="welcome-heading">
+        <h2 id="welcome-heading">Welcome to FITS</h2>
+        <p>Build more outfits with fewer clothes. Mark what you own, then link pieces you’d wear in each other’s place. FITS uses those swaps to unlock more looks with what you already have.</p>
+        <p>If you want to buy something, FITS suggests the one piece that would unlock the most additional looks. Each wardrobe item has shopping links to help you find it at stores like Banana Republic, Zara, and UNIQLO.</p>
+        <a href="wardrobe.html?edit=1">Update my wardrobe</a>
+      </section>`;
+    }
+    const s=V.season(st),o=V.occasion();
     const sel=V.styles(o.occasion);
     const filters={state:st,season:s.season,occasion:o.occasion,styles:sel.values};
-    const showNew=(D.looks||[]).some(l=>!st.hidden.has(l.id)&&V.isNewLook(l));
-    if(!showNew&&ui.newOnly){ui.newOnly=false;sessionStorage.removeItem('fitsV5NewOnly')}
-    const recent=showNew?V.familyCards({...filters,newOnly:true}):[];
-    const cards=ui.newOnly?recent:V.familyCards(filters);
+    const isGrouped=ui.group!=='all'&&!ui.favoritesOnly;
+    const cards=V.familyCards(isGrouped?{...filters,groupBy:groupName}:filters);
     const ready=V.sortByWarmth(cards.filter(c=>!c.missing.length),sortDir());
     const ideas=V.sortByWarmth(cards.filter(c=>c.missing.length),sortDir());
     let body='';
-    if(ui.tab==='ready'){
+    if(isGrouped){
+      const needs=ui.tab==='ideas',shown=needs?ideas:ready;
+      const favorites=needs||ui.openGroup?[]:V.sortByWarmth(V.familyCards(filters).filter(c=>c.saved&&!c.missing.length),sortDir());
+      body=`${needs?V.bestBuyCard(st):favRow(favorites)}${groupedResults(shown,needs)}${shown.length?'':'<p class="v5-empty">No looks match these filters.</p>'}`;
+    }else if(ui.tab==='ready'){
       const favs=ready.filter(c=>c.saved);
-      saveSequence(ui.favoritesOnly?favs:ready);
       if(ui.favoritesOnly){
         body=`<div class="v5-row-head v5-pad"><h2 class="v5-h2"><span class="v5-star">${I.star}</span>Favorites ready</h2><button class="v5-link" type="button" data-action="fav-back">Back</button></div>
           <div class="v5-grid">${favs.map(c=>card(c)).join('')}</div>`;
       }else{
         body=`${favRow(favs)}
-          <div class="v5-row-head v5-pad"><h2 class="v5-h2">All ready</h2>${sortToggle()}</div>
-          ${ready.length?`<div class="v5-grid">${ready.map(c=>card(c)).join('')}</div>`:ui.newOnly?'<p class="v5-empty">No new ready-to-wear looks match these filters. Try Inspiration or turn off New.</p>':`<p class="v5-empty">Nothing ${esc(sel.values.length<V.STYLES.length?sel.values.join(' or ').toLowerCase()+' ':'')}ready for ${esc(o.occasion==='All'?'this season':o.occasion.toLowerCase())} yet. Check Inspiration for the closest looks, or tap another style.</p>`}`;
+          <div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">All ready</h2>${viewControls()}</div>
+          ${ready.length?`<div class="v5-grid">${ready.map(c=>card(c)).join('')}</div>`:`<p class="v5-empty">Nothing ${esc(sel.values.length<V.STYLES.length?sel.values.map(styleLabel).join(' or ').toLowerCase()+' ':'')}ready for ${esc(o.occasion==='All'?'this season':o.occasion.toLowerCase())} yet. Check Inspiration for the closest looks, or tap another style.</p>`}`;
       }
     }else{
       const groups=[['1 piece away',ideas.filter(c=>c.missing.length===1),'one'],['2 pieces away',ideas.filter(c=>c.missing.length===2),'two'],['3+ pieces away',ideas.filter(c=>c.missing.length>=3),'more']];
-      saveSequence(groups.flatMap(g=>g[1]));
-      body=`${ui.newOnly?'':V.bestBuyCard(st)}<div class="v5-row-head v5-pad"><h2 class="v5-h2">Ideas</h2>${sortToggle()}</div>
+      body=`${V.bestBuyCard(st)}<div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">Ideas</h2>${viewControls()}</div>
         ${groups.filter(g=>g[1].length).map(([title,list,key])=>{
           const open=ui.expanded[key],shown=open?list:list.slice(0,6);
           return `<section class="v5-section"><div class="v5-row-head"><h3 class="v5-h3">${title}</h3><span class="v5-count">${list.length} ${list.length===1?'look':'looks'}</span></div>
             <div class="v5-grid">${shown.map(c=>card(c,{needs:true})).join('')}</div>
             ${list.length>6?`<button class="v5-more" type="button" data-action="expand" data-key="${key}">${open?'Show less':`Show all ${list.length}`}</button>`:''}</section>`;
-        }).join('')||(ui.newOnly?'<p class="v5-empty">No new ideas match these filters.</p>':'<p class="v5-empty">No ideas match this season and occasion.</p>')}`;
+        }).join('')||'<p class="v5-empty">No ideas match this season and occasion.</p>'}`;
     }
-    return `<header class="v5-header"><h1>Looks</h1><span>${(D.looks||[]).length} LOOKS</span></header>
+    return `${heading}
       ${weatherCard(st,s)}
       ${tabs(ready.length,ideas.length)}
       ${occasionChips(o)}
-      ${styleChips(o,sel,showNew,recent.length)}
+      ${styleControl(sel)}
       ${body}
       ${hiddenLink()}
       <p class="v5-classic"><a href="index.html?ui=classic">Switch to the classic view</a></p>
@@ -215,7 +286,6 @@
   function hiddenView(){
     const st=V.state();
     const cards=V.familyCards({state:st,hiddenOnly:true});
-    saveSequence(cards);
     return `<div class="v5-back-row"><a class="v5-back" href="looks.html">${I.back}Looks</a></div>
       <header class="v5-header"><h1>Looks you hid</h1><span>${cards.length}</span></header>
       <p class="v5-note">These never show in Ready or Inspiration. Unhide one to bring it back.</p>
@@ -223,7 +293,13 @@
   }
   function render(){
     const y=window.scrollY;
+    history.replaceState({...history.state,looksView:{tab:ui.tab,favoritesOnly:ui.favoritesOnly,group:ui.group,openGroup:ui.openGroup,styleOpen:ui.styleOpen,expanded:ui.expanded}},'');
     root.innerHTML=`<div class="v5 v5-wide">${ui.view==='hidden'?hiddenView():mainView()}</div>${nav()}`;
+    const rail=history.state?.lookRail;
+    if(rail){
+      const match=[...root.querySelectorAll('[data-look-group]')].find(el=>el.dataset.lookGroup===rail.name);
+      if(match)match.scrollLeft=rail.left;
+    }
     window.scrollTo(0,y);
   }
 
@@ -231,24 +307,21 @@
   root.addEventListener('click',e=>{
     const el=e.target.closest('[data-action]');if(!el)return;
     const a=el.dataset.action;
-    if(a==='open-look'){V.track('lookTap');return}
+    if(a==='open-look'){
+      const rail=el.closest('[data-look-group]');
+      history.replaceState({...history.state,lookRail:rail?{name:rail.dataset.lookGroup,left:rail.scrollLeft}:null},'');
+      V.track('lookTap');return;
+    }
     if(a==='open-buy'){V.track('nextBuyTap');return}
     if(a==='close-sheet'){ui.sheet=false;render();return}
     e.preventDefault();
-    if(a==='tab'){ui.tab=el.dataset.tab;ui.favoritesOnly=false;sessionStorage.setItem('fitsV5Tab',ui.tab);V.track(ui.tab==='ideas'?'ideasOpen':'readyOpen')}
+    if(a==='tab'){ui.tab=el.dataset.tab;ui.favoritesOnly=false;ui.openGroup='';sessionStorage.setItem('fitsV5Tab',ui.tab);V.track(ui.tab==='ideas'?'ideasOpen':'readyOpen')}
     else if(a==='occasion'){const cur=V.occasion().occasion,v=el.dataset.value;V.setOccasion(cur===v?'All':v)}
-    else if(a==='style'){
-      // Toggle one style for today's occasion; the last one left stays on.
-      const occ=V.occasion().occasion,cur=V.styles(occ).values,v=el.dataset.value;
-      const next=V.STYLES.filter(x=>x===v?!cur.includes(x):cur.includes(x));
-      if(!next.length)return;
-      V.setStyles(occ,next);ui.expanded={}
-    }
-    else if(a==='new-only'){
-      ui.newOnly=!ui.newOnly;
-      sessionStorage.setItem('fitsV5NewOnly',String(ui.newOnly));
-      ui.expanded={};
-    }
+    else if(a==='style-toggle'){ui.styleOpen=!ui.styleOpen}
+    else if(a==='style-auto'){V.setStyles(V.occasion().occasion,null);ui.expanded={}}
+    else if(a==='group'){ui.group=el.dataset.value;ui.openGroup=''}
+    else if(a==='group-open'){ui.openGroup=el.dataset.value}
+    else if(a==='group-back'){ui.openGroup=''}
     else if(a==='sort'){V.write('fitsWarmthSortV5',el.dataset.value)}
     else if(a==='fav-all'){ui.favoritesOnly=true;window.scrollTo(0,0)}
     else if(a==='fav-back'){ui.favoritesOnly=false}
@@ -259,9 +332,29 @@
     else if(a==='locate'){requestLocation();return}
     else if(a==='unhide'){const h=new Set(V.read('fitsHiddenLooks',[]));h.delete(el.dataset.look);V.write('fitsHiddenLooks',[...h])}
     render();
-    if(a==='new-only')root.querySelector('[data-action="new-only"]')?.focus({preventScroll:true});
+    if(a==='style-toggle'||a==='style-auto')root.querySelector('[data-action="style-toggle"]')?.focus({preventScroll:true});
+    if(a==='group')root.querySelector('.v5-group-control summary')?.focus({preventScroll:true});
+    if(a==='group-open'||a==='group-back')root.querySelector('.v5-results-head')?.scrollIntoView({block:'start'});
   });
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ui.sheet){ui.sheet=false;render()}});
+  root.addEventListener('change',e=>{
+    const style=e.target.dataset.style;
+    if(!style)return;
+    const {occasion}=V.occasion(),current=V.styles(occasion).values;
+    V.setStyles(occasion,V.STYLES.filter(value=>value===style?e.target.checked:current.includes(value)));
+    ui.expanded={};
+    render();
+    root.querySelector(`[data-style="${style}"]`)?.focus({preventScroll:true});
+  });
+  document.addEventListener('click',e=>{
+    const menu=root.querySelector('.v5-group-control[open]');
+    if(menu&&!menu.contains(e.target))menu.open=false;
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.key!=='Escape')return;
+    const menu=root.querySelector('.v5-group-control[open]');
+    if(menu){menu.open=false;menu.querySelector('summary').focus()}
+    else if(ui.sheet){ui.sheet=false;render()}
+  });
   window.addEventListener('storage',e=>{if(/^fits/.test(e.key||''))render()});
   window.addEventListener('pageshow',e=>{if(e.persisted)render()});
 

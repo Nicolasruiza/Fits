@@ -1,6 +1,20 @@
 (()=>{
   const D=window.FITS_DATA;if(!D)return;
-  const aliases={'beige-buttondown':'owned-cream-buttondown','stone-shirt':'owned-cream-buttondown','green-buttonup':'olive-buttondown','cognac-suede-jacket':'brown-suede-jacket','striped-blue-linen-shirt':'light-blue-oxford','owned-lightblue-microcheck-shirt':'light-blue-oxford','beige-sneakers':'taupe-suede-shoes','beige-shorts':'khaki-shorts'};
+  const aliases={'beige-buttondown':'owned-cream-buttondown','stone-shirt':'owned-cream-buttondown','green-buttonup':'olive-buttondown','cognac-suede-jacket':'brown-suede-jacket','striped-blue-linen-shirt':'light-blue-oxford','owned-lightblue-microcheck-shirt':'light-blue-oxford','beige-sneakers':'taupe-suede-shoes','beige-shorts':'khaki-shorts',
+    'cream-knit-sweater':'cream-crewneck-sweater',
+    'brown-leather-jacket':'owned-dark-brown-leather-cafe-racer',
+    'lightgrey-polo':'grey-polo',
+    'cream-cargo-joggers':'cream-joggers'
+  };
+  const canonical=id=>Object.hasOwn(aliases,id)?aliases[id]:id;
+  const names=[
+    [/Cream knit(?: sweater)?(?=\s*(?:\+|$))/gi,'Cream crewneck sweater'],
+    [/Brown leather jacket/gi,'Dark brown leather café racer'],
+    [/Light grey polo(?: shirt)?/gi,'Grey polo'],
+    [/Cream cargo joggers/gi,'Cream joggers']
+  ];
+  const rename=name=>names.reduce((text,[pattern,replacement])=>text.replace(pattern,replacement),name);
+  window.FITS_CANONICAL_PIECE=canonical;
 
   // The striped linen and micro-check shirts are one real shirt: the owned light blue Oxford.
   const oxfordName=/Blue striped linen shirt|Striped linen shirt|Blue striped shirt|Light blue micro-check shirt/i;
@@ -19,7 +33,8 @@
     D.pieces=D.pieces.filter(p=>p.id!==from);
   });
 
-  D.families.forEach(f=>{f.name=f.name.replace(/Cognac suede/i,'Brown suede').replace(oxfordName,'Light blue Oxford')});
+  D.looks.forEach(look=>{look.name=rename(look.name)});
+  D.families.forEach(f=>{f.name=rename(f.name.replace(/Cognac suede/i,'Brown suede').replace(oxfordName,'Light blue Oxford'))});
 
   const roles={
     'light-blue-dress-shirt':{label:'Dress shirt · solid light blue',note:'A smooth solid dress shirt for tailored trousers and sharper office combinations.'},
@@ -34,20 +49,53 @@
   };
   Object.entries(roles).forEach(([id,meta])=>{const p=D.pieces.find(x=>x.id===id);if(p)Object.assign(p,{styleRole:meta.label,styleNote:meta.note})});
 
+  // Record the ownership baseline before the legacy migrations can populate storage.
+  let ownershipDefaults='empty';
   try{
-    const wardrobe=JSON.parse(localStorage.getItem('fitsWardrobe')||'{}');let changed=false;
+    const stored=localStorage.getItem('fitsWardrobe');
+    ownershipDefaults=localStorage.getItem('fitsWardrobeDefaults')||(stored===null?'empty':'legacy');
+    localStorage.setItem('fitsWardrobeDefaults',ownershipDefaults);
+    const wardrobe=JSON.parse(stored||'{}');let changed=false;
     Object.entries(aliases).forEach(([from,to])=>{if(!Object.hasOwn(wardrobe,from))return;if(wardrobe[from]==='owned')wardrobe[to]='owned';delete wardrobe[from];changed=true});
     // Once: the user confirmed (2026-10-27) they own the light blue Oxford, even if Edit mode had marked it missing.
     if(!localStorage.getItem('fitsOxfordOwnedConfirmed')){if(wardrobe['light-blue-oxford']!=='owned'&&Object.hasOwn(wardrobe,'light-blue-oxford')){wardrobe['light-blue-oxford']='owned';changed=true}localStorage.setItem('fitsOxfordOwnedConfirmed','1')}
     // Once: the summer linen wardrobe was confirmed while adding the 2026-10-28 summer look set.
-    if(!localStorage.getItem('fitsSummerLinenOwnedConfirmed')){
-      ['grey-tee','white-linen-shirt','beige-linen-shirt','navy-linen-shirt','pink-linen-shirt','white-linen-shorts','cream-linen-trousers','navy-linen-trousers','navy-tailored-shorts'].forEach(id=>{if(wardrobe[id]!=='owned'){wardrobe[id]='owned';changed=true}});
+    if(ownershipDefaults==='legacy'&&!localStorage.getItem('fitsSummerLinenOwnedConfirmed')){
+      ['grey-tee','white-linen-shirt','beige-linen-shirt','navy-linen-shirt','pink-linen-shirt','white-linen-shorts','cream-linen-trousers','navy-linen-trousers','navy-tailored-shorts'].forEach(id=>{if(!Object.hasOwn(wardrobe,id)){wardrobe[id]='owned';changed=true}});
       localStorage.setItem('fitsSummerLinenOwnedConfirmed','1');
     }
     if(changed)localStorage.setItem('fitsWardrobe',JSON.stringify(wardrobe));
     ['fitsWishlistPieces','fitsHiddenPieces'].forEach(key=>{const values=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(values))return;const migrated=[...new Set(values.map(id=>aliases[id]||id))];if(migrated.join('|')!==values.join('|'))localStorage.setItem(key,JSON.stringify(migrated))});
-    const swaps=JSON.parse(localStorage.getItem('fitsClosetSwaps')||'{}');let swapsChanged=false;
-    Object.values(swaps).forEach(map=>Object.entries(map||{}).forEach(([original,replacement])=>{const nextOriginal=aliases[original]||original,nextReplacement=aliases[replacement]||replacement;if(nextOriginal!==original){delete map[original];map[nextOriginal]=nextReplacement;swapsChanged=true}else if(nextReplacement!==replacement){map[original]=nextReplacement;swapsChanged=true}}));
-    if(swapsChanged)localStorage.setItem('fitsClosetSwaps',JSON.stringify(swaps));
+    function migrate(key,transform){
+      const previous=JSON.parse(localStorage.getItem(key)||'{}');
+      const next=transform(previous);
+      if(JSON.stringify(next)!==JSON.stringify(previous))localStorage.setItem(key,JSON.stringify(next));
+    }
+    migrate('fitsClosetSwaps',swaps=>Object.fromEntries(Object.entries(swaps).map(([lookId,map])=>{
+      const next={};
+      for(const [original,replacement] of Object.entries(map||{})){
+        const from=canonical(original),to=canonical(replacement);
+        if(from!==to&&(from===original||!Object.hasOwn(next,from)))next[from]=to;
+      }
+      return [lookId,next];
+    })));
+    migrate('fitsRejectedSwaps',swaps=>Object.fromEntries(Object.entries(swaps).map(([lookId,map])=>{
+      const next={};
+      for(const [original,replacements] of Object.entries(map||{})){
+        const from=canonical(original);
+        next[from]=[...new Set([...(next[from]||[]),...replacements.map(canonical)])].filter(to=>to!==from);
+      }
+      return [lookId,next];
+    })));
+    migrate('fitsInterchangeable',groups=>{
+      const next={};
+      for(const [original,replacements] of Object.entries(groups)){
+        const from=canonical(original);
+        const links=[...new Set([...(next[from]||[]),...replacements.map(canonical)])].filter(to=>to!==from);
+        if(links.length)next[from]=links;
+      }
+      return next;
+    });
   }catch(_){/* The catalog still works when storage is unavailable. */}
+  window.FITS_WARDROBE_DEFAULTS=ownershipDefaults;
 })();

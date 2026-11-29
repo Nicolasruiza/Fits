@@ -43,7 +43,11 @@
       {cls:'accessory',slot:'accessory',warmth:0,test:/belt|scarf|tie\b/}
     ],
     // Per-piece corrections by canonical ID when the name alone is ambiguous.
-    pieceOverrides:{}
+    pieceOverrides:{
+      // The garment tile and outfit photo disagree about sleeve length.
+      // Keep the warmth used by the cataloged short-sleeve outfit.
+      'navy-henley':'tee'
+    }
   };
 
   const D=()=>window.FITS_DATA;
