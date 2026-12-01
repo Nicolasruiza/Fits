@@ -15,6 +15,7 @@
     group:previousView?.group||'all',
     openGroup:previousView?.openGroup||'',
     styleOpen:previousView?.styleOpen||false,
+    coat:previousView?.coat||V.read('fitsLooksCoat',''),
     expanded:previousView?.expanded||{},
     sheet:false,
     view:params.get('view')==='hidden'?'hidden':'main',
@@ -127,6 +128,19 @@
       </div>
     </section>`;
   }
+  function coatRail(coats,selected){
+    return `<section class="v5-coats"><h2 class="v5-h2">Your coats</h2>
+      ${coats.length?`<div class="v5-rail" role="group" aria-label="Your coats">${coats.map(coat=>{
+        const image=V.pieceImage(coat.id),active=coat.id===selected?.id;
+        return `<button type="button" class="v5-coat" data-action="coat" data-id="${esc(coat.id)}" aria-label="${esc(coat.name)}" aria-pressed="${active}">${image?`<img src="${esc(image)}" alt="">`:''}<span>${esc(coat.name)}</span></button>`;
+      }).join('')}</div>`:'<a class="v5-link" href="wardrobe.html?edit=1">Add a coat in Wardrobe</a>'}</section>`;
+  }
+  function coatBadge(card){
+    if(!card.coat)return '';
+    const label=card.look.pieces.includes(card.coat.id)?'Coat shown'
+      :window.FITS_WINTER_LAYERS.hasSweater(card.look)?'Sweater + coat':'Add coat';
+    return `<span class="v5-coat-badge">${label}</span>`;
+  }
   function viewControls(){
     const direction=sortDir(),label=groupingOptions.find(([id])=>id===ui.group)?.[1]||'All';
     return `<div class="v5-view-controls">
@@ -175,7 +189,7 @@
       groups.get(entry.group).push(entry);
     }
     const open=groups.get(ui.openGroup);
-    const title=open?ui.openGroup:needs?'Ideas':'All ready';
+    const title=open?ui.openGroup:needs?'Ideas':cards.some(c=>c.coat)?'Ready with your coat':'All ready';
     const heading=`<div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">${esc(title)}</h2>${viewControls()}</div>`;
     const tiles=list=>list.map(c=>card(c,{needs})).join('');
     if(open)return `${heading}<div class="v5-pad"><button class="v5-link" type="button" data-action="group-back">‹ All groups</button></div><div class="v5-grid">${tiles(open)}</div>`;
@@ -205,15 +219,15 @@
     const hidden=new Set(V.read('fitsHiddenLooks',[])),more=(c.family?.looks||[]).filter(id=>id!==l.id&&V.look(id)&&!hidden.has(id)).length;
     const variants=more?`<span class="v5-variants" aria-label="${more} more ${more===1?'variant':'variants'}">${I.stack}+${more}</span>`:'';
     const fresh=!opts.unhide&&c.newBadge?`<span class="v5-new-badge">${esc(c.newBadge)}</span>`:'';
-    return `<div class="v5-card-wrap"><a class="v5-card" href="${esc(V.detailHref(l))}" data-action="open-look" aria-label="${esc([l.name,!opts.unhide&&c.newBadge,!opts.unhide&&readyWithSwap(c)&&'Ready with swap'].filter(Boolean).join(' · '))}">
+    return `<div class="v5-card-wrap"><a class="v5-card" href="${esc(V.detailHref(l,c.coat))}" data-action="open-look" aria-label="${esc([l.name,!opts.unhide&&c.newBadge,!opts.unhide&&readyWithSwap(c)&&'Ready with swap'].filter(Boolean).join(' · '))}">
       <img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy" onerror="this.classList.add('is-broken')">
-      ${variants}${fresh}${needs}${opts.unhide?'':swapBadge(c)}</a>${extra}</div>`;
+      ${variants}${fresh}${needs}${coatBadge(c)}${opts.unhide?'':swapBadge(c)}</a>${extra}</div>`;
   }
   function favRow(cards){
     if(!cards.length)return'';
     return `<section class="v5-favs"><div class="v5-row-head"><h2 class="v5-h2"><span class="v5-star">${I.star}</span>Your favorites</h2>
       <button class="v5-link" type="button" data-action="fav-all">See all</button></div>
-      <div class="v5-rail">${cards.map(c=>`<a class="v5-rail-card" href="${esc(V.detailHref(c.look))}" data-action="open-look" aria-label="${esc(c.look.name+(readyWithSwap(c)?' · Ready with swap':''))}"><img src="${esc(c.look.image)}" alt="${esc(c.look.name)}" loading="lazy" onerror="this.classList.add('is-broken')">${swapBadge(c)}</a>`).join('')}</div></section>`;
+      <div class="v5-rail">${cards.map(c=>`<a class="v5-rail-card" href="${esc(V.detailHref(c.look,c.coat))}" data-action="open-look" aria-label="${esc(c.look.name+(readyWithSwap(c)?' · Ready with swap':''))}"><img src="${esc(c.look.image)}" alt="${esc(c.look.name)}" loading="lazy" onerror="this.classList.add('is-broken')">${swapBadge(c)}${coatBadge(c)}</a>`).join('')}</div></section>`;
   }
   function hiddenLink(){
     return `<a class="v5-hidden-link" href="looks.html?view=hidden"><span>${I.eyeOff}Looks you hid</span>${I.chevron}</a>`;
@@ -247,7 +261,10 @@
     }
     const s=V.season(st),o=V.occasion();
     const sel=V.styles(o.occasion);
-    const filters={state:st,season:s.season,occasion:o.occasion,styles:sel.values};
+    const winter=s.season==='Winter';
+    const coats=winter?window.FITS_WINTER_LAYERS?.ownedCoats(st.wardrobe)||[]:[];
+    const coat=coats.find(piece=>piece.id===ui.coat)||coats[0];
+    const filters={state:st,season:s.season,occasion:o.occasion,styles:sel.values,coat};
     const isGrouped=ui.group!=='all'&&!ui.favoritesOnly;
     const cards=V.familyCards(isGrouped?{...filters,groupBy:groupName}:filters);
     const ready=V.sortByWarmth(cards.filter(c=>!c.missing.length),sortDir());
@@ -264,7 +281,7 @@
           <div class="v5-grid">${favs.map(c=>card(c)).join('')}</div>`;
       }else{
         body=`${favRow(favs)}
-          <div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">All ready</h2>${viewControls()}</div>
+          <div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">${coat?'Ready with your coat':'All ready'}</h2>${viewControls()}</div>
           ${ready.length?`<div class="v5-grid">${ready.map(c=>card(c)).join('')}</div>`:`<p class="v5-empty">Nothing ${esc(sel.values.length<V.STYLES.length?sel.values.map(styleLabel).join(' or ').toLowerCase()+' ':'')}ready for ${esc(o.occasion==='All'?'this season':o.occasion.toLowerCase())} yet. Check Inspiration for the closest looks, or tap another style.</p>`}`;
       }
     }else{
@@ -279,6 +296,7 @@
     }
     return `${heading}
       ${weatherCard(st,s)}
+      ${winter?coatRail(coats,coat):''}
       ${tabs(ready.length,ideas.length)}
       ${occasionChips(o)}
       ${styleControl(sel)}
@@ -297,7 +315,7 @@
   }
   function render(){
     const y=window.scrollY;
-    history.replaceState({...history.state,looksView:{tab:ui.tab,favoritesOnly:ui.favoritesOnly,group:ui.group,openGroup:ui.openGroup,styleOpen:ui.styleOpen,expanded:ui.expanded}},'');
+    history.replaceState({...history.state,looksView:{tab:ui.tab,favoritesOnly:ui.favoritesOnly,group:ui.group,openGroup:ui.openGroup,styleOpen:ui.styleOpen,coat:ui.coat,expanded:ui.expanded}},'');
     root.innerHTML=`<div class="v5 v5-wide">${ui.view==='hidden'?hiddenView():mainView()}</div>${nav()}`;
     const rail=history.state?.lookRail;
     if(rail){
@@ -321,6 +339,7 @@
     e.preventDefault();
     if(a==='tab'){ui.tab=el.dataset.tab;ui.favoritesOnly=false;ui.openGroup='';sessionStorage.setItem('fitsV5Tab',ui.tab);V.track(ui.tab==='ideas'?'ideasOpen':'readyOpen')}
     else if(a==='occasion'){const cur=V.occasion().occasion,v=el.dataset.value;V.setOccasion(cur===v?'All':v)}
+    else if(a==='coat'){ui.coat=el.dataset.id;ui.openGroup='';V.write('fitsLooksCoat',ui.coat)}
     else if(a==='style-toggle'){ui.styleOpen=!ui.styleOpen}
     else if(a==='style-auto'){V.setStyles(V.occasion().occasion,null);ui.expanded={}}
     else if(a==='group'){ui.group=el.dataset.value;ui.openGroup=''}
@@ -337,6 +356,7 @@
     else if(a==='unhide'){const h=new Set(V.read('fitsHiddenLooks',[]));h.delete(el.dataset.look);V.write('fitsHiddenLooks',[...h])}
     render();
     if(a==='style-toggle'||a==='style-auto')root.querySelector('[data-action="style-toggle"]')?.focus({preventScroll:true});
+    if(a==='coat')root.querySelector(`[data-action="coat"][data-id="${ui.coat}"]`)?.focus({preventScroll:true});
     if(a==='group')root.querySelector('.v5-group-control summary')?.focus({preventScroll:true});
     if(a==='group-open'||a==='group-back')root.querySelector('.v5-results-head')?.scrollIntoView({block:'start'});
   });

@@ -113,7 +113,8 @@
         .filter(l=>!s||seasonMatch(l,s))
         .filter(l=>occasionMatch(l,o))
         .filter(l=>styleMatch(l,sty))
-        .filter(l=>garmentMatch(l,g));
+        .filter(l=>garmentMatch(l,g))
+        .filter(l=>!opts.coat||l.pieces.includes(opts.coat.id)||window.FITS_WINTER_LAYERS?.canLayer(l));
       if(!variants.length)return;
       const recent=variants.filter(l=>isNewLook(l,today));
       const eligible=opts.newOnly?recent:variants;
@@ -131,7 +132,7 @@
       for(const [group,items] of byGroup){
         const best=items[0],newBadge=items.some(item=>isNewLook(item.look,today))
           ?(f.looks.every(id=>isNewLook(look(id)||{},today))?'New':'New variant'):'';
-        out.push({family:f,look:best.look,missing:best.missing,swapCount:best.swapCount,saved:items.some(item=>st.saved[item.look.id]),newBadge,group});
+        out.push({family:f,look:best.look,missing:best.missing,swapCount:best.swapCount,saved:items.some(item=>st.saved[item.look.id]),newBadge,group,coat:opts.coat});
       }
     });
     return out;
@@ -140,7 +141,11 @@
   const hasShorts=l=>(l.pieces||[]).some(id=>garmentKind(piece(id))==='Shorts');
   function sortByWarmth(cards,dir){
     const k=dir==='colder'?-1:1;
-    return[...cards].sort((a,b)=>k*((hasShorts(b.look)-hasShorts(a.look))||(warmth(a.look)-warmth(b.look))));
+    const score=card=>warmth(card.look)+(card.coat&&!card.look.pieces.includes(card.coat.id)
+      ?(C?.pieceWarmth(card.coat)||0)+(C?.config.layerBonus||0):0);
+    const sweaterFirst=(a,b)=>a.coat&&b.coat
+      ?Number(window.FITS_WINTER_LAYERS.hasSweater(a.look))-Number(window.FITS_WINTER_LAYERS.hasSweater(b.look)):0;
+    return[...cards].sort((a,b)=>k*((hasShorts(b.look)-hasShorts(a.look))||sweaterFirst(a,b)||(score(a)-score(b))));
   }
 
   /* ---------- Best next buy ----------
@@ -184,7 +189,7 @@
     return[...counts.entries()].sort((a,b)=>b[1]-a[1]).map(([p,n])=>({piece:piece(p),count:n})).filter(x=>x.piece);
   }
   const pieceImage=id=>(window.PIECE_IMAGES&&window.PIECE_IMAGES[id])||(window.FITS_CATALOG_IMAGES&&window.FITS_CATALOG_IMAGES[id])||'';
-  const detailHref=l=>`detail.html?family=${encodeURIComponent(l.family||'')}&look=${encodeURIComponent(l.id)}`;
+  const detailHref=(l,coat)=>`detail.html?family=${encodeURIComponent(l.family||'')}&look=${encodeURIComponent(l.id)}${coat?`&coat=${encodeURIComponent(coat.id)}`:''}`;
 
   const escHtml=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
   /* The "Best next buy" card shown on Looks and on Wardrobe; both lead to next-buy.html. */
