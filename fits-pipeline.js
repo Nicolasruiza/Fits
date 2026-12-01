@@ -3,7 +3,7 @@
    Add, remove, reorder or cache-bump a data step here only, never in a page.
 
    Pages load it as the first script in <body>, then their own UI scripts:
-     <script src="fits-pipeline.js?v=41"></script>
+     <script src="fits-pipeline.js?v=42"></script>
    Cloudflare caches it for 4 hours, so bump that ?v= in every page whenever this file changes.
    document.write keeps the steps parser-blocking and in order, before the page's own scripts
    and before DOMContentLoaded, exactly like the static <script> tags it replaces.
@@ -24,7 +24,7 @@
     'loader-audit.js?v=3',
     'approved-photo-integrity.js?v=7',
     'family-variant-rules.js?v=3',
-    'family-variant-merge.js?v=20',
+    'family-variant-merge.js?v=21',
     'wardrobe-explicit-state.js?v=17',
     // Climate and seasons
     'climate-rules.js?v=6',

@@ -3,7 +3,8 @@ function safe(key,fallback){try{const raw=localStorage.getItem(key);return raw?J
 const esc=s=>String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const q=new URLSearchParams(location.search),piece=id=>DATA.pieces.find(p=>p.id===id),look=id=>DATA.looks.find(l=>l.id===id),family=id=>DATA.families.find(f=>f.id===id);
 const requestedId=q.get('look'),requested=look(DATA.lookAliases?.[requestedId]||requestedId);
-const fam=(requested&&family(requested.family))||family(q.get('family'))||DATA.families[0],looks=fam.looks.map(look).filter(Boolean);let active=requested||look(fam.hero)||looks[0];
+const requestedFamily=q.get('family');
+const fam=(requested&&family(requested.family))||family(DATA.familyAliases?.[requestedFamily]||requestedFamily)||DATA.families[0],looks=fam.looks.map(look).filter(Boolean);let active=requested||look(fam.hero)||looks[0];
 let wardrobe=safe('fitsWardrobe',{}),wear=safe('fitsWearHistory',{}),saved=safe('fitsSavedVariants',{}),hidden=new Set(safe('fitsHiddenLooks',[]));
 const legacyFeedback=safe('fitsLookFeedback',{});let migratedFeedback=false;
 Object.entries(legacyFeedback).forEach(([id,value])=>{if(value==='like'&&!saved[id]){saved[id]=true;migratedFeedback=true}if(value==='dislike'&&!hidden.has(id)){hidden.add(id);migratedFeedback=true}});

@@ -32,7 +32,12 @@
   merge('family-v-b-navy-blazer-light-shirt-beige','Navy blazer + light shirt + beige trousers',['look-12','look-navy-blazer-white-shirt-cream-chinos'],'look-12');
   merge('family-v-b-navy-blazer-light-shirt-charcoal','Navy blazer + light shirt + charcoal trousers',['look-navy-blazer-white-shirt-charcoal-dress','look-18'],'look-navy-blazer-white-shirt-charcoal-dress');
   merge('family-v-t-lightblue-shirt-dark-denim','Light blue shirt + dark denim',['look-21','look-172'],'look-21');
-  merge('family-v-b-navy-blazer-white-tee-or-polo-navy','Navy blazer + white tee or polo + navy trousers',['look-92','look-27'],'look-92');
+  // These three photos read as the same blazer-and-tee outfit across trousers and shoes.
+  merge('family-blazer-tee','Navy blazer + white tee',['look-153','look-92','look-25'],'look-153');
+  D.familyAliases={...D.familyAliases,
+    'family-look-153':'family-blazer-tee',
+    'family-v-b-navy-blazer-white-tee-or-polo-navy':'family-blazer-tee'
+  };
   merge('family-v-k-navy-quarterzip-light-shirt-beige','Navy quarter-zip + light shirt + beige trousers',['look-169','look-170','look-162','look-33'],'look-169');
   merge('family-v-k-navy-crewneck-light-shirt-beige','Navy crewneck + light shirt + beige trousers',['look-118','look-127','look-128','look-38','look-75','look-navy-crewneck-white-shirt-beige-chinos'],'look-118');
   merge('family-v-t-white-shirt-beige','White shirt + beige trousers',['look-42','look-white-shirt-beige-chinos-white-sneakers','look-154'],'look-42');
