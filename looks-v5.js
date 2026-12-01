@@ -133,7 +133,7 @@
   function coatPicker(coats,selected){
     if(!selected)return `<section class="v5-coats"><a class="v5-coat-summary" href="wardrobe.html?edit=1"><strong>Choose your coat</strong><span>Add a coat in Wardrobe</span>${I.chevron}</a></section>`;
     const open=ui.draftCoat!==null;
-    const choices=[...coats,noCoat];
+    const choices=[noCoat,...coats];
     const draft=choices.find(coat=>coat.id===ui.draftCoat)||selected;
     const image=selected===noCoat?null:V.pieceImage(selected.id);
     return `<section class="v5-coats">
