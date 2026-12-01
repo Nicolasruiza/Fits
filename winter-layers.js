@@ -6,23 +6,28 @@
   const isWinterCoat=p=>/overcoat|topcoat|wool coat|winter coat|parka|puffer|trench|gab[aá]n/.test(text(p));
   const isOuterLayer=p=>/overcoat|topcoat|coat|parka|puffer|trench|gab[aá]n|jacket|blazer|overshirt|bomber/.test(text(p));
   const sweaterClasses=['knit','heavy-knit','cardigan'];
+  const isJacket=p=>['casual-jacket','leather-jacket'].includes(window.FITS_CLIMATE?.classify(p).cls)
+    &&!/vest|waistcoat/.test(text(p));
   const isSweater=p=>sweaterClasses.includes(window.FITS_CLIMATE?.classify(p).cls);
   function hasLongSleeves(p){
     const name=text(p);
     if(/short[- ]sleeve/.test(name))return false;
     const type=window.FITS_CLIMATE?.classify(p).cls;
-    const longOuter=['casual-jacket','leather-jacket'].includes(type)&&!/vest|waistcoat/.test(name);
-    return longOuter||isSweater(p)||['shirt','linen-shirt','long-sleeve-light','blazer','overshirt'].includes(type)
+    return isSweater(p)||['shirt','linen-shirt','long-sleeve-light','blazer','overshirt'].includes(type)
       ||/long[- ]sleeve|sweatshirt|hoodie/.test(name);
   }
   const wardrobe=()=>safe('fitsWardrobe',{});
   const owned=(p,w=wardrobe())=>w[p.id]==='owned'||(!w[p.id]&&p.status==='owned');
   const piecesFor=look=>(look?.pieces||[]).map(piece).filter(Boolean);
   const hasWinterCoat=look=>piecesFor(look).some(isWinterCoat);
+  const hasLongBottom=pieces=>pieces.some(p=>p.category==='Pants')&&!pieces.some(p=>/shorts?|bermuda/i.test(p.name));
   const canLayer=look=>{
     const ps=piecesFor(look);
-    return !!look&&!ps.some(isWinterCoat)&&ps.some(hasLongSleeves)
-      &&ps.some(p=>p.category==='Pants')&&!ps.some(p=>/shorts?|bermuda/i.test(p.name));
+    return !ps.some(p=>isWinterCoat(p)||isJacket(p))&&ps.some(hasLongSleeves)&&hasLongBottom(ps);
+  };
+  const canWearWithoutCoat=look=>{
+    const ps=piecesFor(look);
+    return !ps.some(isWinterCoat)&&hasLongBottom(ps)&&(look.climate?.seasons.includes('Winter')||ps.some(isJacket));
   };
   const coats=()=>D.pieces.filter(isWinterCoat);
   const ownedCoats=(w=wardrobe())=>coats().filter(p=>owned(p,w));
@@ -38,5 +43,5 @@
     localStorage.setItem('fitsWinterLayers',JSON.stringify(next));
     window.dispatchEvent(new CustomEvent('fits:winter-layer-changed',{detail:{lookId,pieceId:pieceId||null}}));
   };
-  window.FITS_WINTER_LAYERS={isWinterCoat,isOuterLayer,hasWinterCoat,canLayer,hasSweater,coats,ownedCoats,selected,choose,owned};
+  window.FITS_WINTER_LAYERS={isWinterCoat,isOuterLayer,hasWinterCoat,canLayer,canWearWithoutCoat,hasSweater,coats,ownedCoats,selected,choose,owned};
 })();

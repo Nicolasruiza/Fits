@@ -22,6 +22,7 @@
     view:params.get('view')==='hidden'?'hidden':'main',
     loadingWeather:false
   };
+  const noCoat={id:'no-coat',name:'No coat'};
   const groupingOptions=[['all','All'],['pants','Pants'],['outer','Outer layer'],['shirts','Shirt type']];
   const sortDir=()=>V.read('fitsWarmthSortV5','warmer')==='colder'?'colder':'warmer';
 
@@ -132,18 +133,19 @@
   function coatPicker(coats,selected){
     if(!selected)return `<section class="v5-coats"><a class="v5-coat-summary" href="wardrobe.html?edit=1"><strong>Choose your coat</strong><span>Add a coat in Wardrobe</span>${I.chevron}</a></section>`;
     const open=ui.draftCoat!==null;
-    const draft=coats.find(coat=>coat.id===ui.draftCoat)||selected;
-    const image=V.pieceImage(selected.id);
+    const choices=[...coats,noCoat];
+    const draft=choices.find(coat=>coat.id===ui.draftCoat)||selected;
+    const image=selected===noCoat?null:V.pieceImage(selected.id);
     return `<section class="v5-coats">
       <button type="button" class="v5-coat-summary" data-action="coat-toggle" data-id="${esc(selected.id)}" aria-expanded="${open}" aria-controls="looks-coat-options">
         ${image?`<img src="${esc(image)}" alt="">`:''}<span class="v5-coat-summary-copy"><strong>Choose your coat</strong><span>${esc(selected.name)}</span></span>${I.down}
       </button>
       <div id="looks-coat-options" ${open?'':'hidden'}>
-        <div class="v5-rail" role="group" aria-label="Your coats">${coats.map(coat=>{
+        <div class="v5-rail" role="group" aria-label="Your coats">${choices.map(coat=>{
           const photo=V.pieceImage(coat.id),active=coat.id===draft.id;
           return `<button type="button" class="v5-coat" data-action="coat-preview" data-id="${esc(coat.id)}" aria-label="${esc(coat.name)}" aria-pressed="${active}">${photo?`<img src="${esc(photo)}" alt="">`:''}<span>${esc(coat.name)}</span></button>`;
         }).join('')}</div>
-        <div class="v5-coat-actions"><button type="button" data-action="coat-confirm" data-id="${esc(draft.id)}">Use this coat</button></div>
+        <div class="v5-coat-actions"><button type="button" data-action="coat-confirm" data-id="${esc(draft.id)}">${draft===noCoat?'Show without a coat':'Use this coat'}</button></div>
       </div>
     </section>`;
   }
@@ -275,8 +277,9 @@
     const sel=V.styles(o.occasion);
     const winter=s.season==='Winter';
     const coats=winter?window.FITS_WINTER_LAYERS?.ownedCoats(st.wardrobe)||[]:[];
-    const coat=coats.find(piece=>piece.id===ui.coat)||coats[0];
-    const filters={state:st,season:s.season,occasion:o.occasion,styles:sel.values,coat};
+    const withoutCoat=winter&&ui.coat===noCoat.id;
+    const coat=withoutCoat?undefined:coats.find(piece=>piece.id===ui.coat)||coats[0];
+    const filters={state:st,season:s.season,occasion:o.occasion,styles:sel.values,coat,withoutCoat};
     const isGrouped=ui.group!=='all'&&!ui.favoritesOnly;
     const cards=V.familyCards(isGrouped?{...filters,groupBy:groupName}:filters);
     const ready=V.sortByWarmth(cards.filter(c=>!c.missing.length),sortDir());
@@ -293,7 +296,7 @@
           <div class="v5-grid">${favs.map(c=>card(c)).join('')}</div>`;
       }else{
         body=`${favRow(favs)}
-          <div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">${coat?'Ready with your coat':'All ready'}</h2>${viewControls()}</div>
+          <div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">${coat?'Ready with your coat':withoutCoat?'Ready without a coat':'All ready'}</h2>${viewControls()}</div>
           ${ready.length?`<div class="v5-grid">${ready.map(c=>card(c)).join('')}</div>`:`<p class="v5-empty">Nothing ${esc(sel.values.length<V.STYLES.length?sel.values.map(styleLabel).join(' or ').toLowerCase()+' ':'')}ready for ${esc(o.occasion==='All'?'this season':o.occasion.toLowerCase())} yet. Check Inspiration for the closest looks, or tap another style.</p>`}`;
       }
     }else{
@@ -308,7 +311,7 @@
     }
     return `${heading}
       ${weatherCard(st,s)}
-      ${winter?coatPicker(coats,coat):''}
+      ${winter?coatPicker(coats,withoutCoat?noCoat:coat):''}
       ${tabs(ready.length,ideas.length)}
       ${occasionChips(o)}
       ${styleControl(sel)}

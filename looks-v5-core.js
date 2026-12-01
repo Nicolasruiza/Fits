@@ -110,7 +110,7 @@
     (D.families||[]).forEach(f=>{
       const variants=(f.looks||[]).map(look).filter(Boolean)
         .filter(l=>includeHidden?st.hidden.has(l.id):!st.hidden.has(l.id))
-        .filter(l=>!s||seasonMatch(l,s))
+        .filter(l=>opts.withoutCoat?window.FITS_WINTER_LAYERS?.canWearWithoutCoat(l):!s||seasonMatch(l,s))
         .filter(l=>occasionMatch(l,o))
         .filter(l=>styleMatch(l,sty))
         .filter(l=>garmentMatch(l,g))
