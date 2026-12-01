@@ -18,7 +18,7 @@
     coat:previousView?.coat||V.read('fitsLooksCoat',''),
     draftCoat:null,
     expanded:previousView?.expanded||{},
-    sheet:false,
+    sheet:false,updatesOpen:false,
     view:params.get('view')==='hidden'?'hidden':'main',
     loadingWeather:false
   };
@@ -261,10 +261,34 @@
       </div>`;
   }
 
+  const dismissedHere=new Set();
+  function dismissedUpdates(){
+    const stored=V.read('fitsDismissedUpdates',[]);
+    return new Set([...(Array.isArray(stored)?stored:[]),...dismissedHere]);
+  }
+  function updatesControl(){
+    const dismissed=dismissedUpdates();
+    const updates=(window.FITS_UPDATES||[]).filter(update=>!dismissed.has(update.id));
+    const count=updates.length;
+    return `<div class="v5-updates">
+      <button type="button" class="v5-updates-bell" data-action="updates-toggle" aria-controls="looks-updates" aria-expanded="${ui.updatesOpen}" aria-label="What’s new${count?`, ${count} ${count===1?'update':'updates'}`:''}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 20a2 2 0 0 0 4 0"/></svg>
+        ${count?`<span class="v5-updates-badge" aria-hidden="true">${count>99?'99+':count}</span>`:''}
+      </button>
+      <section id="looks-updates" class="v5-updates-panel" aria-labelledby="looks-updates-title" ${ui.updatesOpen?'':'hidden'}>
+        <h2 id="looks-updates-title">What’s new</h2>
+        ${count?updates.map(update=>`<article class="v5-update">
+          <div><h3>${esc(update.title)}</h3><p>${esc(update.body)}</p></div>
+          <button type="button" data-action="dismiss-update" data-id="${esc(update.id)}" aria-label="Dismiss ${esc(update.title)}">×</button>
+        </article>`).join(''):'<p class="v5-updates-empty">You’re all caught up.</p>'}
+      </section>
+    </div>`;
+  }
+
   /* ---------- Views ---------- */
   function mainView(){
     const st=V.state();
-    const heading=`<header class="v5-header"><h1>Looks</h1><span>${(D.looks||[]).length} LOOKS</span></header>`;
+    const heading=`<header class="v5-header v5-looks-header"><h1>Looks</h1><div class="v5-looks-header-end"><span>${(D.looks||[]).length} LOOKS</span>${updatesControl()}</div></header>`;
     if(!(D.pieces||[]).some(p=>V.owned(p.id,st))){
       return `${heading}<section class="v5-welcome" aria-labelledby="welcome-heading">
         <h2 id="welcome-heading">Welcome to FITS</h2>
@@ -330,10 +354,13 @@
   }
   function render(){
     const y=window.scrollY,coatScroll=root.querySelector('.v5-coats .v5-rail')?.scrollLeft||0;
+    const updatesScroll=root.querySelector('#looks-updates')?.scrollTop||0;
     history.replaceState({...history.state,looksView:{tab:ui.tab,favoritesOnly:ui.favoritesOnly,group:ui.group,openGroup:ui.openGroup,styleOpen:ui.styleOpen,coat:ui.coat,expanded:ui.expanded}},'');
     root.innerHTML=`<div class="v5 v5-wide">${ui.view==='hidden'?hiddenView():mainView()}</div>${nav()}`;
     const coatRail=root.querySelector('.v5-coats .v5-rail');
     if(coatRail)coatRail.scrollLeft=coatScroll;
+    const updates=root.querySelector('#looks-updates');
+    if(updates)updates.scrollTop=updatesScroll;
     const rail=history.state?.lookRail;
     if(rail){
       const match=[...root.querySelectorAll('[data-look-group]')].find(el=>el.dataset.lookGroup===rail.name);
@@ -346,6 +373,7 @@
   root.addEventListener('click',e=>{
     const el=e.target.closest('[data-action]');if(!el)return;
     const a=el.dataset.action;
+    const updateIndex=a==='dismiss-update'?[...root.querySelectorAll('[data-action="dismiss-update"]')].indexOf(el):-1;
     if(a==='open-look'){
       const rail=el.closest('[data-look-group]');
       history.replaceState({...history.state,lookRail:rail?{name:rail.dataset.lookGroup,left:rail.scrollLeft}:null},'');
@@ -354,7 +382,9 @@
     if(a==='open-buy'){V.track('nextBuyTap');return}
     if(a==='close-sheet'){ui.sheet=false;render();return}
     e.preventDefault();
-    if(a==='tab'){ui.tab=el.dataset.tab;ui.favoritesOnly=false;ui.openGroup='';sessionStorage.setItem('fitsV5Tab',ui.tab);V.track(ui.tab==='ideas'?'ideasOpen':'readyOpen')}
+    if(a==='updates-toggle'){ui.updatesOpen=!ui.updatesOpen}
+    else if(a==='dismiss-update'){dismissedHere.add(el.dataset.id);V.write('fitsDismissedUpdates',[...dismissedUpdates()])}
+    else if(a==='tab'){ui.tab=el.dataset.tab;ui.favoritesOnly=false;ui.openGroup='';sessionStorage.setItem('fitsV5Tab',ui.tab);V.track(ui.tab==='ideas'?'ideasOpen':'readyOpen')}
     else if(a==='occasion'){const cur=V.occasion().occasion,v=el.dataset.value;V.setOccasion(cur===v?'All':v)}
     else if(a==='coat-toggle'){ui.draftCoat=ui.draftCoat===null?el.dataset.id:null}
     else if(a==='coat-preview'){ui.draftCoat=el.dataset.id}
@@ -374,6 +404,11 @@
     else if(a==='locate'){requestLocation();return}
     else if(a==='unhide'){const h=new Set(V.read('fitsHiddenLooks',[]));h.delete(el.dataset.look);V.write('fitsHiddenLooks',[...h])}
     render();
+    if(a==='updates-toggle'||a==='dismiss-update'){
+      const remaining=root.querySelectorAll('[data-action="dismiss-update"]');
+      const next=remaining[Math.min(updateIndex,remaining.length-1)];
+      (next||root.querySelector('[data-action="updates-toggle"]'))?.focus({preventScroll:true});
+    }
     if(a==='style-toggle'||a==='style-auto')root.querySelector('[data-action="style-toggle"]')?.focus({preventScroll:true});
     if(a==='coat-toggle'||a==='coat-confirm')root.querySelector('[data-action="coat-toggle"]')?.focus({preventScroll:true});
     if(a==='coat-preview')root.querySelector(`[data-action="coat-preview"][data-id="${ui.draftCoat}"]`)?.focus({preventScroll:true});
@@ -392,11 +427,19 @@
   document.addEventListener('click',e=>{
     const menu=root.querySelector('.v5-group-control[open]');
     if(menu&&!menu.contains(e.target))menu.open=false;
+    if(ui.updatesOpen&&!e.target.closest('.v5-updates')){
+      ui.updatesOpen=false;
+      const bell=root.querySelector('[data-action="updates-toggle"]');
+      bell?.setAttribute('aria-expanded','false');
+      const panel=root.querySelector('#looks-updates');
+      if(panel)panel.hidden=true;
+    }
   });
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape')return;
     const menu=root.querySelector('.v5-group-control[open]');
     if(menu){menu.open=false;menu.querySelector('summary').focus()}
+    else if(ui.updatesOpen){ui.updatesOpen=false;render();root.querySelector('[data-action="updates-toggle"]')?.focus({preventScroll:true})}
     else if(ui.sheet){ui.sheet=false;render()}
     else if(ui.draftCoat!==null){ui.draftCoat=null;render();root.querySelector('[data-action="coat-toggle"]')?.focus({preventScroll:true})}
   });
