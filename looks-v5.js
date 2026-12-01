@@ -16,6 +16,7 @@
     openGroup:previousView?.openGroup||'',
     styleOpen:previousView?.styleOpen||false,
     coat:previousView?.coat||V.read('fitsLooksCoat',''),
+    draftCoat:null,
     expanded:previousView?.expanded||{},
     sheet:false,
     view:params.get('view')==='hidden'?'hidden':'main',
@@ -128,12 +129,23 @@
       </div>
     </section>`;
   }
-  function coatRail(coats,selected){
-    return `<section class="v5-coats"><h2 class="v5-h2">Your coats</h2>
-      ${coats.length?`<div class="v5-rail" role="group" aria-label="Your coats">${coats.map(coat=>{
-        const image=V.pieceImage(coat.id),active=coat.id===selected?.id;
-        return `<button type="button" class="v5-coat" data-action="coat" data-id="${esc(coat.id)}" aria-label="${esc(coat.name)}" aria-pressed="${active}">${image?`<img src="${esc(image)}" alt="">`:''}<span>${esc(coat.name)}</span></button>`;
-      }).join('')}</div>`:'<a class="v5-link" href="wardrobe.html?edit=1">Add a coat in Wardrobe</a>'}</section>`;
+  function coatPicker(coats,selected){
+    if(!selected)return `<section class="v5-coats"><a class="v5-coat-summary" href="wardrobe.html?edit=1"><strong>Choose your coat</strong><span>Add a coat in Wardrobe</span>${I.chevron}</a></section>`;
+    const open=ui.draftCoat!==null;
+    const draft=coats.find(coat=>coat.id===ui.draftCoat)||selected;
+    const image=V.pieceImage(selected.id);
+    return `<section class="v5-coats">
+      <button type="button" class="v5-coat-summary" data-action="coat-toggle" data-id="${esc(selected.id)}" aria-expanded="${open}" aria-controls="looks-coat-options">
+        ${image?`<img src="${esc(image)}" alt="">`:''}<span class="v5-coat-summary-copy"><strong>Choose your coat</strong><span>${esc(selected.name)}</span></span>${I.down}
+      </button>
+      <div id="looks-coat-options" ${open?'':'hidden'}>
+        <div class="v5-rail" role="group" aria-label="Your coats">${coats.map(coat=>{
+          const photo=V.pieceImage(coat.id),active=coat.id===draft.id;
+          return `<button type="button" class="v5-coat" data-action="coat-preview" data-id="${esc(coat.id)}" aria-label="${esc(coat.name)}" aria-pressed="${active}">${photo?`<img src="${esc(photo)}" alt="">`:''}<span>${esc(coat.name)}</span></button>`;
+        }).join('')}</div>
+        <div class="v5-coat-actions"><button type="button" data-action="coat-confirm" data-id="${esc(draft.id)}">Use this coat</button></div>
+      </div>
+    </section>`;
   }
   function coatBadge(card){
     if(!card.coat)return '';
@@ -296,7 +308,7 @@
     }
     return `${heading}
       ${weatherCard(st,s)}
-      ${winter?coatRail(coats,coat):''}
+      ${winter?coatPicker(coats,coat):''}
       ${tabs(ready.length,ideas.length)}
       ${occasionChips(o)}
       ${styleControl(sel)}
@@ -314,9 +326,11 @@
       ${cards.length?`<div class="v5-grid">${cards.map(c=>card(c,{unhide:true})).join('')}</div>`:'<p class="v5-empty">You haven’t hidden any looks.</p>'}`;
   }
   function render(){
-    const y=window.scrollY;
+    const y=window.scrollY,coatScroll=root.querySelector('.v5-coats .v5-rail')?.scrollLeft||0;
     history.replaceState({...history.state,looksView:{tab:ui.tab,favoritesOnly:ui.favoritesOnly,group:ui.group,openGroup:ui.openGroup,styleOpen:ui.styleOpen,coat:ui.coat,expanded:ui.expanded}},'');
     root.innerHTML=`<div class="v5 v5-wide">${ui.view==='hidden'?hiddenView():mainView()}</div>${nav()}`;
+    const coatRail=root.querySelector('.v5-coats .v5-rail');
+    if(coatRail)coatRail.scrollLeft=coatScroll;
     const rail=history.state?.lookRail;
     if(rail){
       const match=[...root.querySelectorAll('[data-look-group]')].find(el=>el.dataset.lookGroup===rail.name);
@@ -339,7 +353,9 @@
     e.preventDefault();
     if(a==='tab'){ui.tab=el.dataset.tab;ui.favoritesOnly=false;ui.openGroup='';sessionStorage.setItem('fitsV5Tab',ui.tab);V.track(ui.tab==='ideas'?'ideasOpen':'readyOpen')}
     else if(a==='occasion'){const cur=V.occasion().occasion,v=el.dataset.value;V.setOccasion(cur===v?'All':v)}
-    else if(a==='coat'){ui.coat=el.dataset.id;ui.openGroup='';V.write('fitsLooksCoat',ui.coat)}
+    else if(a==='coat-toggle'){ui.draftCoat=ui.draftCoat===null?el.dataset.id:null}
+    else if(a==='coat-preview'){ui.draftCoat=el.dataset.id}
+    else if(a==='coat-confirm'){ui.coat=el.dataset.id;ui.draftCoat=null;ui.openGroup='';V.write('fitsLooksCoat',ui.coat)}
     else if(a==='style-toggle'){ui.styleOpen=!ui.styleOpen}
     else if(a==='style-auto'){V.setStyles(V.occasion().occasion,null);ui.expanded={}}
     else if(a==='group'){ui.group=el.dataset.value;ui.openGroup=''}
@@ -350,13 +366,14 @@
     else if(a==='fav-back'){ui.favoritesOnly=false}
     else if(a==='expand'){ui.expanded[el.dataset.key]=!ui.expanded[el.dataset.key]}
     else if(a==='season-sheet'){ui.sheet=true}
-    else if(a==='set-season'){V.setSeason(el.dataset.value||null);ui.sheet=false}
+    else if(a==='set-season'){V.setSeason(el.dataset.value||null);ui.sheet=false;ui.draftCoat=null}
     else if(a==='refresh'){refreshWeather(true);return}
     else if(a==='locate'){requestLocation();return}
     else if(a==='unhide'){const h=new Set(V.read('fitsHiddenLooks',[]));h.delete(el.dataset.look);V.write('fitsHiddenLooks',[...h])}
     render();
     if(a==='style-toggle'||a==='style-auto')root.querySelector('[data-action="style-toggle"]')?.focus({preventScroll:true});
-    if(a==='coat')root.querySelector(`[data-action="coat"][data-id="${ui.coat}"]`)?.focus({preventScroll:true});
+    if(a==='coat-toggle'||a==='coat-confirm')root.querySelector('[data-action="coat-toggle"]')?.focus({preventScroll:true});
+    if(a==='coat-preview')root.querySelector(`[data-action="coat-preview"][data-id="${ui.draftCoat}"]`)?.focus({preventScroll:true});
     if(a==='group')root.querySelector('.v5-group-control summary')?.focus({preventScroll:true});
     if(a==='group-open'||a==='group-back')root.querySelector('.v5-results-head')?.scrollIntoView({block:'start'});
   });
@@ -378,6 +395,7 @@
     const menu=root.querySelector('.v5-group-control[open]');
     if(menu){menu.open=false;menu.querySelector('summary').focus()}
     else if(ui.sheet){ui.sheet=false;render()}
+    else if(ui.draftCoat!==null){ui.draftCoat=null;render();root.querySelector('[data-action="coat-toggle"]')?.focus({preventScroll:true})}
   });
   window.addEventListener('storage',e=>{if(/^fits/.test(e.key||''))render()});
   window.addEventListener('pageshow',e=>{if(e.persisted)render()});
