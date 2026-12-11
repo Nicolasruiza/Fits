@@ -30,6 +30,7 @@
   const I={
     stack:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="13" height="13" rx="2.5"/><path d="M4 8v10.5A2.5 2.5 0 0 0 6.5 21H16"/></svg>',
     layers:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg>',
+    suitcase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M7 7v14M17 7v14"/></svg>',
     down:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>',
     snow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M3.34 7l17.32 10M3.34 17 20.66 7M9 4l3 3 3-3m-6 16 3-3 3 3M4 10l4-1-1-4m13 9-4 1 1 4M7 19l1-4-4-1M17 5l-1 4 4 1"/></svg>',
     pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
@@ -163,7 +164,7 @@
         <div class="v5-group-menu" role="group" aria-label="Group by">${groupingOptions.map(([id,name])=>`<button type="button" data-action="group" data-value="${id}" aria-pressed="${id===ui.group}">${name}${id===ui.group?' ✓':''}</button>`).join('')}</div>
       </details>
       <div class="v5-sort v5-temperature-sort" role="radiogroup" aria-label="${travelMode?'Sort trip looks':'Sort by warmth'}">
-        ${travelMode?`<button type="button" role="radio" aria-label="Best reuse" title="Best reuse" aria-checked="${direction==='reuse'}" class="v5-sort-btn${direction==='reuse'?' is-active':''}" data-action="sort" data-value="reuse">${I.layers}</button>`:''}
+        ${travelMode?`<button type="button" role="radio" aria-label="Best reuse" title="Best reuse" aria-checked="${direction==='reuse'}" class="v5-sort-btn${direction==='reuse'?' is-active':''}" data-action="sort" data-value="reuse">${I.suitcase}</button>`:''}
         <button type="button" role="radio" aria-label="Warmer first" title="Warmer first" aria-checked="${direction==='warmer'}" class="v5-sort-btn warm${direction==='warmer'?' is-active':''}" data-action="sort" data-value="warmer">${I.weekend}</button>
         <button type="button" role="radio" aria-label="Colder first" title="Colder first" aria-checked="${direction==='colder'}" class="v5-sort-btn cold${direction==='colder'?' is-active':''}" data-action="sort" data-value="colder">${I.snow}</button>
       </div>
