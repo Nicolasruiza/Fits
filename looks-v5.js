@@ -351,7 +351,7 @@
       };
       let travelCards=V.familyCards({state:st,season:climateSeason,styles:chosenStyles,lookFilter:look=>!travel.purpose||purposeMatch(look),groupBy:ui.group==='all'?undefined:groupName})
         .filter(c=>!c.missing.length);
-      if(travel.phase==='traveling')travelCards=travelCards.filter(c=>(c.look.pieces||[]).every(id=>suitcase.has(id)));
+      if(travel.phase==='traveling')travelCards=travelCards.filter(c=>V.effectiveTravelPieceIds(c.look,st).every(id=>suitcase.has(id)));
       else travelCards=[...travelCards].sort((a,b)=>{
         const da=V.travelDelta(a.look,travel),db=V.travelDelta(b.look,travel);
         const sa=travel.selected.includes(a.look.id),sb=travel.selected.includes(b.look.id);

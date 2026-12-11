@@ -314,11 +314,15 @@
   }
   function setTravel(patch){const next={...travel(),...patch};write('fitsTravelV1',next);return next}
   function selectedTravelLooks(t=travel()){return t.selected.map(look).filter(Boolean)}
-  function suitcaseIds(t=travel()){return[...new Set(selectedTravelLooks(t).flatMap(l=>l.pieces||[]))]}
+  function effectiveTravelPieceIds(l,st=state()){
+    const replacements=new Map(readiness(l,st).replacements.map(({original,replacement})=>[original.id,replacement.id]));
+    return[...new Set((l.pieces||[]).map(id=>replacements.get(id)||id))];
+  }
+  function suitcaseIds(t=travel(),st=state()){return[...new Set(selectedTravelLooks(t).flatMap(l=>effectiveTravelPieceIds(l,st)))]}
   const travelCountedPiece=id=>pieceKind(piece(id))!=='Shoes';
-  function countedSuitcaseIds(t=travel()){return suitcaseIds(t).filter(travelCountedPiece)}
-  function travelDelta(l,t=travel()){
-    const packed=new Set(countedSuitcaseIds(t)),ids=[...new Set(l.pieces||[])].filter(travelCountedPiece);
+  function countedSuitcaseIds(t=travel(),st=state()){return suitcaseIds(t,st).filter(travelCountedPiece)}
+  function travelDelta(l,t=travel(),st=state()){
+    const packed=new Set(countedSuitcaseIds(t,st)),ids=effectiveTravelPieceIds(l,st).filter(travelCountedPiece);
     return{newItems:ids.filter(id=>!packed.has(id)),reused:ids.filter(id=>packed.has(id))};
   }
   function toggleTravelLook(id){const t=travel(),selected=new Set(t.selected);selected.has(id)?selected.delete(id):selected.add(id);return setTravel({selected:[...selected]})}
@@ -340,5 +344,5 @@
 
   window.FITS_V5={bestBuyCard,read,write,todayKey,piece,look,state,owned,readiness,missing,SEASONS,OCCASIONS,GARMENTS,season,setSeason,autoSeason,seasonMatch,occasion,setOccasion,occasionMatch,STYLES,styles,setStyles,styleMatch,garmentMatch,feel,warmth,isNewLook,familyCards,sortByWarmth,nextBuys,betterTogether,pairsWithOwned,pieceImage,detailHref,track,
     KINDS,pieceKind,pieceInSeason,wearRecords,pieceWearCounts,logWear,unlogWear,daysSince,relativeDay,pieceHref,nav,esc,SHOP_STORES,shopLinks,hideNav,
-    travel,setTravel,selectedTravelLooks,suitcaseIds,countedSuitcaseIds,travelDelta,toggleTravelLook,travelModeControl,travelPhaseControl};
+    travel,setTravel,selectedTravelLooks,effectiveTravelPieceIds,suitcaseIds,countedSuitcaseIds,travelDelta,toggleTravelLook,travelModeControl,travelPhaseControl};
 })();

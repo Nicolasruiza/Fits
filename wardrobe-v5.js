@@ -117,12 +117,15 @@
     if(travel.mode==='travel'){
       const ids=new Set(V.suitcaseIds(travel));
       const suitcase=m.pieces.filter(x=>ids.has(x.p.id));
-      const selected=V.selectedTravelLooks(travel).length,clothing=V.countedSuitcaseIds(travel).length;
+      const selectedLooks=V.selectedTravelLooks(travel);
+      const replacementIds=new Set(selectedLooks.flatMap(l=>V.readiness(l,m.st).replacements.map(({replacement})=>replacement.id)));
+      const uses=id=>selectedLooks.filter(l=>V.effectiveTravelPieceIds(l,m.st).includes(id)).length;
+      const selected=selectedLooks.length,clothing=V.countedSuitcaseIds(travel).length;
       return`<header class="v5-header"><h1>Suitcase</h1>${V.travelModeControl()}</header>${V.travelPhaseControl()}
         <section class="travel-summary"><div><strong>${selected}</strong><span>Selected looks</span></div><div><strong>${clothing}</strong><span>Clothing items</span></div></section>
         ${chips(suitcase)}
         <div class="v5-row-head v5-pad"><h2 class="v5-h2">What to pack</h2><span class="v5-count">${suitcase.filter(x=>ui.kind==='All'||x.kind===ui.kind).length} items</span></div>
-        ${suitcase.length?`<div class="w5-grid">${suitcase.filter(x=>ui.kind==='All'||x.kind===ui.kind).map(x=>pieceTile(x,`In ${selected?V.selectedTravelLooks(travel).filter(l=>(l.pieces||[]).includes(x.p.id)).length:0} looks`,'dark')).join('')}</div>`:'<p class="v5-empty">Choose looks in Packing and their pieces will appear here once.</p>'}`;
+        ${suitcase.length?`<div class="w5-grid">${suitcase.filter(x=>ui.kind==='All'||x.kind===ui.kind).map(x=>pieceTile(x,`${replacementIds.has(x.p.id)?'Swap · ':''}In ${uses(x.p.id)} looks`,'dark')).join('')}</div>`:'<p class="v5-empty">Choose looks in Packing and their pieces will appear here once.</p>'}`;
     }
     const owned=m.pieces.filter(x=>x.owned),miss=m.pieces.filter(x=>!x.owned);
     const list=ui.tab==='owned'?owned:miss;
