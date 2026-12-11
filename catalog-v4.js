@@ -103,3 +103,13 @@ Object.assign(window.FITS_CATALOG_IMAGES, {
 Object.assign(window.FITS_CATALOG_IMAGES, {
 'charcoal-polo':'assets/wardrobe-standardized/charcoal-polo.png?v=1'
 });
+
+Object.assign(window.FITS_CATALOG_IMAGES, {
+'terracotta-tailored-shorts':'assets/wardrobe-standardized/terracotta-tailored-shorts.png?v=1',
+'chocolate-linen-shirt':'assets/wardrobe-standardized/chocolate-linen-shirt.png?v=1',
+'cream-tailored-shorts':'assets/wardrobe-standardized/cream-tailored-shorts.png?v=1',
+'sage-band-collar-shirt':'assets/wardrobe-standardized/sage-band-collar-shirt.png?v=1',
+'ecru-linen-shirt':'assets/wardrobe-standardized/ecru-linen-shirt.png?v=1',
+'taupe-tailored-shorts':'assets/wardrobe-standardized/taupe-tailored-shorts.png?v=1',
+'grey-green-linen-shirt':'assets/wardrobe-standardized/grey-green-linen-shirt.png?v=1'
+});

@@ -276,6 +276,19 @@ families:[
 ,{id:'family-look-245',name:'Navy cardigan + light blue Oxford + light grey chinos',hero:'look-245',looks:['look-245']}
 ,{id:'family-look-246',name:'Grey henley + dark chinos + taupe sneakers',hero:'look-246',looks:['look-246']}
 ,{id:'family-look-247',name:'Beige blazer + white shirt + navy chinos',hero:'look-247',looks:['look-247']}
+,{id:'family-summer-navy-sand',name:'Navy polo + beige shorts',hero:'look-summer-navy-sand',looks:['look-summer-navy-sand']}
+,{id:'family-summer-coastal-blue',name:'Light blue linen shirt + navy shorts',hero:'look-summer-coastal-blue',looks:['look-summer-coastal-blue']}
+,{id:'family-summer-white-olive',name:'White T-shirt + olive shorts',hero:'look-summer-white-olive',looks:['look-summer-white-olive']}
+,{id:'family-summer-natural-riviera',name:'White linen shirt + beige shorts',hero:'look-summer-natural-riviera',looks:['look-summer-natural-riviera']}
+,{id:'family-summer-tuscan',name:'White linen shirt + terracotta shorts',hero:'look-summer-tuscan',looks:['look-summer-tuscan']}
+,{id:'family-summer-chocolate-ivory',name:'Chocolate linen shirt + white shorts',hero:'look-summer-chocolate-ivory',looks:['look-summer-chocolate-ivory']}
+,{id:'family-summer-portofino',name:'Navy linen shirt + cream shorts',hero:'look-summer-portofino',looks:['look-summer-portofino']}
+,{id:'family-summer-olive-coast',name:'Olive linen shirt + white shorts',hero:'look-summer-olive-coast',looks:['look-summer-olive-coast']}
+,{id:'family-summer-sage-riviera',name:'Sage band-collar shirt + white shorts',hero:'look-summer-sage-riviera',looks:['look-summer-sage-riviera']}
+,{id:'family-summer-coastal-sand',name:'Beige linen shirt + navy shorts',hero:'look-summer-coastal-sand',looks:['look-summer-coastal-sand']}
+,{id:'family-summer-total-navy',name:'Navy linen shirt + navy shorts',hero:'look-summer-total-navy',looks:['look-summer-total-navy']}
+,{id:'family-summer-natural-stone',name:'Ecru linen shirt + taupe shorts',hero:'look-summer-natural-stone',looks:['look-summer-natural-stone']}
+,{id:'family-summer-urban',name:'Grey-green linen shirt + white shorts',hero:'look-summer-urban',looks:['look-summer-urban']}
 ],
 looks:[
 {id:'look-blue-microstripe-waistcoat-navy-dress-burgundy-tie',family:'family-blue-microstripe-waistcoat-navy-dress-trousers',name:'Blue micro-stripe waistcoat + burgundy tie + navy dress trousers',image:'assets/look-blue-microstripe-waistcoat-navy-dress-burgundy-tie.webp?v=1',publishedOn:'2026-11-10',formal:4,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','owned-dark-burgundy-silk-tie','navy-dress-trousers','owned-brown-leather-captoe']},
@@ -573,6 +586,19 @@ looks:[
 ,{id:'look-245',publishedOn:'2026-11-23',family:'family-look-245',name:'Navy cardigan + light blue Oxford + light grey chinos + taupe suede sneakers',image:'assets/look-245-navy-cardigan-lightblue-lightgrey-taupe-sneakers.png?v=1',formal:2,badges:['Office','Weekend','Travel'],pieces:['navy-cardigan','light-blue-oxford','light-grey-trousers','taupe-suede-shoes']}
 ,{id:'look-246',publishedOn:'2026-11-23',family:'family-look-246',name:'Grey henley + dark chinos + taupe suede sneakers',image:'assets/look-246-grey-henley-dark-chinos-taupe-sneakers.png?v=1',formal:1,badges:['Weekend','Travel'],pieces:['grey-henley','dark-chinos','taupe-suede-shoes']}
 ,{id:'look-247',publishedOn:'2026-11-23',family:'family-look-247',name:'Beige blazer + white shirt + navy chinos + tan suede derbies',image:'assets/look-247-beige-blazer-white-shirt-navy-chinos-tan-derbies.png?v=1',formal:4,badges:['Office','Dinner'],pieces:['beige-blazer','white-shirt','navy-trousers','brown-belt','tan-suede-derbies']}
+,{id:'look-summer-navy-sand',publishedOn:'2026-12-11',family:'family-summer-navy-sand',name:'Navy & Sand — Navy polo + beige shorts',image:'assets/look-summer-navy-sand.png?v=1',formal:1,badges:['Summer','Weekend','Travel'],pieces:['navy-polo','khaki-shorts','white-leather-sneakers']}
+,{id:'look-summer-coastal-blue',publishedOn:'2026-12-11',family:'family-summer-coastal-blue',name:'Coastal Blue — Light blue linen shirt + navy shorts',image:'assets/look-summer-coastal-blue.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['light-blue-linen-shirt','navy-tailored-shorts','white-leather-sneakers']}
+,{id:'look-summer-white-olive',publishedOn:'2026-12-11',family:'family-summer-white-olive',name:'White & Olive — White T-shirt + olive shorts',image:'assets/look-summer-white-olive.png?v=1',formal:1,badges:['Summer','Weekend','Travel'],pieces:['white-tee','olive-shorts','white-leather-sneakers']}
+,{id:'look-summer-natural-riviera',publishedOn:'2026-12-11',family:'family-summer-natural-riviera',name:'Natural Riviera — White linen shirt + beige shorts',image:'assets/look-summer-natural-riviera.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['white-linen-shirt','khaki-shorts','white-leather-sneakers']}
+,{id:'look-summer-tuscan',publishedOn:'2026-12-11',family:'family-summer-tuscan',name:'Tuscan Summer — White linen shirt + terracotta shorts',image:'assets/look-summer-tuscan.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['white-linen-shirt','terracotta-tailored-shorts','white-leather-sneakers']}
+,{id:'look-summer-chocolate-ivory',publishedOn:'2026-12-11',family:'family-summer-chocolate-ivory',name:'Chocolate & Ivory — Chocolate linen shirt + white shorts',image:'assets/look-summer-chocolate-ivory.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['chocolate-linen-shirt','white-linen-shorts','white-leather-sneakers']}
+,{id:'look-summer-portofino',publishedOn:'2026-12-11',family:'family-summer-portofino',name:'Portofino — Navy linen shirt + cream shorts',image:'assets/look-summer-portofino.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['navy-linen-shirt','cream-tailored-shorts','white-leather-sneakers']}
+,{id:'look-summer-olive-coast',publishedOn:'2026-12-11',family:'family-summer-olive-coast',name:'Olive Coast — Olive linen shirt + white shorts',image:'assets/look-summer-olive-coast.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['olive-buttondown','white-linen-shorts','white-leather-sneakers']}
+,{id:'look-summer-sage-riviera',publishedOn:'2026-12-11',family:'family-summer-sage-riviera',name:'Sage Riviera — Sage band-collar shirt + white shorts',image:'assets/look-summer-sage-riviera.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['sage-band-collar-shirt','white-linen-shorts','white-leather-sneakers']}
+,{id:'look-summer-coastal-sand',publishedOn:'2026-12-11',family:'family-summer-coastal-sand',name:'Coastal Sand — Beige linen shirt + navy shorts',image:'assets/look-summer-coastal-sand.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['beige-linen-shirt','navy-tailored-shorts','white-leather-sneakers']}
+,{id:'look-summer-total-navy',publishedOn:'2026-12-11',family:'family-summer-total-navy',name:'Total Navy — Navy linen shirt + navy shorts',image:'assets/look-summer-total-navy.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['navy-linen-shirt','navy-tailored-shorts','dark-belt','white-leather-sneakers']}
+,{id:'look-summer-natural-stone',publishedOn:'2026-12-11',family:'family-summer-natural-stone',name:'Natural Stone — Ecru linen shirt + taupe shorts',image:'assets/look-summer-natural-stone.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['ecru-linen-shirt','taupe-tailored-shorts','white-leather-sneakers']}
+,{id:'look-summer-urban',publishedOn:'2026-12-11',family:'family-summer-urban',name:'Urban Summer — Grey-green linen shirt + white shorts',image:'assets/look-summer-urban.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['grey-green-linen-shirt','white-linen-shorts','white-leather-sneakers']}
 ],
 pieces:[
 {id:'owned-dark-brown-leather-cafe-racer',name:'Brown leather café racer',shopQuery:'Dark brown leather café racer jacket',category:'Outerwear',status:'owned'},
@@ -734,6 +760,13 @@ pieces:[
 ,{id:'taupe-blazer',name:'Taupe-brown unstructured blazer',category:'Outerwear',status:'missing'}
 ,{id:'navy-cardigan',name:'Navy button cardigan',category:'Outerwear',status:'missing'}
 ,{id:'navy-tie',name:'Dark navy silk tie',category:'Accessory',status:'missing'}
+,{id:'terracotta-tailored-shorts',name:'Terracotta tailored shorts',category:'Pants',status:'missing'}
+,{id:'chocolate-linen-shirt',name:'Chocolate linen shirt',category:'Top',status:'missing'}
+,{id:'cream-tailored-shorts',name:'Cream tailored shorts',category:'Pants',status:'missing'}
+,{id:'sage-band-collar-shirt',name:'Sage linen band-collar shirt',category:'Top',status:'missing'}
+,{id:'ecru-linen-shirt',name:'Ecru linen shirt',category:'Top',status:'missing'}
+,{id:'taupe-tailored-shorts',name:'Taupe tailored shorts',category:'Pants',status:'missing'}
+,{id:'grey-green-linen-shirt',name:'Grey-green linen shirt',category:'Top',status:'missing'}
 ],
 inspirations:[
 {id:'inspiration-0548',image:'assets/inspiration-0548.jpeg',title:'Warm-weather shorts',summary:'4 complete combinations',status:'Needs individual photos'},

@@ -1,5 +1,10 @@
 window.FITS_UPDATES=[
   {
+    id:'summer-2026-fifteen-new-outfits',
+    title:'15 new summer outfits',
+    body:'Explore 15 new warm-weather looks in Summer, all ready to add to your Travel suitcase.'
+  },
+  {
     id:'travel-mode',
     title:'Pack with Travel mode',
     body:'Choose your trip, select versatile looks, then switch to Traveling to dress from your suitcase.'
