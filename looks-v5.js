@@ -155,14 +155,15 @@
       :window.FITS_WINTER_LAYERS.hasSweater(card.look)?'Sweater + coat':'Add coat';
     return `<span class="v5-coat-badge">${label}</span>`;
   }
-  function viewControls(){
-    const direction=sortDir(),label=groupingOptions.find(([id])=>id===ui.group)?.[1]||'All';
+  function viewControls(travelMode=false){
+    const direction=travelMode?V.read('fitsTravelSort','reuse'):sortDir(),label=groupingOptions.find(([id])=>id===ui.group)?.[1]||'All';
     return `<div class="v5-view-controls">
       <details class="v5-group-control">
         <summary aria-label="Group by: ${label}" title="Group by">${I.layers}${ui.group==='all'?'':label}${I.down}</summary>
         <div class="v5-group-menu" role="group" aria-label="Group by">${groupingOptions.map(([id,name])=>`<button type="button" data-action="group" data-value="${id}" aria-pressed="${id===ui.group}">${name}${id===ui.group?' ✓':''}</button>`).join('')}</div>
       </details>
-      <div class="v5-sort v5-temperature-sort" role="radiogroup" aria-label="Sort by warmth">
+      <div class="v5-sort v5-temperature-sort" role="radiogroup" aria-label="${travelMode?'Sort trip looks':'Sort by warmth'}">
+        ${travelMode?`<button type="button" role="radio" aria-label="Best reuse" title="Best reuse" aria-checked="${direction==='reuse'}" class="v5-sort-btn${direction==='reuse'?' is-active':''}" data-action="sort" data-value="reuse">${I.layers}</button>`:''}
         <button type="button" role="radio" aria-label="Warmer first" title="Warmer first" aria-checked="${direction==='warmer'}" class="v5-sort-btn warm${direction==='warmer'?' is-active':''}" data-action="sort" data-value="warmer">${I.weekend}</button>
         <button type="button" role="radio" aria-label="Colder first" title="Colder first" aria-checked="${direction==='colder'}" class="v5-sort-btn cold${direction==='colder'?' is-active':''}" data-action="sort" data-value="colder">${I.snow}</button>
       </div>
@@ -216,6 +217,15 @@
         </div><div class="v5-rail" aria-label="${esc(name)}" data-look-group="${esc(name)}">${tiles(entries)}</div></section>`;
     }).join('');
   }
+  function travelResults(cards,travel){
+    const opts={travel:travel.phase==='packing'?travel:null,travelMode:true};
+    if(ui.group==='all')return cards.length?`<div class="v5-grid">${cards.map(c=>card(c,opts)).join('')}</div>`:'';
+    const groups=new Map();
+    cards.forEach(c=>{if(!groups.has(c.group))groups.set(c.group,[]);groups.get(c.group).push(c)});
+    const open=groups.get(ui.openGroup);
+    if(open)return`<div class="v5-pad"><button class="v5-link" type="button" data-action="group-back">‹ All groups</button></div><div class="v5-grid">${open.map(c=>card(c,opts)).join('')}</div>`;
+    return[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,list])=>`<section class="v5-favs v5-look-group"><div class="v5-row-head"><h3 class="v5-h3">${esc(name)} <span class="v5-count">${list.length} ${list.length===1?'look':'looks'}</span></h3><button class="v5-link" type="button" data-action="group-open" data-value="${esc(name)}" aria-label="View group: ${esc(name)}">View group</button></div><div class="v5-rail" aria-label="${esc(name)}" data-look-group="${esc(name)}">${list.map(c=>card(c,opts)).join('')}</div></section>`).join('');
+  }
   function needsText(card){
     const m=card.missing;
     if(!m.length)return'';
@@ -231,11 +241,14 @@
     const extra=opts.unhide?`<button class="v5-unhide" type="button" data-action="unhide" data-look="${esc(l.id)}">Unhide</button>`:'';
     // Other versions in this card (Detail shows them all); the one on the card and hidden looks don't count.
     const hidden=new Set(V.read('fitsHiddenLooks',[])),more=(c.family?.looks||[]).filter(id=>id!==l.id&&V.look(id)&&!hidden.has(id)).length;
-    const variants=more?`<span class="v5-variants" aria-label="${more} more ${more===1?'variant':'variants'}">${I.stack}+${more}</span>`:'';
+    const variants=more&&!opts.travelMode?`<span class="v5-variants" aria-label="${more} more ${more===1?'variant':'variants'}">${I.stack}+${more}</span>`:'';
     const fresh=!opts.unhide&&c.newBadge?`<span class="v5-new-badge">${esc(c.newBadge)}</span>`:'';
-    return `<div class="v5-card-wrap"><a class="v5-card" href="${esc(V.detailHref(l,c.coat))}" data-action="open-look" aria-label="${esc([l.name,!opts.unhide&&c.newBadge,!opts.unhide&&readyWithSwap(c)&&'Ready with swap'].filter(Boolean).join(' · '))}">
+    const travel=opts.travel,selected=travel?.selected.includes(l.id),delta=travel?V.travelDelta(l,travel):null;
+    const travelImpact=travel?`<span class="travel-impact${selected?' is-selected':''}">${selected?'Selected':delta.newItems.length?`+${delta.newItems.length} new ${delta.newItems.length===1?'item':'items'}`:'No new items'}</span>`:'';
+    const travelButton=travel?`<button class="travel-select${selected?' is-selected':''}" type="button" data-action="travel-select" data-look="${esc(l.id)}" aria-pressed="${selected}">${selected?'✓ Selected':'Select'}</button>`:'';
+    return `<div class="v5-card-wrap${selected?' is-travel-selected':''}"><a class="v5-card" href="${esc(V.detailHref(l,c.coat))}" data-action="open-look" aria-label="${esc([l.name,!opts.unhide&&c.newBadge,!opts.unhide&&readyWithSwap(c)&&'Ready with swap'].filter(Boolean).join(' · '))}">
       <img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy" onerror="this.classList.add('is-broken')">
-      ${variants}${fresh}${needs}${coatBadge(c)}${opts.unhide?'':swapBadge(c)}</a>${extra}</div>`;
+      ${variants}${travelImpact}${fresh}${needs}${coatBadge(c)}${opts.unhide?'':swapBadge(c)}</a>${travelButton}${extra}</div>`;
   }
   function favRow(cards){
     if(!cards.length)return'';
@@ -247,6 +260,24 @@
     return `<a class="v5-hidden-link" href="looks.html?view=hidden"><span>${I.eyeOff}Looks you hid</span>${I.chevron}</a>`;
   }
   const nav=()=>V.nav('looks');
+  const travelOption=(action,value,label,note,selected)=>`<button type="button" class="travel-answer${selected?' is-selected':''}" data-action="${action}" data-value="${value}" aria-pressed="${selected}" aria-label="${label}: ${note}">${label}</button>`;
+  function travelQuestions(t){
+    return`<section class="travel-questions" aria-label="Trip preferences">
+      <div class="travel-question"><div class="travel-question-copy"><h2><span>1</span>Weather</h2><p>${t.climate==='warm'?'Hot weather':t.climate==='mild'?'Light layers':t.climate==='cold'?'Winter layers':'Choose the destination climate'}</p></div><div class="travel-answers">
+        ${travelOption('travel-climate','warm','Warm','Hot weather',t.climate==='warm')}${travelOption('travel-climate','mild','Mild','Layers help',t.climate==='mild')}${travelOption('travel-climate','cold','Cold','Winter',t.climate==='cold')}</div></div>
+      <div class="travel-question"><div class="travel-question-copy"><h2><span>2</span>Trip</h2><p>${t.purpose==='business'?'Office ready':t.purpose==='vacation'?'Easy days':t.purpose==='mixed'?'Work and downtime':'What are you packing for?'}</p></div><div class="travel-answers">
+        ${travelOption('travel-purpose','business','Business','Office ready',t.purpose==='business')}${travelOption('travel-purpose','vacation','Vacation','Easy days',t.purpose==='vacation')}${travelOption('travel-purpose','mixed','Mixed','Work + downtime',t.purpose==='mixed')}</div></div>
+      <div class="travel-question"><div class="travel-question-copy"><h2><span>3</span>Style</h2><p>Mix styles</p></div><div class="travel-answers">
+        ${travelOption('travel-style','relaxed','Relaxed','Comfort first',t.travelStyles.includes('relaxed'))}${travelOption('travel-style','balanced','Balanced','Flexible',t.travelStyles.includes('balanced'))}${travelOption('travel-style','polished','Polished','More formal',t.travelStyles.includes('polished'))}</div></div>
+    </section>`;
+  }
+  function travelingStyle(t){
+    const values=t.travelStyles,checks=[['relaxed','Relaxed'],['balanced','Balanced'],['polished','Polished']].map(([value,label])=>{
+      const checked=values.includes(value);
+      return`<label class="v5-style-check"><input type="checkbox" data-travel-style="${value}" ${checked?'checked':''} ${checked&&values.length===1?'disabled':''}><span>${label}</span></label>`;
+    }).join('');
+    return`<section class="v5-style"><button class="v5-style-toggle" type="button" aria-expanded="${ui.styleOpen}" aria-controls="traveling-style-options" data-action="style-toggle"><strong>Style</strong><span>${values.length} selected</span>${I.down}</button><div id="traveling-style-options" ${ui.styleOpen?'':'hidden'}><div class="v5-style-checks" role="group" aria-label="Style">${checks}</div></div></section>`;
+  }
   function seasonSheet(s){
     if(!ui.sheet)return'';
     const opt=x=>`<button class="v5-sheet-opt${s.season===x?' is-active':''}" type="button" data-action="set-season" data-value="${x}">${x}${x===s.autoSeason?'<small>Weather says this week</small>':''}</button>`;
@@ -277,10 +308,7 @@
       </button>
       <section id="looks-updates" class="v5-updates-panel" aria-labelledby="looks-updates-title" ${ui.updatesOpen?'':'hidden'}>
         <h2 id="looks-updates-title">What’s new</h2>
-        ${count?updates.map(update=>`<article class="v5-update">
-          <div><h3>${esc(update.title)}</h3><p>${esc(update.body)}</p></div>
-          <button type="button" data-action="dismiss-update" data-id="${esc(update.id)}" aria-label="Dismiss ${esc(update.title)}">×</button>
-        </article>`).join(''):'<p class="v5-updates-empty">You’re all caught up.</p>'}
+        ${count?updates.map(update=>`<article class="v5-update"><div><h3>${esc(update.title)}</h3><p>${esc(update.body)}</p></div><button type="button" data-action="dismiss-update" data-id="${esc(update.id)}" aria-label="Dismiss ${esc(update.title)}">×</button></article>`).join(''):'<p class="v5-updates-empty">You’re all caught up.</p>'}
       </section>
     </div>`;
   }
@@ -288,7 +316,8 @@
   /* ---------- Views ---------- */
   function mainView(){
     const st=V.state();
-    const heading=`<header class="v5-header v5-looks-header"><h1>Looks</h1><div class="v5-looks-header-end"><span>${(D.looks||[]).length} LOOKS</span>${updatesControl()}</div></header>`;
+    const travel=V.travel();
+    const heading=`<header class="v5-header v5-looks-header"><h1>Looks</h1><div class="v5-looks-header-end">${V.travelModeControl()}${updatesControl()}</div></header>${V.travelPhaseControl()}`;
     if(!(D.pieces||[]).some(p=>V.owned(p.id,st))){
       return `${heading}<section class="v5-welcome" aria-labelledby="welcome-heading">
         <h2 id="welcome-heading">Welcome to FITS</h2>
@@ -308,6 +337,38 @@
     const cards=V.familyCards(isGrouped?{...filters,groupBy:groupName}:filters);
     const ready=V.sortByWarmth(cards.filter(c=>!c.missing.length),sortDir());
     const ideas=V.sortByWarmth(cards.filter(c=>c.missing.length),sortDir());
+    if(travel.mode==='travel'){
+      const suitcase=new Set(V.suitcaseIds(travel));
+      const climateSeason={warm:'Summer',mild:'Transition',cold:'Winter'}[travel.climate];
+      const styleSets={relaxed:['Relaxed'],balanced:['Relaxed','Smart casual'],polished:['Smart casual','Sharp']};
+      const chosenStyles=[...new Set(travel.travelStyles.flatMap(x=>styleSets[x]||[]))];
+      const purposeMatch=look=>{
+        const badges=look.badges||[];
+        if(travel.purpose==='business')return badges.includes('Office')||badges.includes('Dinner');
+        if(travel.purpose==='vacation')return badges.includes('Weekend')||badges.includes('Travel');
+        return true;
+      };
+      let travelCards=V.familyCards({state:st,season:climateSeason,styles:chosenStyles,lookFilter:look=>!travel.purpose||purposeMatch(look),groupBy:ui.group==='all'?undefined:groupName})
+        .filter(c=>!c.missing.length);
+      if(travel.phase==='traveling')travelCards=travelCards.filter(c=>(c.look.pieces||[]).every(id=>suitcase.has(id)));
+      else travelCards=[...travelCards].sort((a,b)=>{
+        const da=V.travelDelta(a.look,travel),db=V.travelDelta(b.look,travel);
+        const sa=travel.selected.includes(a.look.id),sb=travel.selected.includes(b.look.id);
+        return Number(sb)-Number(sa)||da.newItems.length-db.newItems.length||db.reused.length-da.reused.length;
+      });
+      const travelSort=V.read('fitsTravelSort','reuse');
+      if(travelSort==='warmer'||travelSort==='colder')travelCards=V.sortByWarmth(travelCards,travelSort);
+      const selected=V.selectedTravelLooks(travel).length,items=V.countedSuitcaseIds(travel).length;
+      const readyToPlan=travel.climate&&travel.purpose;
+      const favorites=travel.phase==='traveling'?travelCards.filter(c=>c.saved):[];
+      return`${heading}${travel.phase==='packing'?`<section class="travel-summary"><div><strong>${selected}</strong><span>Selected looks</span></div><div><strong>${items}</strong><span>Clothing items</span></div></section>`:''}
+        ${travel.phase==='packing'?travelQuestions(travel):''}
+        ${travel.phase==='traveling'?travelingStyle(travel):''}
+        ${travel.phase==='traveling'?favRow(favorites):''}
+        <div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">${travel.phase==='packing'?'Trip looks':'Available'}</h2>${viewControls(travel.phase==='packing')}</div>
+        ${travel.phase==='packing'?'<p class="travel-footwear-note">Shoes appear in your suitcase, but aren’t counted as new items.</p>':''}
+        ${!readyToPlan&&travel.phase==='packing'?'<p class="v5-empty travel-prompt">Tell FITS about the weather and purpose to build a useful suitcase.</p>':travelCards.length?travelResults(travelCards,travel):`<p class="v5-empty">${travel.phase==='traveling'?'Select looks while Packing to build your suitcase.':'No ready looks match this trip yet. Try Balanced or Mixed.'}</p>`}`;
+    }
     let body='';
     if(isGrouped){
       const needs=ui.tab==='ideas',shown=needs?ideas:ready;
@@ -380,6 +441,7 @@
       V.track('lookTap');return;
     }
     if(a==='open-buy'){V.track('nextBuyTap');return}
+    if(a==='travel-select'){e.preventDefault();V.toggleTravelLook(el.dataset.look);render();return}
     if(a==='close-sheet'){ui.sheet=false;render();return}
     e.preventDefault();
     if(a==='updates-toggle'){ui.updatesOpen=!ui.updatesOpen}
@@ -394,12 +456,20 @@
     else if(a==='group'){ui.group=el.dataset.value;ui.openGroup=''}
     else if(a==='group-open'){ui.openGroup=el.dataset.value}
     else if(a==='group-back'){ui.openGroup=''}
-    else if(a==='sort'){V.write('fitsWarmthSortV5',el.dataset.value)}
+    else if(a==='sort'){V.write(V.travel().mode==='travel'?'fitsTravelSort':'fitsWarmthSortV5',el.dataset.value)}
     else if(a==='fav-all'){ui.favoritesOnly=true;window.scrollTo(0,0)}
     else if(a==='fav-back'){ui.favoritesOnly=false}
     else if(a==='expand'){ui.expanded[el.dataset.key]=!ui.expanded[el.dataset.key]}
     else if(a==='season-sheet'){ui.sheet=true}
     else if(a==='set-season'){V.setSeason(el.dataset.value||null);ui.sheet=false;ui.draftCoat=null}
+    else if(a==='travel-climate'){V.setTravel({climate:el.dataset.value})}
+    else if(a==='travel-purpose'){V.setTravel({purpose:el.dataset.value})}
+    else if(a==='travel-style'){
+      const t=V.travel(),styles=new Set(t.travelStyles),value=el.dataset.value;
+      styles.has(value)?styles.delete(value):styles.add(value);
+      if(!styles.size)styles.add(value);
+      V.setTravel({travelStyles:[...styles]});
+    }
     else if(a==='refresh'){refreshWeather(true);return}
     else if(a==='locate'){requestLocation();return}
     else if(a==='unhide'){const h=new Set(V.read('fitsHiddenLooks',[]));h.delete(el.dataset.look);V.write('fitsHiddenLooks',[...h])}
@@ -416,6 +486,14 @@
     if(a==='group-open'||a==='group-back')root.querySelector('.v5-results-head')?.scrollIntoView({block:'start'});
   });
   root.addEventListener('change',e=>{
+    const travelStyle=e.target.dataset.travelStyle;
+    if(travelStyle){
+      const t=V.travel(),styles=new Set(t.travelStyles);
+      e.target.checked?styles.add(travelStyle):styles.delete(travelStyle);
+      if(!styles.size)styles.add(travelStyle);
+      V.setTravel({travelStyles:[...styles]});render();
+      root.querySelector(`[data-travel-style="${travelStyle}"]`)?.focus({preventScroll:true});return;
+    }
     const style=e.target.dataset.style;
     if(!style)return;
     const {occasion}=V.occasion(),current=V.styles(occasion).values;
@@ -445,6 +523,7 @@
   });
   window.addEventListener('storage',e=>{if(/^fits/.test(e.key||''))render()});
   window.addEventListener('pageshow',e=>{if(e.persisted)render()});
+  window.addEventListener('fitstravelchange',render);
 
   V.track('open');
   render();

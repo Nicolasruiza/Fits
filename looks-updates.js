@@ -1,5 +1,10 @@
 window.FITS_UPDATES=[
   {
+    id:'travel-mode',
+    title:'Pack with Travel mode',
+    body:'Choose your trip, select versatile looks, then switch to Traveling to dress from your suitcase.'
+  },
+  {
     id:'winter-coat-picker',
     title:'Winter looks, with or without a coat',
     body:'Choose a coat in Looks or select No coat. Use the snowflake to see outfits with sweaters first.'

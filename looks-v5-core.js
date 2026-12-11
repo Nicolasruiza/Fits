@@ -110,6 +110,7 @@
     (D.families||[]).forEach(f=>{
       const variants=(f.looks||[]).map(look).filter(Boolean)
         .filter(l=>includeHidden?st.hidden.has(l.id):!st.hidden.has(l.id))
+        .filter(l=>!opts.lookFilter||opts.lookFilter(l))
         .filter(l=>opts.withoutCoat?window.FITS_WINTER_LAYERS?.canWearWithoutCoat(l):!s||seasonMatch(l,s))
         .filter(l=>occasionMatch(l,o))
         .filter(l=>styleMatch(l,sty))
@@ -278,6 +279,7 @@
   const NAV_ICONS={
     looks:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7a2 2 0 1 0-2-2M12 7v2L3 16h18l-9-7"/></svg>',
     wardrobe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M12 3v18"/></svg>',
+    suitcase:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><rect x="3" y="7" width="18" height="14" rx="3"/><path d="M7 7v14M17 7v14"/></svg>',
     stats:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20h16M7 20V11M12 20V5M17 20v-6"/></svg>'
   };
   // Looks follows the v5 / classic choice saved by index.html; Wardrobe and Stats exist only in v5.
@@ -285,18 +287,58 @@
   // see looks-v5.css, so it must stay after the page content). Pages still write ${V.nav(key)}
   // into their template (it returns ''), and call hideNav() for views that have no bar.
   function nav(active){
-    const item=(key,href,label)=>key===active
-      ?`<a class="is-active" href="${href}" aria-current="page">${NAV_ICONS[key]}<span>${label}</span></a>`
-      :`<a href="${href}" aria-label="${label}">${NAV_ICONS[key]}</a>`;
+    const inTravel=travel().mode==='travel',context=`${active}:${inTravel?'travel':'everyday'}`;
+    const item=(key,href,label,icon=key)=>key===active
+      ?`<a class="is-active" href="${href}" aria-current="page">${NAV_ICONS[icon]}<span>${label}</span></a>`
+      :`<a href="${href}" aria-label="${label}">${NAV_ICONS[icon]}</a>`;
     let el=document.querySelector('body>.v5-nav');
     if(!el){el=document.createElement('nav');el.className='v5-nav';el.setAttribute('aria-label','Main');document.body.appendChild(el)}
-    if(el.dataset.active!==active){el.dataset.active=active;el.innerHTML=`${item('looks',read('fitsUI','v5')==='classic'?'index.html':'looks.html','Looks')}${item('wardrobe','wardrobe.html','Wardrobe')}${item('stats','stats.html','Stats')}`}
+    if(el.dataset.active!==context){el.dataset.active=context;el.innerHTML=`${item('looks',read('fitsUI','v5')==='classic'?'index.html':'looks.html','Looks')}${item('wardrobe','wardrobe.html',inTravel?'Suitcase':'Wardrobe',inTravel?'suitcase':'wardrobe')}${item('stats','stats.html','Stats')}`}
     el.hidden=false;
     return'';
   }
   function hideNav(){const el=document.querySelector('body>.v5-nav');if(el)el.hidden=true}
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+  /* ---------- Travel mode ----------
+     Travel is a context for the existing screens, not a separate area. The trip stays saved
+     while the user returns to Everyday, and selected looks are the single source of truth for
+     the suitcase. */
+  function travel(){
+    const saved=read('fitsTravelV1',{});
+    return{mode:saved.mode==='travel'?'travel':'everyday',phase:saved.phase==='traveling'?'traveling':'packing',
+      climate:['warm','mild','cold'].includes(saved.climate)?saved.climate:'',purpose:['business','vacation','mixed'].includes(saved.purpose)?saved.purpose:'',
+      travelStyles:Array.isArray(saved.travelStyles)?saved.travelStyles.filter(x=>['relaxed','balanced','polished'].includes(x)):
+        (['relaxed','balanced','polished'].includes(saved.travelStyle)?[saved.travelStyle]:['balanced']),
+      selected:[...new Set(Array.isArray(saved.selected)?saved.selected:[])].filter(id=>lookById.has(id))};
+  }
+  function setTravel(patch){const next={...travel(),...patch};write('fitsTravelV1',next);return next}
+  function selectedTravelLooks(t=travel()){return t.selected.map(look).filter(Boolean)}
+  function suitcaseIds(t=travel()){return[...new Set(selectedTravelLooks(t).flatMap(l=>l.pieces||[]))]}
+  const travelCountedPiece=id=>pieceKind(piece(id))!=='Shoes';
+  function countedSuitcaseIds(t=travel()){return suitcaseIds(t).filter(travelCountedPiece)}
+  function travelDelta(l,t=travel()){
+    const packed=new Set(countedSuitcaseIds(t)),ids=[...new Set(l.pieces||[])].filter(travelCountedPiece);
+    return{newItems:ids.filter(id=>!packed.has(id)),reused:ids.filter(id=>packed.has(id))};
+  }
+  function toggleTravelLook(id){const t=travel(),selected=new Set(t.selected);selected.has(id)?selected.delete(id):selected.add(id);return setTravel({selected:[...selected]})}
+  function travelModeControl(){
+    const t=travel();
+    return`<div class="travel-mode" role="radiogroup" aria-label="FITS mode"><button type="button" role="radio" aria-checked="${t.mode==='everyday'}" data-travel-mode="everyday">Everyday</button><button type="button" role="radio" aria-checked="${t.mode==='travel'}" data-travel-mode="travel">Travel</button></div>`;
+  }
+  function travelPhaseControl(){
+    const t=travel();if(t.mode!=='travel')return'';
+    return`<section class="travel-context"><div><span class="travel-kicker">TRAVEL MODE</span><strong>${t.phase==='packing'?'Pack less. Wear more.':'Ready to wear.'}</strong></div><div class="travel-phase" role="radiogroup" aria-label="Travel stage"><button type="button" role="radio" aria-checked="${t.phase==='packing'}" data-travel-phase="packing">Packing</button><button type="button" role="radio" aria-checked="${t.phase==='traveling'}" data-travel-phase="traveling" ${t.selected.length?'':'disabled'}>Traveling</button></div></section>`;
+  }
+  document.addEventListener('click',e=>{
+    const mode=e.target.closest('[data-travel-mode]'),phase=e.target.closest('[data-travel-phase]');
+    if(!mode&&!phase)return;
+    if(mode)setTravel({mode:mode.dataset.travelMode});
+    if(phase&&!phase.disabled)setTravel({mode:'travel',phase:phase.dataset.travelPhase});
+    window.dispatchEvent(new CustomEvent('fitstravelchange'));
+  });
+
   window.FITS_V5={bestBuyCard,read,write,todayKey,piece,look,state,owned,readiness,missing,SEASONS,OCCASIONS,GARMENTS,season,setSeason,autoSeason,seasonMatch,occasion,setOccasion,occasionMatch,STYLES,styles,setStyles,styleMatch,garmentMatch,feel,warmth,isNewLook,familyCards,sortByWarmth,nextBuys,betterTogether,pairsWithOwned,pieceImage,detailHref,track,
-    KINDS,pieceKind,pieceInSeason,wearRecords,pieceWearCounts,logWear,unlogWear,daysSince,relativeDay,pieceHref,nav,esc,SHOP_STORES,shopLinks,hideNav};
+    KINDS,pieceKind,pieceInSeason,wearRecords,pieceWearCounts,logWear,unlogWear,daysSince,relativeDay,pieceHref,nav,esc,SHOP_STORES,shopLinks,hideNav,
+    travel,setTravel,selectedTravelLooks,suitcaseIds,countedSuitcaseIds,travelDelta,toggleTravelLook,travelModeControl,travelPhaseControl};
 })();

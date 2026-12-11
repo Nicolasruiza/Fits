@@ -113,6 +113,17 @@
 
   function mainView(){
     const m=model();
+    const travel=V.travel();
+    if(travel.mode==='travel'){
+      const ids=new Set(V.suitcaseIds(travel));
+      const suitcase=m.pieces.filter(x=>ids.has(x.p.id));
+      const selected=V.selectedTravelLooks(travel).length,clothing=V.countedSuitcaseIds(travel).length;
+      return`<header class="v5-header"><h1>Suitcase</h1>${V.travelModeControl()}</header>${V.travelPhaseControl()}
+        <section class="travel-summary"><div><strong>${selected}</strong><span>Selected looks</span></div><div><strong>${clothing}</strong><span>Clothing items</span></div></section>
+        ${chips(suitcase)}
+        <div class="v5-row-head v5-pad"><h2 class="v5-h2">What to pack</h2><span class="v5-count">${suitcase.filter(x=>ui.kind==='All'||x.kind===ui.kind).length} items</span></div>
+        ${suitcase.length?`<div class="w5-grid">${suitcase.filter(x=>ui.kind==='All'||x.kind===ui.kind).map(x=>pieceTile(x,`In ${selected?V.selectedTravelLooks(travel).filter(l=>(l.pieces||[]).includes(x.p.id)).length:0} looks`,'dark')).join('')}</div>`:'<p class="v5-empty">Choose looks in Packing and their pieces will appear here once.</p>'}`;
+    }
     const owned=m.pieces.filter(x=>x.owned),miss=m.pieces.filter(x=>!x.owned);
     const list=ui.tab==='owned'?owned:miss;
     const inKind=x=>ui.kind==='All'||x.kind===ui.kind;
@@ -214,6 +225,7 @@
   });
   window.addEventListener('storage',e=>{if(/^fits/.test(e.key||''))render()});
   window.addEventListener('pageshow',e=>{if(e.persisted)render()});
+  window.addEventListener('fitstravelchange',render);
   V.track('wardrobeOpen');
   if(editOnEntry)V.track('wardrobeEditOpen');
   render();
