@@ -340,8 +340,18 @@
     if(mode){
       const current=travel(),nextMode=mode.dataset.travelMode;
       if(current.mode==='travel'&&current.phase==='traveling'&&nextMode==='everyday'){
-        if(!window.confirm('Are you back from your trip?\n\nYour suitcase and selected looks will be reset.'))return;
-        setTravel({mode:'everyday',phase:'packing',selected:[]});
+        const dialog=document.createElement('dialog');
+        dialog.setAttribute('aria-labelledby','fits-trip-end-title');
+        dialog.style.cssText='border:0;border-radius:24px;padding:24px;width:calc(100% - 48px);max-width:360px;box-sizing:border-box;background:#fff;color:#1d2225;box-shadow:0 12px 60px #0004;font:inherit;text-align:center';
+        dialog.innerHTML='<style>dialog::backdrop{background:#0006}</style><h2 id="fits-trip-end-title" style="font-size:21px;margin:0 0 12px">Has your trip ended?</h2><p style="font-size:15px;line-height:1.5;margin:0 0 22px">Would you like to reset your suitcase or keep it saved?</p><form method="dialog" style="display:grid;gap:10px"><button value="reset" style="border:0;border-radius:999px;background:#1d2225;color:white;padding:14px;font:inherit;font-weight:600">Reset suitcase</button><button value="keep" autofocus style="border:0;border-radius:999px;background:#f0f0f0;color:#1d2225;padding:14px;font:inherit;font-weight:600">Keep suitcase</button></form>';
+        dialog.addEventListener('close',()=>{
+          const choice=dialog.returnValue;dialog.remove();
+          if(choice==='reset')setTravel({mode:'everyday',phase:'packing',selected:[]});
+          else if(choice==='keep')setTravel({mode:'everyday'});
+          else return;
+          window.dispatchEvent(new CustomEvent('fitstravelchange'));
+        },{once:true});
+        document.body.append(dialog);dialog.showModal();return;
       }else setTravel({mode:nextMode});
     }
     if(phase&&!phase.disabled)setTravel({mode:'travel',phase:phase.dataset.travelPhase});
