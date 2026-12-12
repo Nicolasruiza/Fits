@@ -125,7 +125,7 @@
         <section class="travel-summary"><div><strong>${selected}</strong><span>Selected looks</span></div><div><strong>${clothing}</strong><span>Clothing items</span></div></section>
         ${chips(suitcase)}
         <div class="v5-row-head v5-pad"><h2 class="v5-h2">What to pack</h2><span class="v5-count">${suitcase.filter(x=>ui.kind==='All'||x.kind===ui.kind).length} items</span></div>
-        ${suitcase.length?`<div class="w5-grid">${suitcase.filter(x=>ui.kind==='All'||x.kind===ui.kind).map(x=>pieceTile(x,`${replacementIds.has(x.p.id)?'Swap · ':''}In ${uses(x.p.id)} looks`,'dark')).join('')}</div>`:'<p class="v5-empty">Choose looks in Packing and their pieces will appear here once.</p>'}`;
+        ${suitcase.length?`<div class="w5-grid">${suitcase.filter(x=>ui.kind==='All'||x.kind===ui.kind).map(x=>pieceTile({...x,inSeason:true},`${replacementIds.has(x.p.id)?'Swap · ':''}In ${uses(x.p.id)} ${uses(x.p.id)===1?'look':'looks'}`,'dark')).join('')}</div>`:'<p class="v5-empty">Choose looks in Packing and their pieces will appear here once.</p>'}`;
     }
     const owned=m.pieces.filter(x=>x.owned),miss=m.pieces.filter(x=>!x.owned);
     const list=ui.tab==='owned'?owned:miss;
