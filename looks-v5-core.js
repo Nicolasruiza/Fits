@@ -337,7 +337,13 @@
   document.addEventListener('click',e=>{
     const mode=e.target.closest('[data-travel-mode]'),phase=e.target.closest('[data-travel-phase]');
     if(!mode&&!phase)return;
-    if(mode)setTravel({mode:mode.dataset.travelMode});
+    if(mode){
+      const current=travel(),nextMode=mode.dataset.travelMode;
+      if(current.mode==='travel'&&current.phase==='traveling'&&nextMode==='everyday'){
+        if(!window.confirm('Are you back from your trip?\n\nYour suitcase and selected looks will be reset.'))return;
+        setTravel({mode:'everyday',phase:'packing',selected:[]});
+      }else setTravel({mode:nextMode});
+    }
     if(phase&&!phase.disabled)setTravel({mode:'travel',phase:phase.dataset.travelPhase});
     window.dispatchEvent(new CustomEvent('fitstravelchange'));
   });
