@@ -318,7 +318,7 @@
   function mainView(){
     const st=V.state();
     const travel=V.travel();
-    const heading=`<header class="v5-header v5-looks-header"><h1>Looks</h1><div class="v5-looks-header-end">${V.travelModeControl()}${updatesControl()}</div></header>${V.travelPhaseControl()}`;
+    const heading=`<header class="v5-header v5-looks-header"><h1>Looks</h1><div class="v5-looks-header-end">${V.travelModeControl()}${V.travel().mode==='everyday'?updatesControl():''}</div></header>${V.travelPhaseControl()}`;
     if(!(D.pieces||[]).some(p=>V.owned(p.id,st))){
       return `${heading}<section class="v5-welcome" aria-labelledby="welcome-heading">
         <h2 id="welcome-heading">Welcome to FITS</h2>
