@@ -1,4 +1,5 @@
-window.FITS_UPDATES=[
+window.FITS_UPDATES=window.FITS_COLLECTION==='women'?[{id:'women-eight-looks',title:'Explore the Woman collection',body:'Eight looks, one wardrobe. Mark pieces you own in Wardrobe.'}]:[
+  {id:'fits-collections',title:'A new FITS collection',body:'The current collection is unchanged. To explore Woman, use Change collection at the bottom of Looks.'},
   {
     id:'summer-2026-fifteen-new-outfits',
     title:'15 new summer outfits',

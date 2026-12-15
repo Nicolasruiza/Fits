@@ -5,12 +5,13 @@
   const V=window.FITS_V5,D=window.FITS_DATA;
   const root=document.getElementById('root');
   if(!V||!D||!root)return;
+  const women=window.FITS_COLLECTION==='women';
 
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const params=new URLSearchParams(location.search);
   const previousView=history.state?.looksView;
   const ui={
-    tab:previousView?.tab||sessionStorage.getItem('fitsV5Tab')||'ready',
+    tab:previousView?.tab||(window.fitsCollectionSession||sessionStorage).getItem('fitsV5Tab')||(women&&!D.pieces.some(p=>V.owned(p.id,V.state()))?'ideas':'ready'),
     favoritesOnly:previousView?.favoritesOnly||false,
     group:previousView?.group||'all',
     openGroup:previousView?.openGroup||'',
@@ -86,14 +87,14 @@
     const w=st.weather;
     const seasonLine=`<div class="v5-season">
         <span class="v5-season-icon">${I.leaf}</span>
-        <span class="v5-season-text"><strong>${esc(s.season)}</strong> season · ${s.auto?'by weather':'set by you today'}</span>
+        <span class="v5-season-text"><strong>${s.season==='All'?'All seasons':esc(s.season)}</strong>${s.season==='All'?' · Browse the collection':' season · '+(s.auto?'by weather':'set by you today')}</span>
         <button class="v5-change" type="button" data-action="season-sheet" aria-label="Change season">${I.swap}Change</button>
       </div>`;
     if(!w||!Number.isFinite(Number(w.temp))){
       return `<section class="v5-weather" aria-label="Today's weather">
         <div class="v5-weather-top"><span class="v5-loc">${I.pin}TODAY</span>
           <button class="v5-icon-btn${ui.loadingWeather?' is-loading':''}" type="button" data-action="locate" aria-label="Use my location">${I.refresh}</button></div>
-        <button class="v5-enable" type="button" data-action="locate"><strong>Local weather</strong><span>Tap to enable · season uses the calendar until then</span></button>
+        <button class="v5-enable" type="button" data-action="locate"><strong>Local weather</strong><span>${women?'Optional · browse without location':'Tap to enable · season uses the calendar until then'}</span></button>
         ${seasonLine}</section>`;
     }
     const day=new Date().toLocaleDateString('en-US',{weekday:'long'}).toUpperCase();
@@ -319,7 +320,7 @@
     const st=V.state();
     const travel=V.travel();
     const heading=`<header class="v5-header v5-looks-header"><h1>Looks</h1><div class="v5-looks-header-end">${V.travelModeControl()}${V.travel().mode==='everyday'?updatesControl():''}</div></header>${V.travelPhaseControl()}`;
-    if(!(D.pieces||[]).some(p=>V.owned(p.id,st))){
+    if(!women&&!(D.pieces||[]).some(p=>V.owned(p.id,st))){
       return `${heading}<section class="v5-welcome" aria-labelledby="welcome-heading">
         <h2 id="welcome-heading">Welcome to FITS</h2>
         <p>Build more outfits with fewer clothes. Mark what you own, then link pieces you’d wear in each other’s place. FITS uses those swaps to unlock more looks with what you already have.</p>
@@ -389,13 +390,14 @@
       const groups=[['1 piece away',ideas.filter(c=>c.missing.length===1),'one'],['2 pieces away',ideas.filter(c=>c.missing.length===2),'two'],['3+ pieces away',ideas.filter(c=>c.missing.length>=3),'more']];
       body=`${V.bestBuyCard(st)}<div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">Ideas</h2>${viewControls()}</div>
         ${groups.filter(g=>g[1].length).map(([title,list,key])=>{
-          const open=ui.expanded[key],shown=open?list:list.slice(0,6);
+          const open=ui.expanded[key],shown=open?list:list.slice(0,women?8:6);
           return `<section class="v5-section"><div class="v5-row-head"><h3 class="v5-h3">${title}</h3><span class="v5-count">${list.length} ${list.length===1?'look':'looks'}</span></div>
             <div class="v5-grid">${shown.map(c=>card(c,{needs:true})).join('')}</div>
-            ${list.length>6?`<button class="v5-more" type="button" data-action="expand" data-key="${key}">${open?'Show less':`Show all ${list.length}`}</button>`:''}</section>`;
+            ${list.length>(women?8:6)?`<button class="v5-more" type="button" data-action="expand" data-key="${key}">${open?'Show less':`Show all ${list.length}`}</button>`:''}</section>`;
         }).join('')||'<p class="v5-empty">No ideas match this season and occasion.</p>'}`;
     }
     return `${heading}
+      ${women?'<div class="v5-collection-note"><span>MUJER</span><a href="wardrobe.html?edit=1">Set up wardrobe</a></div>':''}
       ${weatherCard(st,s)}
       ${winter?coatPicker(coats,withoutCoat?noCoat:coat):''}
       ${tabs(ready.length,ideas.length)}
@@ -403,7 +405,7 @@
       ${styleControl(sel)}
       ${body}
       ${hiddenLink()}
-      <p class="v5-classic"><a href="index.html?ui=classic">Switch to the classic view</a></p>
+      <p class="v5-classic"><a href="welcome.html">Change collection</a>${women?'':' · <a href="index.html?ui=classic">Switch to the classic view</a>'}</p>
       ${seasonSheet(s)}`;
   }
   function hiddenView(){
@@ -447,7 +449,7 @@
     e.preventDefault();
     if(a==='updates-toggle'){ui.updatesOpen=!ui.updatesOpen}
     else if(a==='dismiss-update'){dismissedHere.add(el.dataset.id);V.write('fitsDismissedUpdates',[...dismissedUpdates()])}
-    else if(a==='tab'){ui.tab=el.dataset.tab;ui.favoritesOnly=false;ui.openGroup='';sessionStorage.setItem('fitsV5Tab',ui.tab);V.track(ui.tab==='ideas'?'ideasOpen':'readyOpen')}
+    else if(a==='tab'){ui.tab=el.dataset.tab;ui.favoritesOnly=false;ui.openGroup='';(window.fitsCollectionSession||sessionStorage).setItem('fitsV5Tab',ui.tab);V.track(ui.tab==='ideas'?'ideasOpen':'readyOpen')}
     else if(a==='occasion'){const cur=V.occasion().occasion,v=el.dataset.value;V.setOccasion(cur===v?'All':v)}
     else if(a==='coat-toggle'){ui.draftCoat=ui.draftCoat===null?el.dataset.id:null}
     else if(a==='coat-preview'){ui.draftCoat=el.dataset.id}

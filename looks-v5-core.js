@@ -1,12 +1,13 @@
 /* Fits v5 core: readiness, season, occasion and "best next buy" logic shared by
-   looks.html and next-buy.html. Reads the same localStorage keys as the classic app,
+   looks.html and next-buy.html. Reads the same (window.fitsCollectionLocal||localStorage) keys as the classic app,
    so wardrobe, favorites, hidden looks, swaps and wear history carry over. */
 (()=>{
   const D=window.FITS_DATA,C=window.FITS_CLIMATE,S=window.FITS_SWAPS;
   if(!D)return;
+  const women=window.FITS_COLLECTION==='women';
 
-  const read=(key,fallback)=>{try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}};
-  const write=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value))}catch(e){}};
+  const read=(key,fallback)=>{try{const raw=(window.fitsCollectionLocal||localStorage).getItem(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}};
+  const write=(key,value)=>{try{(window.fitsCollectionLocal||localStorage).setItem(key,JSON.stringify(value))}catch(e){}};
   const todayKey=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 
   const pieceById=new Map((D.pieces||[]).map(p=>[p.id,p]));
@@ -32,7 +33,7 @@
   const missing=(l,st)=>readiness(l,st).missing;
 
   /* ---------- Season: decided by the week's weather, overridable for today only ---------- */
-  const SEASONS=['Summer','Transition','Winter'];
+  const SEASONS=women?['All','Summer','Transition']:['Summer','Transition','Winter'];
   function seasonFromMonth(d=new Date()){const m=d.getMonth();return m>=5&&m<=7?'Summer':(m===11||m<=2)?'Winter':'Transition'}
   function autoSeason(w){
     if(!C)return seasonFromMonth();
@@ -48,26 +49,27 @@
   function season(st=state()){
     const o=read('fitsSeasonV5',null);
     if(o&&o.date===todayKey()&&SEASONS.includes(o.season))return{season:o.season,auto:false,autoSeason:autoSeason(st.weather)};
-    const s=autoSeason(st.weather);return{season:s,auto:true,autoSeason:s};
+    const s=women?'All':autoSeason(st.weather);return{season:s,auto:true,autoSeason:s};
   }
   function setSeason(value){
-    if(!value)localStorage.removeItem('fitsSeasonV5');
+    if(!value)(window.fitsCollectionLocal||localStorage).removeItem('fitsSeasonV5');
     else write('fitsSeasonV5',{season:value,date:todayKey()});
   }
   function seasonMatch(l,s){
+    if(s==='All')return true;
     const list=l.climate?.seasons||(C?C.classifyLook(l).seasons:['Transition']);
     return list.includes(s)||(s==='Winter'&&!!l.winterLayerable);
   }
 
   /* ---------- Occasion: weekday = Office, weekend = Weekend, overridable for today ---------- */
-  const OCCASIONS=['Office','Weekend','Dinner','Travel'];
+  const OCCASIONS=women?['Office','Weekend','Dinner']:['Office','Weekend','Dinner','Travel'];
   // Garment groups come from garment-kinds.js, shared with Wardrobe and the classic Looks.
   const K=window.FITS_KINDS,GARMENTS=['All',...K.LOOK_GARMENTS];
   function autoOccasion(d=new Date()){const day=d.getDay();return day===0||day===6?'Weekend':'Office'}
   function occasion(){
     const o=read('fitsOccasionV5',null);
     if(o&&o.date===todayKey()&&(o.value==='All'||OCCASIONS.includes(o.value)))return{occasion:o.value,auto:false};
-    return{occasion:autoOccasion(),auto:true};
+    return{occasion:women?'All':autoOccasion(),auto:true};
   }
   function setOccasion(value){write('fitsOccasionV5',{value,date:todayKey()})}
   const occasionMatch=(l,o)=>o==='All'||(l.badges||[]).includes(o);
@@ -82,7 +84,7 @@
     return{values:STYLE_DEFAULTS[occ]||STYLES,auto:true};
   }
   function setStyles(occ,values){
-    if(values)write('fitsStyleV5',{occasion:occ,values,date:todayKey()});else localStorage.removeItem('fitsStyleV5');
+    if(values)write('fitsStyleV5',{occasion:occ,values,date:todayKey()});else (window.fitsCollectionLocal||localStorage).removeItem('fitsStyleV5');
   }
   const styleMatch=(l,list)=>!list||!l.style||list.includes(l.style);
   const garmentKind=K.garment;
@@ -260,13 +262,13 @@
   // product search. "Everywhere else" opens Google Shopping.
   const SHOP_STORES=[
     // "men" in the term pulls in men's styles (they're named "dress shirt", not "button-up"), and the
-    // #department=Men filter then drops women's items; either alone leaves women's results or none.
-    {name:'Banana Republic',url:q=>`https://bananarepublic.gapcanada.ca/browse/search.do?searchText=${encodeURIComponent(`men ${q}`)}#department=Men`},
+    // #department=${women?"Women":"Men"} filter then drops women's items; either alone leaves women's results or none.
+    {name:'Banana Republic',url:q=>`https://bananarepublic.gapcanada.ca/browse/search.do?searchText=${encodeURIComponent(`${women?"women":"men"} ${q}`)}#department=${women?"Women":"Men"}`},
     // section=MAN opens the search on the Man tab, so the term needs no "men".
-    {name:'Zara',url:q=>`https://www.zara.com/ca/en/search?searchTerm=${encodeURIComponent(q)}&section=MAN`},
-    {name:'UNIQLO',url:q=>`https://www.google.com/search?q=${encodeURIComponent(`site:uniqlo.com/ca/en/products men ${q}`)}`}
+    {name:'Zara',url:q=>`https://www.zara.com/ca/en/search?searchTerm=${encodeURIComponent(q)}&section=${women?"WOMAN":"MAN"}`},
+    {name:'UNIQLO',url:q=>`https://www.google.com/search?q=${encodeURIComponent(`site:uniqlo.com/ca/en/products ${women?"women":"men"} ${q}`)}`}
   ];
-  const everywhereUrl=q=>`https://www.google.com/search?udm=28&q=${encodeURIComponent(`${q} men's clothing Canada`)}`;
+  const everywhereUrl=q=>`https://www.google.com/search?udm=28&q=${encodeURIComponent(`${q} ${women?"women's":"men's"} clothing Canada`)}`;
   function shopLinks(id){
     const p=piece(id);if(!p)return'';
     const query=p.shopQuery||p.name;
@@ -306,7 +308,7 @@
      the suitcase. */
   function travel(){
     const saved=read('fitsTravelV1',{});
-    return{mode:saved.mode==='travel'?'travel':'everyday',phase:saved.phase==='traveling'?'traveling':'packing',
+    return{mode:!women&&saved.mode==='travel'?'travel':'everyday',phase:saved.phase==='traveling'?'traveling':'packing',
       climate:['warm','mild','cold'].includes(saved.climate)?saved.climate:'',purpose:['business','vacation','mixed'].includes(saved.purpose)?saved.purpose:'',
       travelStyles:Array.isArray(saved.travelStyles)?saved.travelStyles.filter(x=>['relaxed','balanced','polished'].includes(x)):
         (['relaxed','balanced','polished'].includes(saved.travelStyle)?[saved.travelStyle]:['balanced']),
@@ -328,7 +330,7 @@
   function toggleTravelLook(id){const t=travel(),selected=new Set(t.selected);selected.has(id)?selected.delete(id):selected.add(id);return setTravel({selected:[...selected]})}
   function travelModeControl(){
     const t=travel();
-    return`<div class="travel-mode" role="radiogroup" aria-label="FITS mode"><button type="button" role="radio" aria-checked="${t.mode==='everyday'}" data-travel-mode="everyday">Everyday</button><button type="button" role="radio" aria-checked="${t.mode==='travel'}" data-travel-mode="travel">Travel</button></div>`;
+    return`<div class="travel-mode" role="radiogroup" aria-label="FITS mode"><button type="button" role="radio" aria-checked="${t.mode==='everyday'}" data-travel-mode="everyday">Everyday</button><button type="button" role="radio" aria-checked="${t.mode==='travel'}" data-travel-mode="travel" ${women?'disabled title="Not available in Mujer yet"':''}>Travel</button></div>`;
   }
   function travelPhaseControl(){
     const t=travel();if(t.mode!=='travel')return'';

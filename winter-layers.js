@@ -1,6 +1,6 @@
 (()=>{
   const D=window.FITS_DATA;if(!D)return;
-  const safe=(key,fallback)=>{try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}};
+  const safe=(key,fallback)=>{try{const raw=(window.fitsCollectionLocal||localStorage).getItem(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}};
   const piece=id=>(D.pieces||[]).find(p=>p.id===id);
   const text=p=>`${p?.name||''} ${p?.category||''}`.toLowerCase();
   const isWinterCoat=p=>/overcoat|topcoat|wool coat|winter coat|parka|puffer|trench|gab[aá]n/.test(text(p));
@@ -40,7 +40,7 @@
   const choose=(lookId,pieceId)=>{
     const next=selections();
     if(pieceId)next[lookId]=pieceId;else delete next[lookId];
-    localStorage.setItem('fitsWinterLayers',JSON.stringify(next));
+    (window.fitsCollectionLocal||localStorage).setItem('fitsWinterLayers',JSON.stringify(next));
     window.dispatchEvent(new CustomEvent('fits:winter-layer-changed',{detail:{lookId,pieceId:pieceId||null}}));
   };
   window.FITS_WINTER_LAYERS={isWinterCoat,isOuterLayer,hasWinterCoat,canLayer,canWearWithoutCoat,hasSweater,coats,ownedCoats,selected,choose,owned};

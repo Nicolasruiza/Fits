@@ -1,7 +1,7 @@
 (()=>{
   const D=window.FITS_DATA;if(!D)return;
   const piece=id=>(D.pieces||[]).find(p=>p.id===id);
-  const safe=(key,fallback)=>{try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}};
+  const safe=(key,fallback)=>{try{const raw=(window.fitsCollectionLocal||localStorage).getItem(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}};
   const owned=(id,wardrobe)=>wardrobe?.[id]==='owned'||(!wardrobe?.[id]&&piece(id)?.status==='owned');
   // Interchangeable pieces are chosen by the user (Wardrobe > piece > Interchangeable with), always both ways
   // and only within one category. The map is {pieceId:[otherPieceIds]}.
@@ -12,13 +12,13 @@
     const groups=readGroups();
     groups[a]=[...new Set([...(groups[a]||[]),b])];
     groups[b]=[...new Set([...(groups[b]||[]),a])];
-    localStorage.setItem('fitsInterchangeable',JSON.stringify(groups));
+    (window.fitsCollectionLocal||localStorage).setItem('fitsInterchangeable',JSON.stringify(groups));
   }
   function unlink(a,b){
     const groups=readGroups();
     groups[a]=(groups[a]||[]).filter(x=>x!==b);groups[b]=(groups[b]||[]).filter(x=>x!==a);
     [a,b].forEach(k=>{if(!groups[k].length)delete groups[k]});
-    localStorage.setItem('fitsInterchangeable',JSON.stringify(groups));
+    (window.fitsCollectionLocal||localStorage).setItem('fitsInterchangeable',JSON.stringify(groups));
   }
   function resolve(look,wardrobe,swaps=safe('fitsClosetSwaps',{}),groups=readGroups(),rejected=safe('fitsRejectedSwaps',{})){
     const unavailable=new Set(look.pieces||[]);
@@ -61,26 +61,26 @@
     ['owned-brown-leather-captoe','brown-casual-shoes'],
     ['owned-darkbrown-suede-italian-laceup','darkbrown-suede-loafers']
   ];
-  function reject(lookId,originalId,replacementId){const all=safe('fitsRejectedSwaps',{}),ids=new Set(all?.[lookId]?.[originalId]||[]);ids.add(replacementId);all[lookId]={...(all[lookId]||{}),[originalId]:[...ids]};localStorage.setItem('fitsRejectedSwaps',JSON.stringify(all))}
+  function reject(lookId,originalId,replacementId){const all=safe('fitsRejectedSwaps',{}),ids=new Set(all?.[lookId]?.[originalId]||[]);ids.add(replacementId);all[lookId]={...(all[lookId]||{}),[originalId]:[...ids]};(window.fitsCollectionLocal||localStorage).setItem('fitsRejectedSwaps',JSON.stringify(all))}
   function clearRejected(lookId,originalId){
     const all=safe('fitsRejectedSwaps',{});
     if(!all[lookId])return;
     delete all[lookId][originalId];
     if(!Object.keys(all[lookId]).length)delete all[lookId];
-    localStorage.setItem('fitsRejectedSwaps',JSON.stringify(all));
+    (window.fitsCollectionLocal||localStorage).setItem('fitsRejectedSwaps',JSON.stringify(all));
   }
-  function remove(lookId,originalId){const all=safe('fitsClosetSwaps',{});if(all[lookId]){delete all[lookId][originalId];if(!Object.keys(all[lookId]).length)delete all[lookId]}localStorage.setItem('fitsClosetSwaps',JSON.stringify(all))}
+  function remove(lookId,originalId){const all=safe('fitsClosetSwaps',{});if(all[lookId]){delete all[lookId][originalId];if(!Object.keys(all[lookId]).length)delete all[lookId]}(window.fitsCollectionLocal||localStorage).setItem('fitsClosetSwaps',JSON.stringify(all))}
   // Seed close substitutes once so removing them in Wardrobe remains effective.
   try{
     const key='fitsTanTaupeChelseaLinked';
-    if(!localStorage.getItem(key)){
+    if(!(window.fitsCollectionLocal||localStorage).getItem(key)){
       link('tan-chelsea','taupe-suede-chelsea');
-      localStorage.setItem(key,'1');
+      (window.fitsCollectionLocal||localStorage).setItem(key,'1');
     }
     const teeKey='fitsNeutralTeesLinked';
-    if(!localStorage.getItem(teeKey)){
+    if(!(window.fitsCollectionLocal||localStorage).getItem(teeKey)){
       link('white-tee','offwhite-tee');
-      localStorage.setItem(teeKey,'1');
+      (window.fitsCollectionLocal||localStorage).setItem(teeKey,'1');
     }
   }catch(_){}
   window.FITS_SWAPS={owned,interchangeable,link,unlink,readGroups,suggestions,resolve,accepted,missing,reject,clearRejected,remove,read:()=>safe('fitsClosetSwaps',{})};

@@ -10,14 +10,15 @@
   if(params.get('piece')){location.replace(V.pieceHref(params.get('piece')));return}
   const editOnEntry=params.get('edit')==='1';
   const ui={
-    tab:params.get('status')==='missing'?'missing':(sessionStorage.getItem('fitsV5WardTab')||'owned'),
-    kind:editOnEntry?'All':sessionStorage.getItem('fitsV5WardKind')||'All',
+    tab:params.get('status')==='missing'?'missing':((window.fitsCollectionSession||sessionStorage).getItem('fitsV5WardTab')||(window.FITS_COLLECTION==='women'?'missing':'owned')),
+    kind:editOnEntry?'All':(window.fitsCollectionSession||sessionStorage).getItem('fitsV5WardKind')||'All',
     view:params.get('view')==='hidden'?'hidden':'main',
     rowAll:false,showSuggestions:false,
     editing:editOnEntry,edits:new Map()
   };
 
   const ICON={
+    Dresses:'<path d="M9 3h6l1 7 4 10H4l4-10z"/>',
     All:'<rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/>',
     Shirts:'<path d="M8 3l4 3 4-3 5 3-2 5-2-1v11H7V10l-2 1-2-5z"/><path d="M12 6v15"/>',
     'Tees & polos':'<path d="M9 3c.5 1.5 1.5 2 3 2s2.5-.5 3-2l6 3-2 4-3-1v12H8V9L5 10 3 6z"/>',
@@ -205,10 +206,10 @@
     const a=el.dataset.action;
     if(a==='open-buy'){V.track('nextBuyTap');return}
     e.preventDefault();
-    if(a==='tab'){ui.tab=el.dataset.tab;ui.rowAll=false;sessionStorage.setItem('fitsV5WardTab',ui.tab)}
+    if(a==='tab'){ui.tab=el.dataset.tab;ui.rowAll=false;(window.fitsCollectionSession||sessionStorage).setItem('fitsV5WardTab',ui.tab)}
     else if(a==='suggest-swaps'){ui.showSuggestions=!ui.showSuggestions}
     else if(a==='link-suggestion'){S.link(el.dataset.id,el.dataset.other);V.track('swapLinked')}
-    else if(a==='kind'){ui.kind=el.dataset.value;sessionStorage.setItem('fitsV5WardKind',ui.kind)}
+    else if(a==='kind'){ui.kind=el.dataset.value;(window.fitsCollectionSession||sessionStorage).setItem('fitsV5WardKind',ui.kind)}
     else if(a==='sort'){V.write(ui.tab==='owned'?'fitsWardSortOwned':'fitsWardSortMissing',el.dataset.value)}
     else if(a==='row-all'){ui.rowAll=true;window.scrollTo(0,0)}
     else if(a==='row-back'){ui.rowAll=false}

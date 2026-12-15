@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-fits-entry>
 <head>
+  <script src="fits-collection.js?v=1"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#ffffff">
@@ -27,6 +28,8 @@
         window.location.replace(canonical.toString());
         return;
       }
+      if (window.FITS_NEEDS_WELCOME) {window.location.replace('welcome.html');return;}
+      if (window.FITS_COLLECTION==='women') {window.location.replace('looks.html');return;}
       // UI switch (A/B): ?ui=v5 or ?ui=classic is remembered on this device.
       // DEFAULT_UI applies to anyone who has not chosen yet.
       const DEFAULT_UI='v5';
@@ -54,8 +57,8 @@
 </head>
 <body>
   <div id="root"></div>
-  <script src="fits-pipeline.js?v=45"></script>
-  <script src="fits-weather.js?v=1"></script>
+  <script src="fits-pipeline.js?v=46"></script>
+  <script src="fits-weather.js?v=2"></script>
   <script src="home-v2.js?v=34"></script>
   <script src="weather-location-cache.js?v=5"></script>
   <script src="thermal-prep.js?v=1"></script>
@@ -65,7 +68,7 @@
   <script src="look-image-health.js?v=1"></script>
   <script src="image-resilience.js?v=18"></script>
   <script src="nav-icons.js?v=20"></script>
-  <script src="look-sequence.js?v=2"></script>
+  <script src="look-sequence.js?v=3"></script>
   <script src="thermal-explorer.js?v=11"></script>
 </body>
 </html>

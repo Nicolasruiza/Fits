@@ -2,13 +2,20 @@
    Wardrobe's category chips use every group; the Looks "Start with" chips (v5 and classic) use the tops,
    layers and shorts. Checks run in order, so a more specific name is tested before a broader one. */
 (()=>{
+  const women=window.FITS_COLLECTION==='women';
   const KINDS=['Shirts','Tees & polos','Knitwear','Blazers','Outerwear','Pants','Shorts','Shoes','Accessories'];
+  if(women)KINDS.splice(0,0,'Dresses');
   // Looks filters by what you wear on top, plus Shorts; every look has shoes, so they are not a Looks filter.
   // Each page shows only the chips whose garment appears in the looks it is showing (season, occasion).
   const LOOK_GARMENTS=['Shirts','Tees & polos','Knitwear','Blazers','Outerwear','Shorts'];
+  if(women)LOOK_GARMENTS.unshift('Dresses');
   // Group names saved by earlier versions of the Looks filter.
   const LEGACY={Sweaters:'Knitwear','Polos & tees':'Tees & polos',Jackets:'Outerwear'};
   function kind(p){
+    if(women&&p?.category==='Dress')return 'Dresses';
+    if(women&&p?.category==='Accessory')return 'Accessories';
+    if(women&&p?.category==='Shoes')return 'Shoes';
+    if(women&&p?.category==='Outerwear'&&!/blazer/i.test(p.name))return 'Outerwear';
     const t=`${p?.name||''} ${p?.category||''} ${p?.styleRole||''}`.toLowerCase();
     if(/belt|watch|accessor|\btie\b|scarf|wallet/.test(t))return'Accessories';
     if(/shoe|sneaker|loafer|boot|chelsea|derb|brogue|wingtip|footwear|espadrille|cap-toe|lace-up/.test(t))return'Shoes';

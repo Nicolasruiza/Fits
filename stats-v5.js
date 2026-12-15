@@ -6,8 +6,8 @@
   const esc=V.esc,params=new URLSearchParams(location.search);
   const thisMonth=V.todayKey().slice(0,7);
   const ui={
-    tab:sessionStorage.getItem('fitsV5StatsTab')||'looks',
-    month:sessionStorage.getItem('fitsV5StatsMonth')||thisMonth,
+    tab:(window.fitsCollectionSession||sessionStorage).getItem('fitsV5StatsTab')||'looks',
+    month:(window.fitsCollectionSession||sessionStorage).getItem('fitsV5StatsMonth')||thisMonth,
     view:params.get('view')==='history'?'history':'main',
     sheet:false,rowAll:false
   };
@@ -158,12 +158,12 @@
     const a=el.dataset.action;
     if(a==='close-sheet'){ui.sheet=false;render();return}
     e.preventDefault();
-    if(a==='tab'){ui.tab=el.dataset.tab;ui.rowAll=false;sessionStorage.setItem('fitsV5StatsTab',ui.tab)}
+    if(a==='tab'){ui.tab=el.dataset.tab;ui.rowAll=false;(window.fitsCollectionSession||sessionStorage).setItem('fitsV5StatsTab',ui.tab)}
     else if(a==='sort'){V.write(ui.tab==='looks'?'fitsStatsSortLooks':'fitsStatsSortPieces',el.dataset.value)}
     else if(a==='row-all'){ui.rowAll=true;window.scrollTo(0,0)}
     else if(a==='row-back'){ui.rowAll=false}
     else if(a==='month-sheet'){ui.sheet=true}
-    else if(a==='set-month'){ui.month=el.dataset.value;ui.sheet=false;sessionStorage.setItem('fitsV5StatsMonth',ui.month)}
+    else if(a==='set-month'){ui.month=el.dataset.value;ui.sheet=false;(window.fitsCollectionSession||sessionStorage).setItem('fitsV5StatsMonth',ui.month)}
     else if(a==='wear'){V.logWear(el.dataset.look);V.track('wearNext')}
     else if(a==='unwear'){V.unlogWear(el.dataset.look,V.todayKey())}
     else if(a==='undo'){V.unlogWear(el.dataset.look,el.dataset.date)}

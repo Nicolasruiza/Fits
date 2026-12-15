@@ -10,7 +10,10 @@
 
    scripts/audit-fits.mjs and scripts/validate-data.mjs read FITS_PIPELINE to run the same steps in Node. */
 (()=>{
-  const steps=[
+  const steps=window.FITS_COLLECTION==="women"?[
+    "data-women.js?v=1","look-aliases.js?v=1","climate-rules.js?v=6","winter-layers.js?v=6",
+    "women-rules.js?v=1","dataset-integrity.js?v=1","closet-swaps.js?v=5","garment-kinds.js?v=7","women-piece-images.js?v=1"
+  ]:[
     // Source data: edit records in data-catalog.js and bump its ?v= here
     'data-catalog.js?v=46',
     // Wardrobe cleanup
@@ -28,7 +31,7 @@
     'wardrobe-explicit-state.js?v=17',
     // Climate and seasons
     'climate-rules.js?v=6',
-    'winter-layers.js?v=5',
+    'winter-layers.js?v=6',
     'season-meta.js?v=27',
     // How dressed-up each look is (Relaxed / Smart casual / Sharp)
     'formality-rules.js?v=1',
@@ -37,9 +40,9 @@
     'image-runtime-v2.js?v=14',
     'real-look-audit.js?v=5',
     'dataset-integrity.js?v=1',
-    'closet-swaps.js?v=4',
+    'closet-swaps.js?v=5',
     // Garment groups for the Wardrobe and Looks filters (FITS_KINDS)
-    'garment-kinds.js?v=5',
+    'garment-kinds.js?v=6',
     // Piece image maps (window.FITS_CATALOG_IMAGES)
     'catalog-images.js?v=2','catalog-batch2.js?v=2','catalog-batch3.js?v=2','catalog-v4.js?v=28'
   ];

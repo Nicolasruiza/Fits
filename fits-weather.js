@@ -3,8 +3,8 @@
    can read what the other wrote. UI code stays in its own file and only calls into this. */
 (()=>{
   const COORDS_KEY='fitsWeatherCoords',WEATHER_KEY='fitsWeatherHome',SUMMARY_KEY='fitsWeather',MAX_AGE=60*60*1000;
-  const read=(key,fallback=null)=>{try{const v=localStorage.getItem(key);return v?JSON.parse(v):fallback}catch(e){return fallback}};
-  const write=(key,val)=>{try{localStorage.setItem(key,JSON.stringify(val))}catch(e){}};
+  const read=(key,fallback=null)=>{try{const v=(window.fitsCollectionLocal||localStorage).getItem(key);return v?JSON.parse(v):fallback}catch(e){return fallback}};
+  const write=(key,val)=>{try{(window.fitsCollectionLocal||localStorage).setItem(key,JSON.stringify(val))}catch(e){}};
 
   async function resolveLocation(lat,lon){
     try{const r=await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=en`),d=await r.json();return d.locality||d.city||d.principalSubdivision||'Your location'}

@@ -1,5 +1,5 @@
 const DATA=window.FITS_DATA, CATALOG=window.FITS_CATALOG_IMAGES||{}, SWAPS=window.FITS_SWAPS, LAYERS=window.FITS_WINTER_LAYERS;
-function safe(key,fallback){try{const raw=localStorage.getItem(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
+function safe(key,fallback){try{const raw=(window.fitsCollectionLocal||localStorage).getItem(key);return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
 const esc=s=>String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const q=new URLSearchParams(location.search),piece=id=>DATA.pieces.find(p=>p.id===id),look=id=>DATA.looks.find(l=>l.id===id),family=id=>DATA.families.find(f=>f.id===id);
 const requestedId=q.get('look'),requested=look(DATA.lookAliases?.[requestedId]||requestedId);
@@ -8,8 +8,8 @@ const fam=(requested&&family(requested.family))||family(DATA.familyAliases?.[req
 let wardrobe=safe('fitsWardrobe',{}),wear=safe('fitsWearHistory',{}),saved=safe('fitsSavedVariants',{}),hidden=new Set(safe('fitsHiddenLooks',[]));
 const legacyFeedback=safe('fitsLookFeedback',{});let migratedFeedback=false;
 Object.entries(legacyFeedback).forEach(([id,value])=>{if(value==='like'&&!saved[id]){saved[id]=true;migratedFeedback=true}if(value==='dislike'&&!hidden.has(id)){hidden.add(id);migratedFeedback=true}});
-if(migratedFeedback){localStorage.setItem('fitsSavedVariants',JSON.stringify(saved));localStorage.setItem('fitsHiddenLooks',JSON.stringify([...hidden]))}
-DATA.pieces.forEach(p=>{if(!wardrobe[p.id])wardrobe[p.id]=p.status==='owned'?'owned':'missing';if(wardrobe[p.id]!=='owned')wardrobe[p.id]='missing'});localStorage.setItem('fitsWardrobe',JSON.stringify(wardrobe));
+if(migratedFeedback){(window.fitsCollectionLocal||localStorage).setItem('fitsSavedVariants',JSON.stringify(saved));(window.fitsCollectionLocal||localStorage).setItem('fitsHiddenLooks',JSON.stringify([...hidden]))}
+DATA.pieces.forEach(p=>{if(!wardrobe[p.id])wardrobe[p.id]=p.status==='owned'?'owned':'missing';if(wardrobe[p.id]!=='owned')wardrobe[p.id]='missing'});(window.fitsCollectionLocal||localStorage).setItem('fitsWardrobe',JSON.stringify(wardrobe));
 function isOwned(id){return wardrobe[id]==='owned'}
 function icon(c){if(c===0)return'☀️';if(c<=2)return'🌤️';if(c===3)return'☁️';if(c===45||c===48)return'🌫️';if((c>=51&&c<=67)||(c>=80&&c<=82))return'🌧️';if(c>=71&&c<=86)return'❄️';if(c>=95)return'⛈️';return'☁️'}
 function currentWeather(){const w=safe('fitsWeatherHome',null);return w&&Date.now()-w.ts<3600000?w:null}
@@ -27,11 +27,11 @@ function diff(v){if(v.id===looks[0].id)return'Base look';const base=looks[0],wor
 function count(){return(wear[active.id]||[]).length}function last(){const h=wear[active.id]||[];return h.length?new Date(h[h.length-1]+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'Never'}
 const todayKey=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 let pendingWearReplacement=null;
-function saveWear(){localStorage.setItem('fitsWearHistory',JSON.stringify(wear))}
+function saveWear(){(window.fitsCollectionLocal||localStorage).setItem('fitsWearHistory',JSON.stringify(wear))}
 window.wearToday=function(){const d=todayKey(),history=wear[active.id]||[],i=history.indexOf(d);if(i>=0){history.splice(i,1);if(!history.length)delete wear[active.id];else wear[active.id]=history;saveWear();render();return}const previous=Object.keys(wear).find(id=>id!==active.id&&(wear[id]||[]).includes(d));if(previous){pendingWearReplacement=previous;render();return}history.push(d);wear[active.id]=history.sort();saveWear();render()};
 window.cancelWearReplacement=function(){pendingWearReplacement=null;render()};
-window.replaceWearToday=function(){const d=todayKey();Object.keys(wear).forEach(id=>{wear[id]=(wear[id]||[]).filter(x=>x!==d);if(!wear[id].length)delete wear[id]});wear[active.id]=[...(wear[active.id]||[]),d].filter((x,i,a)=>a.indexOf(x)===i).sort();pendingWearReplacement=null;saveWear();render()};window.toggleSaved=function(){saved[active.id]=!saved[active.id];localStorage.setItem('fitsSavedVariants',JSON.stringify(saved));render()};window.findItem=function(id){if(!piece(id))return;location.href=`piece.html?id=${encodeURIComponent(id)}#shop`};
-window.toggleHidden=function(){hidden.has(active.id)?hidden.delete(active.id):hidden.add(active.id);localStorage.setItem('fitsHiddenLooks',JSON.stringify([...hidden]));render()};
+window.replaceWearToday=function(){const d=todayKey();Object.keys(wear).forEach(id=>{wear[id]=(wear[id]||[]).filter(x=>x!==d);if(!wear[id].length)delete wear[id]});wear[active.id]=[...(wear[active.id]||[]),d].filter((x,i,a)=>a.indexOf(x)===i).sort();pendingWearReplacement=null;saveWear();render()};window.toggleSaved=function(){saved[active.id]=!saved[active.id];(window.fitsCollectionLocal||localStorage).setItem('fitsSavedVariants',JSON.stringify(saved));render()};window.findItem=function(id){if(!piece(id))return;location.href=`piece.html?id=${encodeURIComponent(id)}#shop`};
+window.toggleHidden=function(){hidden.has(active.id)?hidden.delete(active.id):hidden.add(active.id);(window.fitsCollectionLocal||localStorage).setItem('fitsHiddenLooks',JSON.stringify([...hidden]));render()};
 window.openWardrobePiece=function(id){location.href=`piece.html?id=${encodeURIComponent(id)}`};
 
 // Winter layering: a look that already has a winter coat, or a warm base look the user can add one of their coats to.
@@ -96,7 +96,7 @@ function readinessHTML(st){
 const visitToken=q.get('visit');
 const visit=(()=>{
   if(!visitToken)return null;
-  try{return JSON.parse(sessionStorage.getItem('fitsLookVisit:'+visitToken))}catch(_){return null}
+  try{return JSON.parse((window.fitsCollectionSession||sessionStorage).getItem('fitsLookVisit:'+visitToken))}catch(_){return null}
 })();
 const position=q.has('position')?Number(q.get('position')):-1;
 const cards=visit?.cards||[];

@@ -69,6 +69,7 @@
       rails=rail('Makes these ready',completes)
         +rail('Gets you closer to',closer,card=>`Then needs ${(V.piece(card.missing.find(m=>m!==id))?.name||'').toLowerCase()}`);
     }
+    if(window.FITS_COLLECTION==='women')rails=rail('All looks with this piece',looks)+rails;
     const back=backHref();
     root.innerHTML=`<div class="v5">
       <div class="v5-back-row"><a class="v5-back" href="${back==='back'?'#':back}" data-action="${back==='back'?'back':''}">${I.back}Back</a></div>

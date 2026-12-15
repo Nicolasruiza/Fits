@@ -21,7 +21,7 @@
     // Each opening has its own snapshot, including when the same look opens from another screen.
     const token=crypto.randomUUID();
     try{
-      sessionStorage.setItem('fitsLookVisit:'+token,JSON.stringify({
+      (window.fitsCollectionSession||sessionStorage).setItem('fitsLookVisit:'+token,JSON.stringify({
         source:location.href,
         cards:cards.map(link=>link.href)
       }));
