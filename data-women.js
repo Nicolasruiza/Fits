@@ -63,6 +63,54 @@ window.FITS_DATA={
       "looks": [
         "women-look-17"
       ]
+    },
+    {
+      "id": "women-family-18",
+      "name": "Hoodie crema",
+      "hero": "women-look-18",
+      "looks": [
+        "women-look-18"
+      ]
+    },
+    {
+      "id": "women-family-19",
+      "name": "Rayas marineras",
+      "hero": "women-look-19",
+      "looks": [
+        "women-look-19"
+      ]
+    },
+    {
+      "id": "women-family-20",
+      "name": "Camisa celeste abierta",
+      "hero": "women-look-20",
+      "looks": [
+        "women-look-20"
+      ]
+    },
+    {
+      "id": "women-family-21",
+      "name": "Cárdigan bordó",
+      "hero": "women-look-21",
+      "looks": [
+        "women-look-21"
+      ]
+    },
+    {
+      "id": "women-family-22",
+      "name": "Oliva e índigo",
+      "hero": "women-look-22",
+      "looks": [
+        "women-look-22"
+      ]
+    },
+    {
+      "id": "women-family-23",
+      "name": "Blazer y rayas",
+      "hero": "women-look-23",
+      "looks": [
+        "women-look-23"
+      ]
     }
   ],
   "looks": [
@@ -223,6 +271,126 @@ window.FITS_DATA={
         "women-cognac-loafers",
         "women-cognac-crossbody"
       ]
+    },
+    {
+      "id": "women-look-18",
+      "family": "women-family-18",
+      "name": "Hoodie crema",
+      "image": "assets/women/look-18.webp",
+      "formal": 1,
+      "style": "Relaxed",
+      "publishedOn": "2026-12-15",
+      "badges": [
+        "Transition",
+        "Weekend"
+      ],
+      "pieces": [
+        "women-cream-hoodie",
+        "women-white-tee",
+        "women-indigo-straight-jeans",
+        "women-white-sneakers"
+      ]
+    },
+    {
+      "id": "women-look-19",
+      "family": "women-family-19",
+      "name": "Rayas marineras",
+      "image": "assets/women/look-19.webp",
+      "formal": 1,
+      "style": "Relaxed",
+      "publishedOn": "2026-12-15",
+      "badges": [
+        "Summer",
+        "Weekend"
+      ],
+      "pieces": [
+        "women-breton-tee",
+        "women-indigo-straight-jeans",
+        "women-cognac-loafers",
+        "women-cognac-crossbody"
+      ]
+    },
+    {
+      "id": "women-look-20",
+      "family": "women-family-20",
+      "name": "Camisa celeste abierta",
+      "image": "assets/women/look-20.webp",
+      "formal": 1,
+      "style": "Relaxed",
+      "publishedOn": "2026-12-15",
+      "badges": [
+        "Summer",
+        "Weekend"
+      ],
+      "pieces": [
+        "women-blue-poplin-shirt",
+        "women-white-tee",
+        "women-indigo-straight-jeans",
+        "women-brown-flat-sandal",
+        "women-tan-tote"
+      ]
+    },
+    {
+      "id": "women-look-21",
+      "family": "women-family-21",
+      "name": "Cárdigan bordó",
+      "image": "assets/women/look-21.webp",
+      "formal": 2,
+      "style": "Smart casual",
+      "publishedOn": "2026-12-15",
+      "badges": [
+        "Transition",
+        "Weekend",
+        "Dinner"
+      ],
+      "pieces": [
+        "women-burgundy-cardigan",
+        "women-white-tee",
+        "women-indigo-straight-jeans",
+        "women-cognac-loafers",
+        "women-cognac-crossbody"
+      ]
+    },
+    {
+      "id": "women-look-22",
+      "family": "women-family-22",
+      "name": "Oliva e índigo",
+      "image": "assets/women/look-22.webp",
+      "formal": 1,
+      "style": "Relaxed",
+      "publishedOn": "2026-12-15",
+      "badges": [
+        "Transition",
+        "Weekend"
+      ],
+      "pieces": [
+        "women-olive-utility-jacket",
+        "women-white-tee",
+        "women-indigo-straight-jeans",
+        "women-white-sneakers",
+        "women-cognac-crossbody"
+      ]
+    },
+    {
+      "id": "women-look-23",
+      "family": "women-family-23",
+      "name": "Blazer y rayas",
+      "image": "assets/women/look-23.webp",
+      "formal": 2,
+      "style": "Smart casual",
+      "publishedOn": "2026-12-15",
+      "badges": [
+        "Transition",
+        "Weekend",
+        "Dinner"
+      ],
+      "pieces": [
+        "women-navy-blazer",
+        "women-breton-tee",
+        "women-indigo-straight-jeans",
+        "women-cognac-loafers",
+        "women-cognac-crossbody"
+      ]
     }
   ],
   "pieces": [
@@ -350,6 +518,12 @@ window.FITS_DATA={
       "id": "women-blue-poplin-shirt",
       "name": "Light blue poplin shirt",
       "category": "Top",
+      "status": "missing"
+    },
+    {
+      "id": "women-burgundy-cardigan",
+      "name": "Burgundy button cardigan",
+      "category": "Outerwear",
       "status": "missing"
     }
   ],

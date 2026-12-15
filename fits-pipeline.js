@@ -3,7 +3,7 @@
    Add, remove, reorder or cache-bump a data step here only, never in a page.
 
    Pages load it as the first script in <body>, then their own UI scripts:
-     <script src="fits-pipeline.js?v=44"></script>
+     <script src="fits-pipeline.js?v=47"></script>
    Cloudflare caches it for 4 hours, so bump that ?v= in every page whenever this file changes.
    document.write keeps the steps parser-blocking and in order, before the page's own scripts
    and before DOMContentLoaded, exactly like the static <script> tags it replaces.
@@ -11,8 +11,8 @@
    scripts/audit-fits.mjs and scripts/validate-data.mjs read FITS_PIPELINE to run the same steps in Node. */
 (()=>{
   const steps=window.FITS_COLLECTION==="women"?[
-    "data-women.js?v=1","look-aliases.js?v=1","climate-rules.js?v=6","winter-layers.js?v=6",
-    "women-rules.js?v=1","dataset-integrity.js?v=1","closet-swaps.js?v=5","garment-kinds.js?v=7","women-piece-images.js?v=1"
+    "data-women.js?v=2","look-aliases.js?v=1","climate-rules.js?v=6","winter-layers.js?v=6",
+    "women-rules.js?v=1","dataset-integrity.js?v=1","closet-swaps.js?v=5","garment-kinds.js?v=7","women-piece-images.js?v=2"
   ]:[
     // Source data: edit records in data-catalog.js and bump its ?v= here
     'data-catalog.js?v=46',
