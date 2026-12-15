@@ -15,7 +15,7 @@
     "women-rules.js?v=1","dataset-integrity.js?v=1","closet-swaps.js?v=5","garment-kinds.js?v=7","women-piece-images.js?v=2"
   ]:[
     // Source data: edit records in data-catalog.js and bump its ?v= here
-    'data-catalog.js?v=46',
+    'data-catalog.js?v=47',
     // Wardrobe cleanup
     'wardrobe-canonical-v2.js?v=5',
     'look-aliases.js?v=1',

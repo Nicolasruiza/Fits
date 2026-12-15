@@ -5,14 +5,14 @@
   "pieces": 145,
   "owned": 0,
   "missing": 145,
-  "looks": 296,
-  "families": 241,
+  "looks": 297,
+  "families": 242,
   "localPieceImages": 145,
   "externalPieceImages": 0,
   "pieceImagesWithoutAlpha": 1,
   "externalLookImages": 0,
   "orphanPieces": 0,
-  "unusedAssets": 16,
+  "unusedAssets": 53,
   "needsReviewGroups": 0
  },
  "climateConfig": {
@@ -263,7 +263,8 @@
    "hasAlpha": true,
    "looks": [
     "look-taupe-trucker-brown-knit-charcoal-denim",
-    "look-210"
+    "look-210",
+    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea"
    ]
   },
   {
@@ -406,7 +407,8 @@
     "look-33",
     "look-162",
     "look-169",
-    "look-170"
+    "look-170",
+    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea"
    ]
   },
   {
@@ -658,7 +660,8 @@
     "look-220",
     "look-221",
     "look-243",
-    "look-summer-white-olive"
+    "look-summer-white-olive",
+    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea"
    ]
   },
   {
@@ -938,7 +941,8 @@
     "look-219",
     "look-239",
     "look-243",
-    "look-246"
+    "look-246",
+    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea"
    ]
   },
   {
@@ -11805,6 +11809,36 @@
    ],
    "warmth": 0.55,
    "winterLayerable": false
+  },
+  {
+   "id": "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea",
+   "name": "Navy quarter-zip + white T-shirt + charcoal chinos + taupe Chelsea boots",
+   "pieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "dark-chinos",
+    "taupe-suede-chelsea"
+   ],
+   "missingPieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "dark-chinos",
+    "taupe-suede-chelsea"
+   ],
+   "image": "assets/look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea.png",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    8.3,
+    17.3
+   ],
+   "warmth": 2.15,
+   "winterLayerable": true
   }
  ],
  "needsReview": [],
@@ -11832,7 +11866,44 @@
    "assets/owned-lightblue-microcheck-shirt.webp",
    "assets/wardrobe-standardized/brown-leather-jacket.png",
    "assets/wardrobe-standardized/charcoal-trousers.png",
-   "assets/wardrobe-standardized/khaki-chinos.png"
+   "assets/wardrobe-standardized/khaki-chinos.png",
+   "assets/women/look-11.webp",
+   "assets/women/look-12.webp",
+   "assets/women/look-13.webp",
+   "assets/women/look-15.webp",
+   "assets/women/look-16.webp",
+   "assets/women/look-17.webp",
+   "assets/women/look-18.webp",
+   "assets/women/look-19.webp",
+   "assets/women/look-20.webp",
+   "assets/women/look-21.webp",
+   "assets/women/look-22.webp",
+   "assets/women/look-23.webp",
+   "assets/women/look-3.webp",
+   "assets/women/look-7.webp",
+   "assets/women/welcome-man-transition.webp",
+   "assets/women/items/blue-poplin-shirt.webp",
+   "assets/women/items/breton-tee.webp",
+   "assets/women/items/brown-flat-sandal.webp",
+   "assets/women/items/burgundy-cardigan.webp",
+   "assets/women/items/chocolate-clutch.webp",
+   "assets/women/items/chocolate-midi.webp",
+   "assets/women/items/cognac-crossbody.webp",
+   "assets/women/items/cognac-loafers.webp",
+   "assets/women/items/cream-hoodie.webp",
+   "assets/women/items/cream-jogger.webp",
+   "assets/women/items/ecru-straight-jeans.webp",
+   "assets/women/items/gold-hoops.webp",
+   "assets/women/items/indigo-straight-jeans.webp",
+   "assets/women/items/navy-blazer.webp",
+   "assets/women/items/olive-shirt-dress.webp",
+   "assets/women/items/olive-utility-jacket.webp",
+   "assets/women/items/sand-trench.webp",
+   "assets/women/items/tan-block-sandal.webp",
+   "assets/women/items/tan-tote.webp",
+   "assets/women/items/terracotta-tee.webp",
+   "assets/women/items/white-sneakers.webp",
+   "assets/women/items/white-tee.webp"
   ]
  }
 }

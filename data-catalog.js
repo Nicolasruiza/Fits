@@ -289,6 +289,7 @@ families:[
 ,{id:'family-summer-total-navy',name:'Navy linen shirt + navy shorts',hero:'look-summer-total-navy',looks:['look-summer-total-navy']}
 ,{id:'family-summer-natural-stone',name:'Ecru linen shirt + taupe shorts',hero:'look-summer-natural-stone',looks:['look-summer-natural-stone']}
 ,{id:'family-summer-urban',name:'Grey-green linen shirt + white shorts',hero:'look-summer-urban',looks:['look-summer-urban']}
+,{id:'family-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea',name:'Navy quarter-zip + white T-shirt + charcoal chinos + taupe Chelsea boots',hero:'look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea',looks:['look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea']}
 ],
 looks:[
 {id:'look-blue-microstripe-waistcoat-navy-dress-burgundy-tie',family:'family-blue-microstripe-waistcoat-navy-dress-trousers',name:'Blue micro-stripe waistcoat + burgundy tie + navy dress trousers',image:'assets/look-blue-microstripe-waistcoat-navy-dress-burgundy-tie.webp?v=1',publishedOn:'2026-11-10',formal:4,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','owned-dark-burgundy-silk-tie','navy-dress-trousers','owned-brown-leather-captoe']},
@@ -599,6 +600,7 @@ looks:[
 ,{id:'look-summer-total-navy',publishedOn:'2026-12-11',family:'family-summer-total-navy',name:'Total Navy — Navy linen shirt + navy shorts',image:'assets/look-summer-total-navy.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['navy-linen-shirt','navy-tailored-shorts','dark-belt','white-leather-sneakers']}
 ,{id:'look-summer-natural-stone',publishedOn:'2026-12-11',family:'family-summer-natural-stone',name:'Natural Stone — Ecru linen shirt + taupe shorts',image:'assets/look-summer-natural-stone.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['ecru-linen-shirt','taupe-tailored-shorts','white-leather-sneakers']}
 ,{id:'look-summer-urban',publishedOn:'2026-12-11',family:'family-summer-urban',name:'Urban Summer — Grey-green linen shirt + white shorts',image:'assets/look-summer-urban.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['grey-green-linen-shirt','white-linen-shorts','white-leather-sneakers']}
+,{id:'look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea',publishedOn:'2026-12-15',family:'family-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea',name:'Navy quarter-zip + white T-shirt + charcoal chinos + taupe Chelsea boots',image:'assets/look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea.png?v=1',formal:2,badges:['Transition','Office','Weekend','Travel'],pieces:['navy-quarterzip','white-tee','charcoal-trousers','taupe-suede-chelsea']}
 ],
 pieces:[
 {id:'owned-dark-brown-leather-cafe-racer',name:'Brown leather café racer',shopQuery:'Dark brown leather café racer jacket',category:'Outerwear',status:'owned'},
