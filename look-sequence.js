@@ -10,7 +10,7 @@
     const root=document.getElementById('root');
     if(!root?.contains(card))return;
     const rail=card.closest('.v5-rail,.s5-week,.s5-history,.nb-thumbs');
-    const scope=card.matches('.p5-look')?root:rail||card.closest('.grid')||root;
+    const scope=card.matches('.p5-look')?root:rail||card.closest('.today-grid,.grid')||root;
     const selector=card.matches('.v5-card')?'a.v5-card':card.matches('.p5-look')?'a.p5-look':'a[href]';
     const cards=[...scope.querySelectorAll(selector)].filter(link=>
       isDetail(new URL(link.href))&&link.getClientRects().length&&getComputedStyle(link).visibility==='visible'

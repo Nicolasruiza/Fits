@@ -271,6 +271,11 @@
     const wear=read('fitsWearHistory',{});
     wear[lookId]=(wear[lookId]||[]).filter(d=>d!==dateKey);if(!wear[lookId].length)delete wear[lookId];
     write('fitsWearHistory',wear);
+    const occasions=read('fitsTodayWearOccasionsV1',{});
+    if(occasions[dateKey]?.id===lookId){
+      delete occasions[dateKey];
+      write('fitsTodayWearOccasionsV1',occasions);
+    }
   }
   function daysSince(dateKey){
     if(!dateKey)return Infinity;
@@ -359,7 +364,7 @@
   function toggleTravelLook(id){const t=travel(),selected=new Set(t.selected);selected.has(id)?selected.delete(id):selected.add(id);return setTravel({selected:[...selected]})}
   function travelModeControl(){
     const t=travel();
-    return`<div class="travel-mode" role="radiogroup" aria-label="FITS mode"><button type="button" role="radio" aria-checked="${t.mode==='everyday'}" data-travel-mode="everyday">Everyday</button><button type="button" role="radio" aria-checked="${t.mode==='travel'}" data-travel-mode="travel" ${women?'disabled title="Not available in Mujer yet"':''}>Travel</button></div>`;
+    return`<div class="travel-mode" role="radiogroup" aria-label="FITS mode"><button type="button" role="radio" aria-checked="${t.mode==='everyday'}" data-travel-mode="everyday">Everyday</button><button type="button" role="radio" aria-checked="${t.mode==='travel'}" data-travel-mode="travel" ${women?'disabled title="Not available for Women yet"':''}>Travel</button></div>`;
   }
   function travelPhaseControl(){
     const t=travel();if(t.mode!=='travel')return'';

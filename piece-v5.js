@@ -6,7 +6,7 @@
   const id=window.FITS_CANONICAL_PIECE?.(requestedId)??requestedId;
   const I={
     back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>',
-    star:on=>`<svg viewBox="0 0 24 24" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>`,
+    heart:()=>window.FITS_TODAY.icon('more'),
     check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>',
     eyeOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.1 6.1C3.6 7.8 2.5 12 2.5 12s3.5 7 9.5 7a9.7 9.7 0 0 0 4.2-1"/></svg>',
     chevron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
@@ -74,7 +74,7 @@
     root.innerHTML=`<div class="v5">
       <div class="v5-back-row"><a class="v5-back" href="${back==='back'?'#':back}" data-action="${back==='back'?'back':''}">${I.back}Back</a></div>
       <div class="p5-hero">${src?`<img src="${esc(src)}" alt="${esc(p.name)}" onerror="this.classList.add('is-broken')">`:''}
-        <button class="p5-star${star?' is-on':''}" type="button" data-action="star" aria-pressed="${star}" aria-label="${owned?(star?'Remove from favorites':'Add to favorites'):(star?'Remove from wishlist':'Add to wishlist')}">${I.star(star)}</button></div>
+        <button class="p5-star${star?' is-on':''}" type="button" data-action="star" aria-pressed="${star}" aria-label="${owned?(star?'Remove from favorites':'Add to favorites'):(star?'Remove from wishlist':'Add to wishlist')}">${I.heart()}</button></div>
       <header class="nb-head"><span class="v5-kicker" style="color:#5b6166">${esc(V.pieceKind(p))}${worn?` · worn ${worn}×`:''}${hidden?' · hidden':''}</span><h1>${esc(p.name)}</h1>${p.styleNote?`<p>${esc(p.styleNote)}</p>`:''}</header>
       <div class="p5-own" role="radiogroup" aria-label="Do you own it?">
         <button type="button" role="radio" aria-checked="${owned}" class="${owned?'is-on':''}" data-action="own" data-value="owned">${owned?I.check:''}I own it</button>

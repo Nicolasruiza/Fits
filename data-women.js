@@ -2,7 +2,7 @@ window.FITS_DATA={
   "families": [
     {
       "id": "women-family-12",
-      "name": "Trench corto",
+      "name": "Short Trench",
       "hero": "women-look-12",
       "looks": [
         "women-look-12"
@@ -10,7 +10,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-3",
-      "name": "Camisero oliva",
+      "name": "Olive Shirt Dress",
       "hero": "women-look-3",
       "looks": [
         "women-look-3"
@@ -18,7 +18,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-7",
-      "name": "Crema sobre crema",
+      "name": "Cream on Cream",
       "hero": "women-look-7",
       "looks": [
         "women-look-7"
@@ -26,7 +26,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-11",
-      "name": "Cena en chocolate",
+      "name": "Chocolate Evening",
       "hero": "women-look-11",
       "looks": [
         "women-look-11"
@@ -34,7 +34,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-13",
-      "name": "Oliva y crudo",
+      "name": "Olive & Ecru",
       "hero": "women-look-13",
       "looks": [
         "women-look-13"
@@ -42,7 +42,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-15",
-      "name": "Rayas terracota",
+      "name": "Terracotta Stripes",
       "hero": "women-look-15",
       "looks": [
         "women-look-15"
@@ -50,7 +50,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-16",
-      "name": "Blazer azul marino",
+      "name": "Navy Blazer",
       "hero": "women-look-16",
       "looks": [
         "women-look-16"
@@ -58,7 +58,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-17",
-      "name": "Camisa celeste",
+      "name": "Light Blue Shirt",
       "hero": "women-look-17",
       "looks": [
         "women-look-17"
@@ -66,7 +66,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-18",
-      "name": "Hoodie crema",
+      "name": "Cream Hoodie",
       "hero": "women-look-18",
       "looks": [
         "women-look-18"
@@ -74,7 +74,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-19",
-      "name": "Rayas marineras",
+      "name": "Breton Stripes",
       "hero": "women-look-19",
       "looks": [
         "women-look-19"
@@ -82,7 +82,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-20",
-      "name": "Camisa celeste abierta",
+      "name": "Open Light Blue Shirt",
       "hero": "women-look-20",
       "looks": [
         "women-look-20"
@@ -90,7 +90,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-21",
-      "name": "Cárdigan bordó",
+      "name": "Burgundy Cardigan",
       "hero": "women-look-21",
       "looks": [
         "women-look-21"
@@ -98,7 +98,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-22",
-      "name": "Oliva e índigo",
+      "name": "Olive & Indigo",
       "hero": "women-look-22",
       "looks": [
         "women-look-22"
@@ -106,7 +106,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-23",
-      "name": "Blazer y rayas",
+      "name": "Blazer & Stripes",
       "hero": "women-look-23",
       "looks": [
         "women-look-23"
@@ -117,7 +117,7 @@ window.FITS_DATA={
     {
       "id": "women-look-12",
       "family": "women-family-12",
-      "name": "Trench corto",
+      "name": "Short Trench",
       "image": "assets/women/look-12.webp",
       "formal": 2,
       "style": "Smart casual",
@@ -138,7 +138,7 @@ window.FITS_DATA={
     {
       "id": "women-look-3",
       "family": "women-family-3",
-      "name": "Camisero oliva",
+      "name": "Olive Shirt Dress",
       "image": "assets/women/look-3.webp",
       "formal": 1,
       "style": "Relaxed",
@@ -156,7 +156,7 @@ window.FITS_DATA={
     {
       "id": "women-look-7",
       "family": "women-family-7",
-      "name": "Crema sobre crema",
+      "name": "Cream on Cream",
       "image": "assets/women/look-7.webp",
       "formal": 1,
       "style": "Relaxed",
@@ -175,7 +175,7 @@ window.FITS_DATA={
     {
       "id": "women-look-11",
       "family": "women-family-11",
-      "name": "Cena en chocolate",
+      "name": "Chocolate Evening",
       "image": "assets/women/look-11.webp",
       "formal": 3,
       "style": "Sharp",
@@ -194,7 +194,7 @@ window.FITS_DATA={
     {
       "id": "women-look-13",
       "family": "women-family-13",
-      "name": "Oliva y crudo",
+      "name": "Olive & Ecru",
       "image": "assets/women/look-13.webp",
       "formal": 2,
       "style": "Smart casual",
@@ -215,7 +215,7 @@ window.FITS_DATA={
     {
       "id": "women-look-15",
       "family": "women-family-15",
-      "name": "Rayas terracota",
+      "name": "Terracotta Stripes",
       "image": "assets/women/look-15.webp",
       "formal": 1,
       "style": "Relaxed",
@@ -234,7 +234,7 @@ window.FITS_DATA={
     {
       "id": "women-look-16",
       "family": "women-family-16",
-      "name": "Blazer azul marino",
+      "name": "Navy Blazer",
       "image": "assets/women/look-16.webp",
       "formal": 2,
       "style": "Smart casual",
@@ -255,7 +255,7 @@ window.FITS_DATA={
     {
       "id": "women-look-17",
       "family": "women-family-17",
-      "name": "Camisa celeste",
+      "name": "Light Blue Shirt",
       "image": "assets/women/look-17.webp",
       "formal": 2,
       "style": "Smart casual",
@@ -275,7 +275,7 @@ window.FITS_DATA={
     {
       "id": "women-look-18",
       "family": "women-family-18",
-      "name": "Hoodie crema",
+      "name": "Cream Hoodie",
       "image": "assets/women/look-18.webp",
       "formal": 1,
       "style": "Relaxed",
@@ -294,7 +294,7 @@ window.FITS_DATA={
     {
       "id": "women-look-19",
       "family": "women-family-19",
-      "name": "Rayas marineras",
+      "name": "Breton Stripes",
       "image": "assets/women/look-19.webp",
       "formal": 1,
       "style": "Relaxed",
@@ -313,7 +313,7 @@ window.FITS_DATA={
     {
       "id": "women-look-20",
       "family": "women-family-20",
-      "name": "Camisa celeste abierta",
+      "name": "Open Light Blue Shirt",
       "image": "assets/women/look-20.webp",
       "formal": 1,
       "style": "Relaxed",
@@ -333,7 +333,7 @@ window.FITS_DATA={
     {
       "id": "women-look-21",
       "family": "women-family-21",
-      "name": "Cárdigan bordó",
+      "name": "Burgundy Cardigan",
       "image": "assets/women/look-21.webp",
       "formal": 2,
       "style": "Smart casual",
@@ -354,7 +354,7 @@ window.FITS_DATA={
     {
       "id": "women-look-22",
       "family": "women-family-22",
-      "name": "Oliva e índigo",
+      "name": "Olive & Indigo",
       "image": "assets/women/look-22.webp",
       "formal": 1,
       "style": "Relaxed",
@@ -374,7 +374,7 @@ window.FITS_DATA={
     {
       "id": "women-look-23",
       "family": "women-family-23",
-      "name": "Blazer y rayas",
+      "name": "Blazer & Stripes",
       "image": "assets/women/look-23.webp",
       "formal": 2,
       "style": "Smart casual",

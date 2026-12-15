@@ -32,7 +32,7 @@
   };
   const LABEL={'Tees & polos':'Tees','Knitwear':'Knits','Accessories':'Extras'};
   const I={
-    star:'<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
+    heart:window.FITS_TODAY.icon('more'),
     bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2l-2 4v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6l-2-4z"/><path d="M4 6h16M16 10a4 4 0 0 1-8 0"/></svg>',
     eyeOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10 10 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.1 6.1C3.6 7.8 2.5 12 2.5 12s3.5 7 9.5 7a9.7 9.7 0 0 0 4.2-1"/></svg>',
     chevron:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>',
@@ -136,8 +136,8 @@
       const sort=V.read('fitsWardSortOwned','most');
       const sorted=owned.filter(inKind).sort((a,b)=>bySeason(a,b)||(sort==='least'?(a.worn-b.worn||a.looks-b.looks):(b.worn-a.worn||b.looks-a.looks))||a.p.name.localeCompare(b.p.name));
       const favs=owned.filter(x=>x.star&&inKind(x)).sort((a,b)=>b.looks-a.looks);
-      body=ui.rowAll?row('Your favorites',I.star,favs,ownedLabel,()=>'dark')
-        :`${row('Your favorites',I.star,favs,ownedLabel,()=>'dark')}
+      body=ui.rowAll?row('Your favorites',I.heart,favs,ownedLabel,()=>'dark')
+        :`${row('Your favorites',I.heart,favs,ownedLabel,()=>'dark')}
         <div class="v5-row-head v5-pad"><h2 class="v5-h2">All owned</h2>${toggle('Sort owned pieces',[['most','Most worn'],['least','Least worn']],sort)}</div>
         ${sorted.length?`<div class="w5-grid">${sorted.map(x=>pieceTile(x,ownedLabel(x),'dark')).join('')}</div>`:'<p class="v5-empty">Nothing owned in this category yet.</p>'}`;
     }else{

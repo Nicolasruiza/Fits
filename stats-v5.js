@@ -1,4 +1,4 @@
-/* Fits v5 Stats: is the rotation working? Month card, Looks / Pieces tabs, Wear next,
+/* Fits v5 Stats: is the rotation working? Month card, Looks / Pieces tabs, today’s recorded look,
    forgotten favorites, closet usage, and the full history (with undo) behind a link. */
 (()=>{
   const V=window.FITS_V5,D=window.FITS_DATA,C=window.FITS_CLIMATE,root=document.getElementById('root');
@@ -58,26 +58,12 @@
   }
 
   /* ---------- Looks tab ---------- */
-  function wearNext(m){
-    if(!m.current)return'';
-    const s=V.season(m.st).season,o=V.occasion().occasion,w=m.st.weather;
-    const ctx=C&&w?C.weatherContext(w):null;
-    const today=V.todayKey(),loggedToday=m.all.find(r=>r.date===today);
-    const cards=V.familyCards({state:m.st,season:s,occasion:o}).filter(c=>!c.missing.length);
-    const ranked=cards.map(c=>{
-      const days=V.daysSince(m.last.get(c.look.id));
-      let score=Math.min(days,60)+(m.st.saved[c.look.id]?15:0);
-      if(ctx&&ctx.feelsC!=null)score-=C.fitScore(c.look,ctx.feelsC,{layerable:!!c.look.winterLayerable})*3;
-      return{c,days,score};
-    }).filter(x=>x.days>=7).sort((a,b)=>b.score-a.score);
-    const pick=loggedToday?{c:{look:V.look(loggedToday.lookId)},days:0}:ranked[0];
-    if(!pick||!pick.c.look)return'';
-    const l=pick.c.look;
-    const why=loggedToday?'Logged for today. Tap undo if that was a mistake.'
-      :[`Ready`,ctx&&ctx.feelsC!=null?`suits today’s ${Math.round(w.temp)}°`:'',pick.days===Infinity?'never worn yet':`last worn ${pick.days} days ago`].filter(Boolean).join(', ')+'.';
-    return`<div class="s5-next"><a href="${esc(V.detailHref(l))}" aria-label="${esc(l.name)}"><img src="${esc(l.image)}" alt="${esc(l.name)}" onerror="this.classList.add('is-broken')"></a>
-      <div><span class="v5-kicker">${loggedToday?'Wearing today':'Wear next'}</span><strong>${esc(l.name)}</strong><p>${esc(why)}</p>
-      ${loggedToday?`<button class="is-done" type="button" data-action="unwear" data-look="${esc(l.id)}">✓ Logged · Undo</button>`:`<button type="button" data-action="wear" data-look="${esc(l.id)}">Wear today</button>`}</div></div>`;
+  function wearingToday(m){
+    if(!m.current)return '';
+    const entry=m.all.find(r=>r.date===V.todayKey()),l=entry&&V.look(entry.lookId);
+    if(!l)return '';
+    return `<div class="s5-next"><a href="${esc(V.detailHref(l))}" aria-label="${esc(l.name)}"><img src="${esc(l.image)}" alt="${esc(l.name)}" onerror="this.classList.add('is-broken')"></a>
+      <div><span class="v5-kicker">Wearing today</span><strong>${esc(l.name)}</strong><button class="is-done" type="button" data-action="unwear" data-look="${esc(l.id)}">✓ Logged · Undo</button></div></div>`;
   }
   function looksTab(m){
     const counts=new Map();m.recs.forEach(r=>counts.set(r.lookId,(counts.get(r.lookId)||0)+1));
@@ -88,8 +74,8 @@
       .sort((a,b)=>V.daysSince(m.last.get(b.id))-V.daysSince(m.last.get(a.id)));
     const fTile=l=>`<a class="s5-look${ui.rowAll?'':' s5-rail-look'}" href="${esc(V.detailHref(l))}" aria-label="${esc(l.name)}"><img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy" onerror="this.classList.add('is-broken')"><span class="s5-when">${esc(V.relativeDay(m.last.get(l.id)))}</span></a>`;
     if(ui.rowAll)return`<div class="v5-row-head v5-pad"><h2 class="v5-h2"><span class="v5-star">${I.star}</span>Forgotten favorites</h2><button class="v5-link" type="button" data-action="row-back">Back</button></div><div class="v5-grid">${forgotten.map(fTile).join('')}</div>`;
-    const start=!m.all.length?`<div class="s5-start"><strong>Your rotation starts with one tap</strong><p>Open any ready look and tap “I’ll wear this”, or use Wear today above. Stats fill in from there.</p><a href="looks.html">Choose a look</a></div>`:'';
-    return`${wearNext(m)}${start}
+    const start=!m.all.length?`<div class="s5-start"><strong>Your rotation starts with one tap</strong><p>Open a look and tap “I wore this.” Stats fill in from there.</p><a href="looks.html">Choose a look</a></div>`:'';
+    return`${wearingToday(m)}${start}
       ${forgotten.length?`<section class="v5-favs"><div class="v5-row-head"><h2 class="v5-h2"><span class="v5-star">${I.star}</span>Forgotten favorites</h2><button class="v5-link" type="button" data-action="row-all">See all${forgotten.length>3?` ${forgotten.length}`:''}</button></div><div class="v5-rail">${forgotten.slice(0,12).map(fTile).join('')}</div></section>`:''}
       ${worn.length?`<div class="v5-row-head v5-pad"><h2 class="v5-h2">All worn</h2><div class="v5-sort" role="radiogroup" aria-label="Sort worn looks">
           <button type="button" role="radio" aria-checked="${sort==='most'}" class="v5-sort-btn${sort==='most'?' is-active':''}" data-action="sort" data-value="most">Most worn</button>
@@ -164,7 +150,6 @@
     else if(a==='row-back'){ui.rowAll=false}
     else if(a==='month-sheet'){ui.sheet=true}
     else if(a==='set-month'){ui.month=el.dataset.value;ui.sheet=false;(window.fitsCollectionSession||sessionStorage).setItem('fitsV5StatsMonth',ui.month)}
-    else if(a==='wear'){V.logWear(el.dataset.look);V.track('wearNext')}
     else if(a==='unwear'){V.unlogWear(el.dataset.look,V.todayKey())}
     else if(a==='undo'){V.unlogWear(el.dataset.look,el.dataset.date)}
     render();

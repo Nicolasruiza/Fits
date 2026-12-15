@@ -3,6 +3,16 @@ function safe(key,fallback){try{const raw=(window.fitsCollectionLocal||localStor
 const esc=s=>String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
 const q=new URLSearchParams(location.search),piece=id=>DATA.pieces.find(p=>p.id===id),look=id=>DATA.looks.find(l=>l.id===id),family=id=>DATA.families.find(f=>f.id===id);
 const requestedId=q.get('look'),requested=look(DATA.lookAliases?.[requestedId]||requestedId);
+const taste=window.FITS_TODAY;
+const everyday=window.FITS_COLLECTION==='women'||safe('fitsTravelV1',{}).mode!=='travel';
+const fitOccasion=()=>{
+  const value=q.get('occasion'), remembered=safe('fitsOccasionV5',null),allowed=['Office','Weekend','Dinner','Travel','All'];
+  if(allowed.includes(value)&&value!=='All')return value;
+  if(remembered?.date===todayKey()&&allowed.includes(remembered.value)&&remembered.value!=='All')return remembered.value;
+  const badges=(active.badges||[]).filter(b=>b!=='All'&&allowed.includes(b)),d=new Date().getDay();
+  const defaultOccasion=d===0||d===6?'Weekend':'Office';
+  return badges.includes(defaultOccasion)?defaultOccasion:badges.length===1?badges[0]:null;
+};
 const requestedFamily=q.get('family');
 const fam=(requested&&family(requested.family))||family(DATA.familyAliases?.[requestedFamily]||requestedFamily)||DATA.families[0];
 const requestedVariants=window.FITS_COLLECTION!=='women'&&requested
@@ -19,7 +29,7 @@ function isOwned(id){return wardrobe[id]==='owned'}
 function icon(c){if(c===0)return'☀️';if(c<=2)return'🌤️';if(c===3)return'☁️';if(c===45||c===48)return'🌫️';if((c>=51&&c<=67)||(c>=80&&c<=82))return'🌧️';if(c>=71&&c<=86)return'❄️';if(c>=95)return'⛈️';return'☁️'}
 function currentWeather(){const w=safe('fitsWeatherHome',null);return w&&Date.now()-w.ts<3600000?w:null}
 function fit(w){if(!w)return{level:'neutral',label:'Weather pending',reason:'Enable weather on Looks for live suggestions.'};const items=active.pieces.map(id=>piece(id)).filter(Boolean),names=items.map(p=>p.name.toLowerCase()).join(' '),t=Math.round(w.temp),rain=w.currentRain||w.maxRain>=40,outer=/blazer|jacket|vest|coat|overshirt|bomber|sweater|cardigan/.test(names),outerPiece=items.find(p=>/blazer|jacket|coat|overshirt|bomber/i.test(p.name)),dress=/loafer|derbies|dress shoe/.test(names),sneakers=/sneaker/.test(names);if(t>=25&&outer)return{level:'caution',label:'Might feel warm',reason:'The extra layer may feel heavy.'};if(t<=12&&outerPiece)return{level:'good',label:'Good for cooler weather',reason:`The ${outerPiece.name.toLowerCase()} already provides the outer layer.`};if(t<=12&&!outer)return{level:'caution',label:'Could feel cool',reason:'Consider a light layer.'};if(rain&&dress&&!sneakers)return{level:'caution',label:'Weather note',reason:'Rain may make dress shoes less practical.'};if(t>=22&&!outer)return{level:'good',label:'Great today',reason:'Lighter pieces suit the temperature.'};if(rain&&sneakers)return{level:'good',label:'Good today',reason:'Sneakers are easier if rain shows up.'};return{level:'neutral',label:'Could work',reason:'Weather should not be a major issue.'}}
-function hourLabel(iso){return new Date(iso).toLocaleTimeString([], {hour:'numeric'}).replace(' ','').toLowerCase()}
+function hourLabel(iso){return new Date(iso).toLocaleTimeString('en-CA', {hour:'numeric'}).replace(' ','').toLowerCase()}
 function weatherHTML(w){if(!w)return`<div class="weather"><div class="weather-note">Weather unavailable · enable location on Looks for live suggestions.</div></div>`;let hs=(w.hours||[]).slice(0,4);if(!hs.length)hs=[{time:new Date().toISOString(),temp:w.temp,rain:w.maxRain||0,code:w.code||2}];return`<div class="weather"><div class="weather-row">${hs.map((h,i)=>`<div class="wx"><div class="t">${i===0?'Now':hourLabel(h.time)}</div><div class="ico">${icon(h.code||2)}</div><div class="deg">${Math.round(h.temp)}°</div></div>`).join('')}</div><div class="weather-note">${fit(w).reason}</div></div>`}
 function lookHeading(){
   const parts=String(active.name||fam.name||'Look').split(/\s+\+\s+/).map(x=>x.trim()).filter(Boolean);
@@ -29,18 +39,19 @@ function lookHeading(){
 }
 // Belts and other accessories are left out, so a look that only drops the belt still reads as a swap.
 function diff(v){if(v.id===looks[0].id)return'Base look';const base=looks[0],worn=id=>piece(id)&&piece(id).category!=='Accessory',add=v.pieces.filter(x=>worn(x)&&!base.pieces.includes(x)).map(x=>piece(x).name),rem=base.pieces.filter(x=>worn(x)&&!v.pieces.includes(x)).map(x=>piece(x).name);if(add.length===1&&rem.length===1)return`${rem[0]} → ${add[0]}`;if(add.length===1)return`Add ${add[0]}`;return v.name}
-function count(){return(wear[active.id]||[]).length}function last(){const h=wear[active.id]||[];return h.length?new Date(h[h.length-1]+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'Never'}
+function count(){return(wear[active.id]||[]).length}function last(){const h=wear[active.id]||[];return h.length?new Date(h[h.length-1]+'T12:00:00').toLocaleDateString('en-CA',{month:'short',day:'numeric'}):'Never'}
 const todayKey=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-let pendingWearReplacement=null;
-function saveWear(){(window.fitsCollectionLocal||localStorage).setItem('fitsWearHistory',JSON.stringify(wear))}
-window.wearToday=function(){const d=todayKey(),history=wear[active.id]||[],i=history.indexOf(d);if(i>=0){history.splice(i,1);if(!history.length)delete wear[active.id];else wear[active.id]=history;saveWear();render();return}const previous=Object.keys(wear).find(id=>id!==active.id&&(wear[id]||[]).includes(d));if(previous){pendingWearReplacement=previous;render();return}history.push(d);wear[active.id]=history.sort();saveWear();render()};
-window.cancelWearReplacement=function(){pendingWearReplacement=null;render()};
+let pendingWearReplacement=null,pendingRecentWear=false;
+function saveWear(){(window.fitsCollectionLocal||localStorage).setItem('fitsWearHistory',JSON.stringify(wear));if(everyday)taste?.record(todayKey(),(wear[active.id]||[]).includes(todayKey())?active.id:null,fitOccasion())}
+window.wearToday=function(confirmed=false){const d=todayKey(),history=wear[active.id]||[],i=history.indexOf(d);if(i>=0){history.splice(i,1);if(!history.length)delete wear[active.id];else wear[active.id]=history;saveWear();render();return}const previous=Object.keys(wear).find(id=>id!==active.id&&(wear[id]||[]).includes(d));const recent=taste?.lastUse(history,d);if(everyday&&!confirmed&&recent?.days>=1&&recent.days<=21){pendingRecentWear=true;pendingWearReplacement=previous||null;render();return}if(previous){pendingWearReplacement=previous;render();return}history.push(d);wear[active.id]=history.sort();saveWear();render()};
+window.cancelWearReplacement=function(){pendingRecentWear=false;pendingWearReplacement=null;render()};
+window.confirmRecentWear=function(){pendingRecentWear=false;if(pendingWearReplacement)replaceWearToday();else wearToday(true)};
 window.replaceWearToday=function(){const d=todayKey();Object.keys(wear).forEach(id=>{wear[id]=(wear[id]||[]).filter(x=>x!==d);if(!wear[id].length)delete wear[id]});wear[active.id]=[...(wear[active.id]||[]),d].filter((x,i,a)=>a.indexOf(x)===i).sort();pendingWearReplacement=null;saveWear();render()};window.toggleSaved=function(){saved[active.id]=!saved[active.id];(window.fitsCollectionLocal||localStorage).setItem('fitsSavedVariants',JSON.stringify(saved));render()};window.findItem=function(id){if(!piece(id))return;location.href=`piece.html?id=${encodeURIComponent(id)}#shop`};
 window.toggleHidden=function(){hidden.has(active.id)?hidden.delete(active.id):hidden.add(active.id);(window.fitsCollectionLocal||localStorage).setItem('fitsHiddenLooks',JSON.stringify([...hidden]));render()};
 window.openWardrobePiece=function(id){location.href=`piece.html?id=${encodeURIComponent(id)}`};
 
 // Winter layering: a look that already has a winter coat, or a warm base look the user can add one of their coats to.
-const layerMode=LAYERS?(LAYERS.hasWinterCoat(active)?'included':LAYERS.canLayer(active)?'add':''):'';
+const layerMode=!everyday&&LAYERS?(LAYERS.hasWinterCoat(active)?'included':LAYERS.canLayer(active)?'add':''):'';
 const requestedCoat=piece(q.get('coat'));
 let useRequestedCoat=!!(requestedCoat&&LAYERS?.isWinterCoat(requestedCoat)&&LAYERS.owned(requestedCoat));
 function activeCoat(){
@@ -48,6 +59,7 @@ function activeCoat(){
 }
 function variantHref(variant){
   const params=new URLSearchParams({family:variant.family||fam.id,look:variant.id});
+  if(q.has('occasion'))params.set('occasion',q.get('occasion'));
   if(winterVariants.length>1)params.set('winterVariants',winterVariants.join(','));
   const coat=activeCoat();
   if(coat&&LAYERS.canLayer(variant))params.set('coat',coat.id);
@@ -59,6 +71,7 @@ window.chooseWinterLayer=function(id){
 };
 window.addEventListener('fits:winter-layer-changed',()=>render());
 function seasonBadges(){
+  if(everyday)return (active.climate?.seasons||[]).map(s=>`<span class="status season-status" data-season="${s==='Winter'?'Cold':s==='Transition'?'Transitional':esc(s)}">${esc(s)}</span>`).join('');
   const layered=activeCoat(),badges=(active.seasons||[]).map(s=>({season:s,layered:false,label:s==='Cold'?(active.winterLayerable?(layered?'Winter · layered':'Winter · add coat'):'Winter'):(s==='Transitional'?'Transition':s)}));
   if(layerMode){let cold=badges.find(b=>b.season==='Cold');if(!cold){cold={season:'Cold'};badges.unshift(cold)}
     Object.assign(cold,layerMode==='included'?{layered:true,label:'Winter · coat included'}:{layered:!!layered,label:layered?'Winter · layered':'Winter · add coat'})}
@@ -133,6 +146,10 @@ function goToLook(href,index,direction){
 }
 function swipeNavHTML(){
   if(cards.length<2)return '';
+  if(everyday){
+    const arrow=direction=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${direction==='previous'?'m14.5 6.5-5.5 5.5 5.5 5.5':'m9.5 6.5 5.5 5.5-5.5 5.5'}"/></svg>`;
+    return `<div class="look-swipe-nav look-swipe-compact" role="group" aria-label="Browse looks"><button type="button" class="swipe-prev" ${previous?'':'disabled'} aria-label="Previous look">${arrow('previous')}</button><small aria-label="Look ${position+1} of ${cards.length}">${position+1} / ${cards.length}</small><button type="button" class="swipe-next" ${next?'':'disabled'} aria-label="Next look">${arrow('next')}</button></div>`;
+  }
   return `<div class="look-swipe-nav"><button type="button" class="swipe-prev" ${previous?'':'disabled'} aria-label="Previous look">‹<span>Previous</span></button><small>${position+1} of ${cards.length}</small><button type="button" class="swipe-next" ${next?'':'disabled'} aria-label="Next look"><span>Next</span>›</button></div>`;
 }
 // Switching variants stays at the same position in the source list.
@@ -157,12 +174,26 @@ function bindSwipe(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'&&previous)goToLook(previous,position-1,'right');if(e.key==='ArrowRight'&&next)goToLook(next,position+1,'left')});
 
-function render(){const w=currentWeather(),f=fit(w),today=new Date().toISOString().slice(0,10),worn=(wear[active.id]||[]).includes(today),isHidden=hidden.has(active.id),st=swapState();document.getElementById('root').innerHTML=`<div class="app"><header class="top"><div class="toprow"><button class="iconbtn back-to-looks" type="button" onclick="goBack()" aria-label="Back"><span aria-hidden="true">‹</span> Back</button><button class="iconbtn bookmark" onclick="toggleSaved()" aria-label="${saved[active.id]?'Remove from favorites':'Add to favorites'}">${saved[active.id]?'★':'☆'}</button></div><div class="look-heading"><div class="title">${esc(lookHeading().title)}</div>${lookHeading().subtitle?`<div class="look-subtitle">${esc(lookHeading().subtitle)}</div>`:''}</div>${weatherHTML(w)}</header><main><div class="hero swipe-surface"><img src="${active.image}" alt="${active.name}">${!st.missing.length&&st.replacements.size?'<span class="adapted-look-badge">Ready with swap</span>':''}</div>${swipeNavHTML()}<div class="statusrow">${seasonBadges()}<span class="status ${f.level}">${f.label}</span>${active.badges.map(x=>`<span class="status">${x}</span>`).join('')}</div>${readinessHTML(st)}<div class="actions" aria-label="Look actions"><button class="btn primary" onclick="wearToday()">${worn?'✓ Worn today':'I’ll wear this'}</button><button class="btn ${saved[active.id]?'saved':''}" onclick="toggleSaved()">${saved[active.id]?'★ Favorited':'☆ Favorite'}</button><button class="btn ${isHidden?'hidden-action':''}" onclick="toggleHidden()">${isHidden?'↩ Show again':'◉ Hide'}</button></div>${winterPanelHTML()}${looks.length>1?`<section class="section"><div class="sectionhead"><h2>Variants</h2><span>${looks.length} versions of this look</span></div><div class="variants">${looks.map(v=>`<a class="variant ${v.id===active.id?'active':''}" href="${esc(variantHref(v))}"><div class="variant-media"><img src="${v.image}" alt="${v.name}"></div><div class="vname">${v.name}</div><div class="vdiff">${diff(v)}</div></a>`).join('')}</div></section>`:''}<section class="section"><div class="sectionhead"><h2>Items in this look</h2><span>tap to open in Wardrobe</span></div><div class="pieces">${active.pieces.map(id=>{const p=piece(id),own=isOwned(id),img=CATALOG[id],swapped=st.replacements.has(id);return`<article class="piece piece-link" data-piece-id="${id}" role="link" tabindex="0" onclick="openWardrobePiece('${id}')" onkeydown="if(event.key==='Enter')openWardrobePiece('${id}')">${img?`<div class="piece-photo"><img src="${img}" alt="${p.name}" loading="lazy"></div>`:`<div class="piece-photo"></div>`}${swapped?'<span class="own-pill swap">SWAPPED</span>':`<span class="own-pill ${own?'':'no'}">${own?'OWNED':'NEED'}</span>`}<strong>${p.name}</strong><small>${p.category} · View in Wardrobe →</small>${!own&&!swapped?`<button class="find-btn" onclick="event.stopPropagation();findItem('${id}')">⌕ Find item to buy →</button>`:''}${swapBox(id,st)}</article>`}).join('')}</div></section><section class="section"><div class="sectionhead"><h2>Rotation</h2><span>this exact look</span></div><div class="wearmeta"><div class="meta"><b>${count()}×</b><span>Worn</span></div><div class="meta"><b>${last()}</b><span>Last worn</span></div></div></section></main><nav class="nav"><a class="active" href="index.html"><b>▦</b>Looks</a><a href="wardrobe.html"><b>◇</b>Wardrobe</a><a href="stats.html"><b>◫</b>Stats</a></nav></div>`;bindSwipe()}
+window.toggleTodayTaste=function(value){taste.toggle(active.id,value);saved=safe('fitsSavedVariants',{});render();document.querySelector('.today-detail-vote [data-taste="'+value+'"]')?.focus({preventScroll:true})};
+function everydayTaste(){
+  const value=taste.vote(active.id);
+  return `<div class="today-vote-pair today-detail-vote" role="group" aria-label="Look preferences">${['more','less'].map(v=>taste.button(v,"onclick=\"toggleTodayTaste('"+v+"')\"",value,true)).join('')}</div>`;
+}
+function wearCaption(){
+  const lastUse=taste.lastUse(wear[active.id],todayKey());
+  return `<p class="fits-wear-line detail-wear-line">${lastUse?'Last worn · '+esc(lastUse.label.toLowerCase()):'Not worn yet'}</p>`;
+}
+function render(){const w=currentWeather(),f=fit(w),today=todayKey(),worn=(wear[active.id]||[]).includes(today),isHidden=hidden.has(active.id),st=swapState();document.getElementById('root').innerHTML=`<div class="app"><header class="top"><div class="toprow"><button class="iconbtn back-to-looks" type="button" onclick="goBack()" aria-label="Back"><span aria-hidden="true">‹</span> Back</button>${everyday?'':`<button class="iconbtn bookmark" onclick="toggleSaved()" aria-label="${saved[active.id]?'Remove from favorites':'Add to favorites'}">${saved[active.id]?'★':'☆'}</button>`}</div><div class="look-heading"><div class="title">${esc(lookHeading().title)}</div>${lookHeading().subtitle?`<div class="look-subtitle">${esc(lookHeading().subtitle)}</div>`:''}</div>${weatherHTML(w)}</header><main><div class="hero swipe-surface"><img src="${active.image}" alt="${active.name}">${!st.missing.length&&st.replacements.size?'<span class="adapted-look-badge">Ready with swap</span>':''}</div>${swipeNavHTML()}${everyday?'':`<div class="statusrow">${seasonBadges()}<span class="status ${f.level}">${f.label}</span>${active.badges.map(x=>`<span class="status">${x}</span>`).join('')}</div>`}${everyday?everydayTaste()+wearCaption():''}${readinessHTML(st)}<div class="actions" aria-label="Look actions"><button class="btn primary" onclick="wearToday()">${everyday?(worn?'✓ Worn today':'I wore this'):(worn?'✓ Worn today':'I’ll wear this')}</button>${everyday?'':`<button class="btn ${saved[active.id]?'saved':''}" onclick="toggleSaved()">${saved[active.id]?'★ Favorited':'☆ Favorite'}</button><button class="btn ${isHidden?'hidden-action':''}" onclick="toggleHidden()">${isHidden?'↩ Show again':'◉ Hide'}</button>`}</div>${winterPanelHTML()}${looks.length>1?`<section class="section"><div class="sectionhead"><h2>Variants</h2><span>${looks.length} versions of this look</span></div><div class="variants">${looks.map(v=>`<a class="variant ${v.id===active.id?'active':''}" href="${esc(variantHref(v))}"><div class="variant-media"><img src="${v.image}" alt="${v.name}"></div><div class="vname">${v.name}</div><div class="vdiff">${diff(v)}</div></a>`).join('')}</div></section>`:''}<section class="section"><div class="sectionhead"><h2>Items in this look</h2><span>tap to open in Wardrobe</span></div><div class="pieces">${active.pieces.map(id=>{const p=piece(id),own=isOwned(id),img=CATALOG[id],swapped=st.replacements.has(id);return`<article class="piece piece-link" data-piece-id="${id}" role="link" tabindex="0" onclick="openWardrobePiece('${id}')" onkeydown="if(event.key==='Enter')openWardrobePiece('${id}')">${img?`<div class="piece-photo"><img src="${img}" alt="${p.name}" loading="lazy"></div>`:`<div class="piece-photo"></div>`}${swapped?'<span class="own-pill swap">SWAPPED</span>':`<span class="own-pill ${own?'':'no'}">${own?'OWNED':'NEED'}</span>`}<strong>${p.name}</strong><small>${p.category} · View in Wardrobe →</small>${!own&&!swapped?`<button class="find-btn" onclick="event.stopPropagation();findItem('${id}')">⌕ Find item to buy →</button>`:''}${swapBox(id,st)}</article>`}).join('')}</div></section><section class="section"><div class="sectionhead"><h2>Rotation</h2><span>this exact look</span></div><div class="wearmeta"><div class="meta"><b>${count()}×</b><span>Worn</span></div><div class="meta"><b>${last()}</b><span>Last worn</span></div></div></section></main><nav class="nav"><a class="active" href="index.html"><b>▦</b>Looks</a><a href="wardrobe.html"><b>◇</b>Wardrobe</a><a href="stats.html"><b>◫</b>Stats</a></nav></div>`;bindSwipe()}
 const renderDetail=render;
 render=function(){
   renderDetail();
   const worn=(wear[active.id]||[]).includes(todayKey()),primary=document.querySelector('.actions .btn.primary');
-  if(primary)primary.textContent=worn?'✓ Worn today':'I’ll wear this';
+  if(primary)primary.textContent=everyday?(worn?'✓ Worn today':'I wore this'):(worn?'✓ Worn today':'I’ll wear this');
+  if(pendingRecentWear){
+    const used=taste.lastUse(wear[active.id],todayKey()),previous=look(pendingWearReplacement);
+    document.querySelector('.app')?.insertAdjacentHTML('beforeend',`<div class="wear-replace-scrim" onclick="cancelWearReplacement()"></div><section class="wear-replace-dialog" role="dialog" aria-modal="true" aria-labelledby="wear-recent-title"><span class="wear-replace-kicker">LAST WORN</span><h2 id="wear-recent-title">You wore this ${esc(used.label.toLowerCase())}</h2><p>Did you wear it again today?${previous?' This replaces the other look logged for today.':''}</p><div><button id="wear-recent-no" type="button" onclick="cancelWearReplacement()">No</button><button class="replace" type="button" onclick="confirmRecentWear()">Yes</button></div></section>`);
+    document.getElementById('wear-recent-no')?.focus?.({preventScroll:true});return;
+  }
   if(!pendingWearReplacement)return;
   const previous=look(pendingWearReplacement),host=document.querySelector('.app');
   host?.insertAdjacentHTML('beforeend',`<div class="wear-replace-scrim" onclick="cancelWearReplacement()"></div><section class="wear-replace-dialog" role="dialog" aria-modal="true" aria-labelledby="wear-replace-title"><span class="wear-replace-kicker">TODAY'S LOOK</span><h2 id="wear-replace-title">Replace today’s look?</h2><p>${esc(previous?.name||'Another look')} is already active for today. You can keep only one.</p><div><button type="button" onclick="cancelWearReplacement()">Cancel</button><button class="replace" type="button" onclick="replaceWearToday()">Replace</button></div></section>`);
