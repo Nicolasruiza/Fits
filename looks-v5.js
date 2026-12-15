@@ -239,6 +239,7 @@
   const swapBadge=c=>readyWithSwap(c)?'<span class="v5-swap-badge">Ready with swap</span>':'';
   function card(c,opts={}){
     const l=c.look;
+    const href=V.detailHref(l,c.coat)+(c.winterVariants?`&winterVariants=${encodeURIComponent(c.winterVariants.join(','))}`:'');
     const needs=opts.needs?`<span class="v5-needs">${esc(needsText(c))}</span>`:'';
     const extra=opts.unhide?`<button class="v5-unhide" type="button" data-action="unhide" data-look="${esc(l.id)}">Unhide</button>`:'';
     // Other versions in this card (Detail shows them all); the one on the card and hidden looks don't count.
@@ -248,7 +249,7 @@
     const travel=opts.travel,selected=travel?.selected.includes(l.id),delta=travel?V.travelDelta(l,travel):null;
     const travelImpact=travel?`<span class="travel-impact${selected?' is-selected':''}">${selected?'Selected':delta.newItems.length?`+${delta.newItems.length} new ${delta.newItems.length===1?'item':'items'}`:'No new items'}</span>`:'';
     const travelButton=travel?`<button class="travel-select${selected?' is-selected':''}" type="button" data-action="travel-select" data-look="${esc(l.id)}" aria-pressed="${selected}">${selected?'✓ Selected':'Select'}</button>`:'';
-    return `<div class="v5-card-wrap${selected?' is-travel-selected':''}"><a class="v5-card" href="${esc(V.detailHref(l,c.coat))}" data-action="open-look" aria-label="${esc([l.name,!opts.unhide&&c.newBadge,!opts.unhide&&readyWithSwap(c)&&'Ready with swap'].filter(Boolean).join(' · '))}">
+    return `<div class="v5-card-wrap${selected?' is-travel-selected':''}"><a class="v5-card" href="${esc(href)}" data-action="open-look" aria-label="${esc([l.name,!opts.unhide&&c.newBadge,!opts.unhide&&readyWithSwap(c)&&'Ready with swap'].filter(Boolean).join(' · '))}">
       <img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy" onerror="this.classList.add('is-broken')">
       ${variants}${travelImpact}${fresh}${needs}${coatBadge(c)}${opts.unhide?'':swapBadge(c)}</a>${travelButton}${extra}</div>`;
   }
@@ -336,7 +337,9 @@
     const coat=withoutCoat?undefined:coats.find(piece=>piece.id===ui.coat)||coats[0];
     const filters={state:st,season:s.season,occasion:o.occasion,styles:sel.values,coat,withoutCoat};
     const isGrouped=ui.group!=='all'&&!ui.favoritesOnly;
-    const cards=V.familyCards(isGrouped?{...filters,groupBy:groupName}:filters);
+    const rawCards=V.familyCards(isGrouped?{...filters,groupBy:groupName}:filters);
+    const cards=!women&&winter&&travel.mode==='everyday'&&!ui.favoritesOnly
+      ?V.compactWinterCards(rawCards,st):rawCards;
     const ready=V.sortByWarmth(cards.filter(c=>!c.missing.length),sortDir());
     const ideas=V.sortByWarmth(cards.filter(c=>c.missing.length),sortDir());
     if(travel.mode==='travel'){
@@ -377,7 +380,7 @@
       const favorites=needs||ui.openGroup?[]:V.sortByWarmth(V.familyCards(filters).filter(c=>c.saved&&!c.missing.length),sortDir());
       body=`${needs?V.bestBuyCard(st):favRow(favorites)}${groupedResults(shown,needs)}${shown.length?'':'<p class="v5-empty">No looks match these filters.</p>'}`;
     }else if(ui.tab==='ready'){
-      const favs=ready.filter(c=>c.saved);
+      const favs=V.sortByWarmth(rawCards.filter(c=>c.saved&&!c.missing.length),sortDir());
       if(ui.favoritesOnly){
         body=`<div class="v5-row-head v5-pad"><h2 class="v5-h2"><span class="v5-star">${I.star}</span>Favorites ready</h2><button class="v5-link" type="button" data-action="fav-back">Back</button></div>
           <div class="v5-grid">${favs.map(c=>card(c)).join('')}</div>`;

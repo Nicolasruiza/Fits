@@ -4,8 +4,13 @@ const esc=s=>String(s).replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const q=new URLSearchParams(location.search),piece=id=>DATA.pieces.find(p=>p.id===id),look=id=>DATA.looks.find(l=>l.id===id),family=id=>DATA.families.find(f=>f.id===id);
 const requestedId=q.get('look'),requested=look(DATA.lookAliases?.[requestedId]||requestedId);
 const requestedFamily=q.get('family');
-const fam=(requested&&family(requested.family))||family(DATA.familyAliases?.[requestedFamily]||requestedFamily)||DATA.families[0],looks=fam.looks.map(look).filter(Boolean);let active=requested||look(fam.hero)||looks[0];
+const fam=(requested&&family(requested.family))||family(DATA.familyAliases?.[requestedFamily]||requestedFamily)||DATA.families[0];
+const requestedVariants=window.FITS_COLLECTION!=='women'&&requested
+  ?[...new Set((q.get('winterVariants')||'').split(',').slice(0,100))].filter(id=>look(id)):[];
 let wardrobe=safe('fitsWardrobe',{}),wear=safe('fitsWearHistory',{}),saved=safe('fitsSavedVariants',{}),hidden=new Set(safe('fitsHiddenLooks',[]));
+const winterVariants=requestedVariants.includes(requested?.id)?requestedVariants.filter(id=>!hidden.has(id)||id===requested.id):[];
+const looks=(winterVariants.length?winterVariants:fam.looks).map(look).filter(Boolean);
+let active=requested||look(fam.hero)||looks[0];
 const legacyFeedback=safe('fitsLookFeedback',{});let migratedFeedback=false;
 Object.entries(legacyFeedback).forEach(([id,value])=>{if(value==='like'&&!saved[id]){saved[id]=true;migratedFeedback=true}if(value==='dislike'&&!hidden.has(id)){hidden.add(id);migratedFeedback=true}});
 if(migratedFeedback){(window.fitsCollectionLocal||localStorage).setItem('fitsSavedVariants',JSON.stringify(saved));(window.fitsCollectionLocal||localStorage).setItem('fitsHiddenLooks',JSON.stringify([...hidden]))}
@@ -42,7 +47,8 @@ function activeCoat(){
   return layerMode==='add'?(useRequestedCoat?requestedCoat:LAYERS.selected(active)):null;
 }
 function variantHref(variant){
-  const params=new URLSearchParams({family:fam.id,look:variant.id});
+  const params=new URLSearchParams({family:variant.family||fam.id,look:variant.id});
+  if(winterVariants.length>1)params.set('winterVariants',winterVariants.join(','));
   const coat=activeCoat();
   if(coat&&LAYERS.canLayer(variant))params.set('coat',coat.id);
   return `detail.html?${params}`;

@@ -135,10 +135,39 @@
       for(const [group,items] of byGroup){
         const best=items[0],newBadge=items.some(item=>isNewLook(item.look,today))
           ?(f.looks.every(id=>isNewLook(look(id)||{},today))?'New':'New variant'):'';
-        out.push({family:f,look:best.look,missing:best.missing,swapCount:best.swapCount,saved:items.some(item=>st.saved[item.look.id]),newBadge,group,coat:opts.coat});
+        out.push({family:f,look:best.look,missing:best.missing,swapCount:best.swapCount,saved:items.some(item=>st.saved[item.look.id]),newBadge,group,coat:opts.coat,eligible:items.map(item=>item.look)});
       }
     });
     return out;
+  }
+  // Winter Everyday can bring in a long list of coat-compatible variants.
+  // Group the same upper outfit, not different shirts/jackets or an assigned pants group.
+  function compactWinterCards(cards,st=state()){
+    if(women)return cards;
+    const groups=new Map();
+    const kindOf=p=>K.kind(p);
+    for(const card of cards){
+      const l=card.look;
+      const upper=l.pieces.map(piece).filter(p=>p&&
+        !['Pants','Shorts','Shoes','Accessory','Accessories'].includes(p.category)&&
+        !['Pants','Shorts','Shoes','Accessories'].includes(kindOf(p))).map(p=>p.id).sort();
+      // Styling can change the silhouette even for identical garments.
+      const key=upper.length?JSON.stringify([card.group,l.style,l.styling||'',upper]):l.id;
+      const set=groups.get(key)||[];set.push(card);groups.set(key,set);
+    }
+    return [...groups.values()].map(set=>{
+      if(set.length===1)return set[0];
+      const ranked=set.flatMap(c=>(c.eligible||[c.look]).map(l=>({card:c,look:l,res:readiness(l,st)})));
+      ranked.sort((a,b)=>a.res.missing.length-b.res.missing.length
+        ||Number(!!st.saved[b.look.id])-Number(!!st.saved[a.look.id])
+        ||a.res.replacements.length-b.res.replacements.length
+        ||Number(b.look.id===b.card.look.id)-Number(a.look.id===a.card.look.id));
+      const best=ranked[0];
+      const ids=[...new Set([best.look.id,...ranked.map(x=>x.look.id),...set.flatMap(c=>c.family.looks)])];
+      return {...best.card,look:best.look,missing:best.res.missing,swapCount:best.res.replacements.length,
+        family:{...best.card.family,looks:ids},winterVariants:ids,
+        saved:ranked.some(x=>st.saved[x.look.id]),newBadge:best.card.newBadge};
+    });
   }
   // Shorts always lead the Warmer order (and close the Colder one), whatever the rest of the outfit adds.
   const hasShorts=l=>(l.pieces||[]).some(id=>garmentKind(piece(id))==='Shorts');
@@ -361,7 +390,7 @@
     window.dispatchEvent(new CustomEvent('fitstravelchange'));
   });
 
-  window.FITS_V5={bestBuyCard,read,write,todayKey,piece,look,state,owned,readiness,missing,SEASONS,OCCASIONS,GARMENTS,season,setSeason,autoSeason,seasonMatch,occasion,setOccasion,occasionMatch,STYLES,styles,setStyles,styleMatch,garmentMatch,feel,warmth,isNewLook,familyCards,sortByWarmth,nextBuys,betterTogether,pairsWithOwned,pieceImage,detailHref,track,
+  window.FITS_V5={bestBuyCard,read,write,todayKey,piece,look,state,owned,readiness,missing,SEASONS,OCCASIONS,GARMENTS,season,setSeason,autoSeason,seasonMatch,occasion,setOccasion,occasionMatch,STYLES,styles,setStyles,styleMatch,garmentMatch,feel,warmth,isNewLook,familyCards,compactWinterCards,sortByWarmth,nextBuys,betterTogether,pairsWithOwned,pieceImage,detailHref,track,
     KINDS,pieceKind,pieceInSeason,wearRecords,pieceWearCounts,logWear,unlogWear,daysSince,relativeDay,pieceHref,nav,esc,SHOP_STORES,shopLinks,hideNav,
     travel,setTravel,selectedTravelLooks,effectiveTravelPieceIds,suitcaseIds,countedSuitcaseIds,travelDelta,toggleTravelLook,travelModeControl,travelPhaseControl};
 })();

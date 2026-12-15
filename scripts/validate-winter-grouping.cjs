@@ -1,0 +1,37 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const runs=(dir,files,search,seed={})=>{
+ const m=new Map(Object.entries(seed)); const storage={get length(){return m.size},key:i=>[...m.keys()][i],getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)};
+ const root={innerHTML:'',addEventListener(){},querySelector(){return null}};
+ const c=vm.createContext({root,URL,URLSearchParams,localStorage:storage,sessionStorage:storage,location:{search,href:'https://example.test/'+(files.includes('detail-v3.js')?'detail':'looks')+'.html'+search},document:{createElement:()=>({setAttribute(){},dataset:{}}),body:{appendChild(){}},getElementById:()=>root,querySelector:()=>null,addEventListener(){},documentElement:{hasAttribute:()=>false}},history:{state:{},replaceState(){}},scrollY:0,scrollTo(){},addEventListener(){},setTimeout,console});
+ c.window=c;const run=f=>vm.runInContext(fs.readFileSync(dir+'/'+f,'utf8'),c,{filename:f});
+ run('fits-collection.js');run('fits-pipeline.js');for(const f of c.FITS_PIPELINE)run(f.split('?')[0]);
+ for(const f of files)run(f);return c;
+};
+const dir=process.cwd(), scripts=['looks-v5-core.js','fits-weather.js','looks-v5.js'], initial=runs(dir,['looks-v5-core.js'],'?collection=men');
+const wardrobes=Object.fromEntries(initial.FITS_DATA.pieces.map(p=>[p.id,'owned']));
+const today=initial.FITS_V5.todayKey();
+const seed={fitsWardrobe:JSON.stringify(wardrobes),fitsSeasonV5:JSON.stringify({season:'Winter',date:today}),fitsOccasionV5:JSON.stringify({value:'All',date:today}),fitsSavedVariants:'{"look-228":true}',fitsWearHistory:'{"look-228":["2026-12-13"]}'};
+const men=runs(dir,scripts,'?collection=men',seed),V=men.FITS_V5,st=V.state();
+const selected=men.FITS_WINTER_LAYERS.ownedCoats(st.wardrobe)[0],args={state:st,season:'Winter',occasion:'All',styles:V.STYLES,coat:selected};
+const raw=V.familyCards(args),compact=V.compactWinterCards(raw,st),example=compact.find(r=>r.winterVariants?.includes('look-228'));
+console.log({raw:raw.length,compact:compact.length,example:example?.winterVariants});
+assert(compact.length<raw.length&&example.winterVariants.length>1);
+assert(men.root.innerHTML.includes('Ready with your coat'));
+assert.equal((men.root.innerHTML.match(/class="v5-card" /g)||[]).length,compact.length);
+assert(men.root.innerHTML.includes('Your favorites'));
+const href=men.root.innerHTML.match(/href="([^"]*winterVariants=[^"]*)" data-action="open-look"/g)
+  .find(s=>s.includes('look-228')).split('"')[1].replaceAll('&amp;','&');
+const query=href.slice(href.indexOf('?'));
+const detail=runs(dir,['detail-v3.js'],query,seed);
+assert(detail.root.innerHTML.includes('<h2>Variants</h2>'));
+assert.equal((detail.root.innerHTML.match(/class="variant /g)||[]).length,example.winterVariants.length);
+const variant=detail.root.innerHTML.match(/class="variant " href="([^"]+)"/)[1].replaceAll('&amp;','&');
+const switched=runs(dir,['detail-v3.js'],variant.slice(variant.indexOf('?')),seed);
+assert.equal((switched.root.innerHTML.match(/class="variant /g)||[]).length,example.winterVariants.length);
+assert.equal(switched.localStorage.getItem('fitsWearHistory'),seed.fitsWearHistory);
+assert.equal(switched.localStorage.getItem('fitsSavedVariants'),seed.fitsSavedVariants);
+const no=(x)=>assert(!x.root.innerHTML.includes('winterVariants='));
+no(runs(dir,scripts,'?collection=women',seed));
+no(runs(dir,scripts,'?collection=men',{...seed,fitsSeasonV5:JSON.stringify({season:'Summer',date:today})}));
+no(runs(dir,scripts,'?collection=men',{...seed,fitsTravelV1:JSON.stringify({mode:'travel',climate:'cold',purpose:'mixed'})}));
+console.log('Rendered winter list and variant navigation verified. Favorites, history, Women, Summer and Travel unchanged.');
