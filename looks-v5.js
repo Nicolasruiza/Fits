@@ -17,7 +17,7 @@
     openGroup:previousView?.openGroup||'',
     styleOpen:previousView?.styleOpen||false,
     expanded:previousView?.expanded||{},
-    sheet:false,updatesOpen:false,
+    sheet:false,
     view:params.get('view')==='hidden'?'hidden':'main',
     loadingWeather:false
   };
@@ -254,27 +254,6 @@
       </div>`;
   }
 
-  const dismissedHere=new Set();
-  function dismissedUpdates(){
-    const stored=V.read('fitsDismissedUpdates',[]);
-    return new Set([...(Array.isArray(stored)?stored:[]),...dismissedHere]);
-  }
-  function updatesControl(){
-    const dismissed=dismissedUpdates();
-    const updates=(window.FITS_UPDATES||[]).filter(update=>!dismissed.has(update.id));
-    const count=updates.length;
-    return `<div class="v5-updates">
-      <button type="button" class="v5-updates-bell" data-action="updates-toggle" aria-controls="looks-updates" aria-expanded="${ui.updatesOpen}" aria-label="What’s new${count?`, ${count} ${count===1?'update':'updates'}`:''}">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 6-3 6-3 8h18c0-2-3-2-3-8M10 20a2 2 0 0 0 4 0"/></svg>
-        ${count?`<span class="v5-updates-badge" aria-hidden="true">${count>99?'99+':count}</span>`:''}
-      </button>
-      <section id="looks-updates" class="v5-updates-panel" aria-labelledby="looks-updates-title" ${ui.updatesOpen?'':'hidden'}>
-        <h2 id="looks-updates-title">What’s new</h2>
-        ${count?updates.map(update=>`<article class="v5-update"><div><h3>${esc(update.title)}</h3><p>${esc(update.body)}</p></div><button type="button" data-action="dismiss-update" data-id="${esc(update.id)}" aria-label="Dismiss ${esc(update.title)}">×</button></article>`).join(''):'<p class="v5-updates-empty">You’re all caught up.</p>'}
-      </section>
-    </div>`;
-  }
-
   /* ---------- Views ---------- */
   const moods={'Relaxed':'Relaxed','Smart casual':'Smart casual','Sharp':'Sharp'};
   const places={Office:'Office',Weekend:'Weekend',Dinner:'Dinner',Travel:'Travel',All:'All'};
@@ -344,7 +323,7 @@
   function mainView(){
     const st=V.state();
     const travel=V.travel();
-    const heading=`<header class="v5-header v5-looks-header"><h1>Looks</h1><div class="v5-looks-header-end">${V.travelModeControl()}${V.travel().mode==='everyday'?updatesControl():''}</div></header>${V.travelPhaseControl()}`;
+    const heading=`<header class="v5-header v5-looks-header"><h1>Looks</h1><div class="v5-looks-header-end">${V.travelModeControl()}${V.travel().mode==='everyday'?(window.FITS_NEWS?.bell()||''):''}</div></header>${V.travelPhaseControl()}`;
     if(!women&&!(D.pieces||[]).some(p=>V.owned(p.id,st))){
       return `${heading}<section class="v5-welcome" aria-labelledby="welcome-heading">
         <h2 id="welcome-heading">Welcome to FITS</h2>
@@ -444,11 +423,8 @@
   function render(){
     wearHistory=V.read('fitsWearHistory',{});
     const y=window.scrollY;
-    const updatesScroll=root.querySelector('#looks-updates')?.scrollTop||0;
     history.replaceState({...history.state,looksView:{tab:ui.tab,favoritesOnly:ui.favoritesOnly,group:ui.group,openGroup:ui.openGroup,styleOpen:ui.styleOpen,expanded:ui.expanded,todayRun}},'');
     root.innerHTML=`<div class="v5 v5-wide">${ui.view==='hidden'?hiddenView():mainView()}</div>${nav()}`;
-    const updates=root.querySelector('#looks-updates');
-    if(updates)updates.scrollTop=updatesScroll;
     const rail=history.state?.lookRail;
     if(rail){
       const match=[...root.querySelectorAll('[data-look-group]')].find(el=>el.dataset.lookGroup===rail.name);
@@ -461,7 +437,6 @@
   root.addEventListener('click',e=>{
     const el=e.target.closest('[data-action]');if(!el)return;
     const a=el.dataset.action;
-    const updateIndex=a==='dismiss-update'?[...root.querySelectorAll('[data-action="dismiss-update"]')].indexOf(el):-1;
     if(a==='open-look'){
       const rail=el.closest('[data-look-group]');
       history.replaceState({...history.state,lookRail:rail?{name:rail.dataset.lookGroup,left:rail.scrollLeft}:null},'');
@@ -471,9 +446,8 @@
     if(a==='travel-select'){e.preventDefault();V.toggleTravelLook(el.dataset.look);render();return}
     if(a==='close-sheet'){ui.sheet=false;render();return}
     e.preventDefault();
-    if(a==='updates-toggle'){ui.updatesOpen=!ui.updatesOpen}
-    else if(a==='dismiss-update'){dismissedHere.add(el.dataset.id);V.write('fitsDismissedUpdates',[...dismissedUpdates()])}
-    else if(a==='today-options'){todayOptions=!todayOptions}
+    if(a==='updates-toggle'){window.FITS_NEWS?.open();return}
+    if(a==='today-options'){todayOptions=!todayOptions}
     else if(a==='today-mood'){V.setStyles(todayOccasion().occasion,[el.dataset.value]);ui.expanded={}}
     else if(a==='today-refresh'){refreshToday()}
     else if(a==='taste-filter'){ui.favoritesOnly=!ui.favoritesOnly;V.write('fitsTodayFilterLikedV1',ui.favoritesOnly);ui.openGroup=''}
@@ -505,11 +479,6 @@
     if(a==='today-options')root.querySelector('[data-action="today-options"]')?.focus({preventScroll:true});
     else if(a==='today-mood')root.querySelector('[data-action="today-mood"][aria-checked="true"]')?.focus({preventScroll:true});
     else if(a==='today-refresh')root.querySelector('[data-action="today-refresh"]')?.focus({preventScroll:true});
-    if(a==='updates-toggle'||a==='dismiss-update'){
-      const remaining=root.querySelectorAll('[data-action="dismiss-update"]');
-      const next=remaining[Math.min(updateIndex,remaining.length-1)];
-      (next||root.querySelector('[data-action="updates-toggle"]'))?.focus({preventScroll:true});
-    }
     if(a==='style-toggle'||a==='style-auto')root.querySelector('[data-action="style-toggle"]')?.focus({preventScroll:true});
     if(a==='group')root.querySelector('.v5-group-control summary')?.focus({preventScroll:true});
     if(a==='group-open'||a==='group-back')root.querySelector('.v5-results-head')?.scrollIntoView({block:'start'});
@@ -534,19 +503,11 @@
   document.addEventListener('click',e=>{
     const menu=root.querySelector('.v5-group-control[open]');
     if(menu&&!menu.contains(e.target))menu.open=false;
-    if(ui.updatesOpen&&!e.target.closest('.v5-updates')){
-      ui.updatesOpen=false;
-      const bell=root.querySelector('[data-action="updates-toggle"]');
-      bell?.setAttribute('aria-expanded','false');
-      const panel=root.querySelector('#looks-updates');
-      if(panel)panel.hidden=true;
-    }
   });
   document.addEventListener('keydown',e=>{
-    if(e.key!=='Escape')return;
+    if(e.key!=='Escape'||window.FITS_NEWS?.isOpen())return;
     const menu=root.querySelector('.v5-group-control[open]');
     if(menu){menu.open=false;menu.querySelector('summary').focus()}
-    else if(ui.updatesOpen){ui.updatesOpen=false;render();root.querySelector('[data-action="updates-toggle"]')?.focus({preventScroll:true})}
     else if(ui.sheet){ui.sheet=false;render()}
   });
   window.addEventListener('storage',e=>{if(/^fits/.test(e.key||''))render()});
