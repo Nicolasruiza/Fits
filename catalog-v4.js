@@ -113,3 +113,8 @@ Object.assign(window.FITS_CATALOG_IMAGES, {
 'taupe-tailored-shorts':'assets/wardrobe-standardized/taupe-tailored-shorts.png?v=1',
 'grey-green-linen-shirt':'assets/wardrobe-standardized/grey-green-linen-shirt.png?v=1'
 });
+
+Object.assign(window.FITS_CATALOG_IMAGES, {
+  "navy-short-sleeve-linen-shirt": "assets/catalog-navy-short-sleeve-linen-shirt.webp?v=1",
+  "chocolate-linen-trousers": "assets/catalog-chocolate-linen-trousers.webp?v=1"
+});

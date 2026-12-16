@@ -150,7 +150,7 @@ families:[
 {id:'family-lightblue-beige-cognac',name:'Light blue shirt + beige chinos',hero:'look-108',looks:['look-108']},
 {id:'family-look-109',name:'Grey T-shirt + navy chinos + black cap-toe shoes',hero:'look-109',looks:['look-109']},
 {id:'family-look-111',name:'Navy V-neck + white shirt + olive trousers + brown cap-toe shoes',hero:'look-111',looks:['look-111']},
-{id:'family-look-112',name:'Black T-shirt + black chinos + black cap-toe shoes',hero:'look-112',looks:['look-112']},
+{id:'family-look-112',name:'Black T-shirt + black chinos + black cap-toe shoes',hero:'look-112',looks:['look-112','look-black-tee-black-trousers-suede-loafers']},
 {id:'family-look-113',name:'Light blue dress shirt + navy dress trousers + black cap-toe shoes',hero:'look-113',looks:['look-113']},
 {id:'family-look-114',name:'Light blue crewneck + white shirt + navy dress trousers + black cap-toe shoes',hero:'look-114',looks:['look-114']},
 {id:'family-look-115',name:'Navy V-neck + white shirt + grey dress trousers + black cap-toe shoes',hero:'look-115',looks:['look-115']},
@@ -290,6 +290,11 @@ families:[
 ,{id:'family-summer-natural-stone',name:'Ecru linen shirt + taupe shorts',hero:'look-summer-natural-stone',looks:['look-summer-natural-stone']}
 ,{id:'family-summer-urban',name:'Grey-green linen shirt + white shorts',hero:'look-summer-urban',looks:['look-summer-urban']}
 ,{id:'family-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea',name:'Navy quarter-zip + white T-shirt + charcoal chinos + taupe Chelsea boots',hero:'look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea',looks:['look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea']}
+,{"id":"family-all-black-blazer","name":"Black blazer + black T-shirt + black dress trousers","hero":"look-all-black-blazer","looks":["look-all-black-blazer"]}
+,{"id":"family-lightblue-shirt-dark-green-chinos","name":"Light blue dress shirt + dark green chinos + brown cap-toes","hero":"look-lightblue-shirt-dark-green-chinos","looks":["look-lightblue-shirt-dark-green-chinos"]}
+,{"id":"family-navy-polo-cream-linen","name":"Navy polo + cream linen trousers + brown loafers","hero":"look-navy-polo-cream-linen","looks":["look-navy-polo-cream-linen"]}
+,{"id":"family-navy-short-sleeve-cream-linen","name":"Navy short-sleeve linen shirt + cream linen trousers","hero":"look-navy-short-sleeve-cream-linen","looks":["look-navy-short-sleeve-cream-linen"]}
+,{"id":"family-white-tee-chocolate-linen","name":"White T-shirt + chocolate linen trousers + brown sandals","hero":"look-white-tee-chocolate-linen","looks":["look-white-tee-chocolate-linen"]}
 ],
 looks:[
 {id:'look-blue-microstripe-waistcoat-navy-dress-burgundy-tie',family:'family-blue-microstripe-waistcoat-navy-dress-trousers',name:'Blue micro-stripe waistcoat + burgundy tie + navy dress trousers',image:'assets/look-blue-microstripe-waistcoat-navy-dress-burgundy-tie.webp?v=1',publishedOn:'2026-11-10',formal:4,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','owned-dark-burgundy-silk-tie','navy-dress-trousers','owned-brown-leather-captoe']},
@@ -601,6 +606,12 @@ looks:[
 ,{id:'look-summer-natural-stone',publishedOn:'2026-12-11',family:'family-summer-natural-stone',name:'Natural Stone — Ecru linen shirt + taupe shorts',image:'assets/look-summer-natural-stone.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['ecru-linen-shirt','taupe-tailored-shorts','white-leather-sneakers']}
 ,{id:'look-summer-urban',publishedOn:'2026-12-11',family:'family-summer-urban',name:'Urban Summer — Grey-green linen shirt + white shorts',image:'assets/look-summer-urban.png?v=1',formal:2,badges:['Summer','Weekend','Travel'],pieces:['grey-green-linen-shirt','white-linen-shorts','white-leather-sneakers']}
 ,{id:'look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea',publishedOn:'2026-12-15',family:'family-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea',name:'Navy quarter-zip + white T-shirt + charcoal chinos + taupe Chelsea boots',image:'assets/look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea.png?v=1',formal:2,badges:['Transition','Office','Weekend','Travel'],pieces:['navy-quarterzip','white-tee','charcoal-trousers','taupe-suede-chelsea']}
+,{"id":"look-all-black-blazer","publishedOn":"2026-12-15","family":"family-all-black-blazer","name":"Black blazer + black T-shirt + black dress trousers","image":"assets/look-all-black-blazer.webp?v=1","formal":4,"badges":["Dinner","Office"],"pieces":["black-blazer","black-tee","black-dress-trousers","dark-belt","dark-loafers"]}
+,{"id":"look-black-tee-black-trousers-suede-loafers","publishedOn":"2026-12-15","family":"family-look-112","name":"Black T-shirt + black dress trousers + brown suede loafers","image":"assets/look-black-tee-black-trousers-suede-loafers.webp?v=1","formal":3,"badges":["Dinner","Weekend"],"pieces":["black-tee","black-dress-trousers","dark-belt","darkbrown-suede-loafers"]}
+,{"id":"look-lightblue-shirt-dark-green-chinos","publishedOn":"2026-12-15","family":"family-lightblue-shirt-dark-green-chinos","name":"Light blue dress shirt + dark green chinos + brown cap-toes","image":"assets/look-lightblue-shirt-dark-green-chinos.webp?v=1","formal":3,"badges":["Office","Dinner","Weekend"],"pieces":["light-blue-dress-shirt","owned-dark-green-chinos","brown-belt","owned-brown-leather-captoe"]}
+,{"id":"look-navy-polo-cream-linen","publishedOn":"2026-12-15","family":"family-navy-polo-cream-linen","name":"Navy polo + cream linen trousers + brown loafers","image":"assets/look-navy-polo-cream-linen.webp?v=1","formal":2,"badges":["Summer","Weekend","Dinner","Travel"],"pieces":["navy-polo","cream-linen-trousers","brown-loafers"]}
+,{"id":"look-navy-short-sleeve-cream-linen","publishedOn":"2026-12-15","family":"family-navy-short-sleeve-cream-linen","name":"Navy short-sleeve linen shirt + cream linen trousers","image":"assets/look-navy-short-sleeve-cream-linen.webp?v=1","formal":2,"badges":["Summer","Weekend","Dinner","Travel"],"pieces":["navy-short-sleeve-linen-shirt","cream-linen-trousers","brown-loafers"]}
+,{"id":"look-white-tee-chocolate-linen","publishedOn":"2026-12-15","family":"family-white-tee-chocolate-linen","name":"White T-shirt + chocolate linen trousers + brown sandals","image":"assets/look-white-tee-chocolate-linen.webp?v=1","formal":1,"badges":["Summer","Weekend","Travel"],"pieces":["white-tee","chocolate-linen-trousers","brown-sandals"]}
 ],
 pieces:[
 {id:'owned-dark-brown-leather-cafe-racer',name:'Brown leather café racer',shopQuery:'Dark brown leather café racer jacket',category:'Outerwear',status:'owned'},
@@ -769,6 +780,8 @@ pieces:[
 ,{id:'ecru-linen-shirt',name:'Ecru linen shirt',category:'Top',status:'missing'}
 ,{id:'taupe-tailored-shorts',name:'Taupe tailored shorts',category:'Pants',status:'missing'}
 ,{id:'grey-green-linen-shirt',name:'Grey-green linen shirt',category:'Top',status:'missing'}
+,{"id":"navy-short-sleeve-linen-shirt","name":"Navy short-sleeve linen shirt","category":"Top","status":"missing"}
+,{"id":"chocolate-linen-trousers","name":"Chocolate linen trousers","category":"Pants","status":"missing"}
 ],
 inspirations:[
 {id:'inspiration-0548',image:'assets/inspiration-0548.jpeg',title:'Warm-weather shorts',summary:'4 complete combinations',status:'Needs individual photos'},

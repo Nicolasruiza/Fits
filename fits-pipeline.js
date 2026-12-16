@@ -15,7 +15,7 @@
     "women-rules.js?v=1","dataset-integrity.js?v=1","closet-swaps.js?v=5","garment-kinds.js?v=7","women-piece-images.js?v=2"
   ]:[
     // Source data: edit records in data-catalog.js and bump its ?v= here
-    'data-catalog.js?v=47',
+    'data-catalog.js?v=48',
     // Wardrobe cleanup
     'wardrobe-canonical-v2.js?v=5',
     'look-aliases.js?v=1',
@@ -26,7 +26,7 @@
     'approved-look-12.js?v=2',
     'loader-audit.js?v=3',
     'approved-photo-integrity.js?v=7',
-    'family-variant-rules.js?v=3',
+    'family-variant-rules.js?v=4',
     'family-variant-merge.js?v=21',
     'wardrobe-explicit-state.js?v=17',
     // Climate and seasons
@@ -44,7 +44,7 @@
     // Garment groups for the Wardrobe and Looks filters (FITS_KINDS)
     'garment-kinds.js?v=6',
     // Piece image maps (window.FITS_CATALOG_IMAGES)
-    'catalog-images.js?v=2','catalog-batch2.js?v=2','catalog-batch3.js?v=2','catalog-v4.js?v=28'
+    'catalog-images.js?v=2','catalog-batch2.js?v=2','catalog-batch3.js?v=2','catalog-v4.js?v=29'
   ];
   window.FITS_PIPELINE=steps;
   if(typeof document!=='undefined'&&typeof document.write==='function')
