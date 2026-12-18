@@ -124,3 +124,5 @@ Object.assign(window.FITS_CATALOG_IMAGES, {
   "darkbrown-suede-chukka": "assets/wardrobe-standardized/darkbrown-suede-chukka.webp?v=1",
   "darkbrown-leather-service-boots": "assets/wardrobe-standardized/darkbrown-leather-service-boots.webp?v=1"
 });
+
+Object.assign(window.FITS_CATALOG_IMAGES, {"white-retro-gum-sneakers":"assets/wardrobe-standardized/white-retro-gum-sneakers.webp?v=1"});

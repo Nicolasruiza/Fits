@@ -299,6 +299,9 @@ families:[
 ,{"id":"family-olive-safari-blazer-light-blue-ecru","name":"Olive safari blazer + light blue shirt + ecru chinos","hero":"look-olive-safari-blazer-light-blue-ecru","looks":["look-olive-safari-blazer-light-blue-ecru"]}
 ,{"id":"family-navy-cardigan-check-grey-chukka","name":"Navy cardigan + check shirt + charcoal chinos","hero":"look-navy-cardigan-check-grey-chukka","looks":["look-navy-cardigan-check-grey-chukka"]}
 ,{"id":"family-charcoal-overcoat-grey-knit-denim","name":"Charcoal overcoat + grey crewneck + dark denim","hero":"look-charcoal-overcoat-grey-knit-denim","looks":["look-charcoal-overcoat-grey-knit-denim"]}
+,{"id":"family-grey-crewneck-blue-oxford-black-chinos","name":"Grey crewneck + light blue Oxford + black chinos","hero":"look-grey-crewneck-blue-oxford-black-chinos","looks":["look-grey-crewneck-blue-oxford-black-chinos"]}
+,{"id":"family-cream-quarterzip-blue-oxford-navy","name":"Cream quarter-zip + light blue Oxford + navy chinos","hero":"look-cream-quarterzip-blue-oxford-navy","looks":["look-cream-quarterzip-blue-oxford-navy"]}
+,{"id":"family-camel-overcoat-forest-green-black-chelsea","name":"Camel overcoat + forest green crewneck + black Chelsea boots","hero":"look-camel-overcoat-forest-green-black-chelsea","looks":["look-camel-overcoat-forest-green-black-chelsea"]}
 ],
 looks:[
 {id:'look-blue-microstripe-waistcoat-navy-dress-burgundy-tie',family:'family-blue-microstripe-waistcoat-navy-dress-trousers',name:'Blue micro-stripe waistcoat + burgundy tie + navy dress trousers',image:'assets/look-blue-microstripe-waistcoat-navy-dress-burgundy-tie.webp?v=1',publishedOn:'2026-11-10',formal:4,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','owned-dark-burgundy-silk-tie','navy-dress-trousers','owned-brown-leather-captoe']},
@@ -621,6 +624,9 @@ looks:[
 ,{"id":"look-olive-safari-blazer-light-blue-ecru","publishedOn":"2026-12-18","family":"family-olive-safari-blazer-light-blue-ecru","name":"Olive safari blazer + light blue shirt + ecru chinos","image":"assets/look-olive-safari-blazer-light-blue-ecru.webp?v=1","formal":3,"badges":["Transition","Office","Dinner","Weekend"],"pieces":["olive-safari-blazer","light-blue-oxford","cream-chinos","brown-belt","darkbrown-suede-loafers"]}
 ,{"id":"look-navy-cardigan-check-grey-chukka","publishedOn":"2026-12-18","family":"family-navy-cardigan-check-grey-chukka","name":"Navy cardigan + check shirt + charcoal chinos","image":"assets/look-navy-cardigan-check-grey-chukka.webp?v=1","formal":3,"badges":["Transition","Office","Weekend"],"pieces":["navy-cardigan","owned-rwb-check-shirt","charcoal-trousers","brown-belt","darkbrown-suede-chukka"]}
 ,{"id":"look-charcoal-overcoat-grey-knit-denim","publishedOn":"2026-12-18","family":"family-charcoal-overcoat-grey-knit-denim","name":"Charcoal overcoat + grey crewneck + dark denim","image":"assets/look-charcoal-overcoat-grey-knit-denim.webp?v=1","formal":3,"badges":["Winter","Office","Dinner","Weekend"],"pieces":["charcoal-overcoat","grey-crewneck","dark-denim","dark-belt","darkbrown-leather-service-boots"]}
+,{"id":"look-grey-crewneck-blue-oxford-black-chinos","publishedOn":"2026-12-18","family":"family-grey-crewneck-blue-oxford-black-chinos","name":"Grey crewneck + light blue Oxford + black chinos","image":"assets/look-grey-crewneck-blue-oxford-black-chinos.webp?v=1","formal":2,"badges":["Transition","Office","Weekend"],"pieces":["grey-crewneck","light-blue-oxford","black-chinos","white-leather-sneakers"]}
+,{"id":"look-cream-quarterzip-blue-oxford-navy","publishedOn":"2026-12-18","family":"family-cream-quarterzip-blue-oxford-navy","name":"Cream quarter-zip + light blue Oxford + navy chinos","image":"assets/look-cream-quarterzip-blue-oxford-navy.webp?v=1","formal":2,"badges":["Transition","Office","Weekend","Travel"],"pieces":["beige-quarterzip","light-blue-oxford","navy-trousers","white-retro-gum-sneakers"]}
+,{"id":"look-camel-overcoat-forest-green-black-chelsea","publishedOn":"2026-12-18","family":"family-camel-overcoat-forest-green-black-chelsea","name":"Camel overcoat + forest green crewneck + black Chelsea boots","image":"assets/look-camel-overcoat-forest-green-black-chelsea.webp?v=1","formal":3,"badges":["Winter","Office","Dinner","Weekend"],"pieces":["camel-overcoat","dark-green-crewneck-sweater","black-dress-trousers","black-chelsea"]}
 ],
 pieces:[
 {id:'owned-dark-brown-leather-cafe-racer',name:'Brown leather café racer',shopQuery:'Dark brown leather café racer jacket',category:'Outerwear',status:'owned'},
@@ -794,6 +800,7 @@ pieces:[
 ,{"id":"olive-safari-blazer","name":"Olive safari blazer","category":"Outerwear","status":"missing","shopQuery":"Olive four-pocket safari blazer for men"}
 ,{"id":"darkbrown-suede-chukka","name":"Dark brown suede chukka boots","category":"Shoes","status":"missing","shopQuery":"Dark brown suede lace-up chukka boots for men"}
 ,{"id":"darkbrown-leather-service-boots","name":"Dark brown leather service boots","category":"Shoes","status":"missing","shopQuery":"Dark brown leather lace-up service boots for men"}
+,{"id":"white-retro-gum-sneakers","name":"White retro gum-sole sneakers","category":"Shoes","status":"missing","shopQuery":"White retro leather court sneakers with gum sole and black accents for men"}
 ],
 inspirations:[
 {id:'inspiration-0548',image:'assets/inspiration-0548.jpeg',title:'Warm-weather shorts',summary:'4 complete combinations',status:'Needs individual photos'},
