@@ -118,3 +118,9 @@ Object.assign(window.FITS_CATALOG_IMAGES, {
   "navy-short-sleeve-linen-shirt": "assets/catalog-navy-short-sleeve-linen-shirt.webp?v=1",
   "chocolate-linen-trousers": "assets/catalog-chocolate-linen-trousers.webp?v=1"
 });
+
+Object.assign(window.FITS_CATALOG_IMAGES, {
+  "olive-safari-blazer": "assets/wardrobe-standardized/olive-safari-blazer.webp?v=1",
+  "darkbrown-suede-chukka": "assets/wardrobe-standardized/darkbrown-suede-chukka.webp?v=1",
+  "darkbrown-leather-service-boots": "assets/wardrobe-standardized/darkbrown-leather-service-boots.webp?v=1"
+});

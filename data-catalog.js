@@ -80,7 +80,7 @@ families:[
 {id:'family-navy-sweater-beige',name:'Navy sweater + beige chinos',hero:'look-45',looks:['look-45']},
 {id:'family-white-polo-olive',name:'White polo + olive trousers',hero:'look-47',looks:['look-47']},
 {id:'family-grey-crewneck-denim',name:'Grey crewneck + denim',hero:'look-48',looks:['look-48']},
-{id:'family-grey-blazer-white-shirt-navy-dress',name:'Grey blazer + white shirt + navy dress trousers',hero:'look-grey-blazer-white-shirt-navy-dress',looks:['look-grey-blazer-white-shirt-navy-dress']},
+{id:'family-grey-blazer-white-shirt-navy-dress',name:'Grey blazer + white shirt + navy dress trousers',hero:'look-grey-blazer-white-shirt-navy-dress',looks:['look-grey-blazer-white-shirt-navy-dress','look-grey-blazer-white-navy-brown-captoe']},
 {id:'family-navy-blazer-white-shirt-charcoal-dress',name:'Navy blazer + white shirt + charcoal dress trousers',hero:'look-navy-blazer-white-shirt-charcoal-dress',looks:['look-navy-blazer-white-shirt-charcoal-dress']},
 {id:'family-navy-crewneck-white-shirt-beige-chinos',name:'Navy crewneck + white shirt + beige chinos',hero:'look-navy-crewneck-white-shirt-beige-chinos',looks:['look-navy-crewneck-white-shirt-beige-chinos']},
 {id:'family-navy-blazer-striped-shirt-beige-chinos',name:'Navy blazer + striped shirt + beige chinos',hero:'look-navy-blazer-striped-shirt-beige-chinos',looks:['look-navy-blazer-striped-shirt-beige-chinos']},
@@ -296,6 +296,9 @@ families:[
 ,{"id":"family-navy-polo-cream-linen","name":"Navy polo + cream linen trousers + brown loafers","hero":"look-navy-polo-cream-linen","looks":["look-navy-polo-cream-linen"]}
 ,{"id":"family-navy-short-sleeve-cream-linen","name":"Navy short-sleeve linen shirt + cream linen trousers","hero":"look-navy-short-sleeve-cream-linen","looks":["look-navy-short-sleeve-cream-linen"]}
 ,{"id":"family-white-tee-chocolate-linen","name":"White T-shirt + chocolate linen trousers + brown sandals","hero":"look-white-tee-chocolate-linen","looks":["look-white-tee-chocolate-linen"]}
+,{"id":"family-olive-safari-blazer-light-blue-ecru","name":"Olive safari blazer + light blue shirt + ecru chinos","hero":"look-olive-safari-blazer-light-blue-ecru","looks":["look-olive-safari-blazer-light-blue-ecru"]}
+,{"id":"family-navy-cardigan-check-grey-chukka","name":"Navy cardigan + check shirt + charcoal chinos","hero":"look-navy-cardigan-check-grey-chukka","looks":["look-navy-cardigan-check-grey-chukka"]}
+,{"id":"family-charcoal-overcoat-grey-knit-denim","name":"Charcoal overcoat + grey crewneck + dark denim","hero":"look-charcoal-overcoat-grey-knit-denim","looks":["look-charcoal-overcoat-grey-knit-denim"]}
 ],
 looks:[
 {id:'look-blue-microstripe-waistcoat-navy-dress-burgundy-tie',family:'family-blue-microstripe-waistcoat-navy-dress-trousers',name:'Blue micro-stripe waistcoat + burgundy tie + navy dress trousers',image:'assets/look-blue-microstripe-waistcoat-navy-dress-burgundy-tie.webp?v=1',publishedOn:'2026-11-10',formal:4,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','owned-dark-burgundy-silk-tie','navy-dress-trousers','owned-brown-leather-captoe']},
@@ -614,6 +617,10 @@ looks:[
 ,{"id":"look-navy-polo-cream-linen","publishedOn":"2026-12-15","family":"family-navy-polo-cream-linen","name":"Navy polo + cream linen trousers + brown loafers","image":"assets/look-navy-polo-cream-linen.webp?v=1","formal":2,"badges":["Summer","Weekend","Dinner","Travel"],"pieces":["navy-polo","cream-linen-trousers","brown-loafers"]}
 ,{"id":"look-navy-short-sleeve-cream-linen","publishedOn":"2026-12-15","family":"family-navy-short-sleeve-cream-linen","name":"Navy short-sleeve linen shirt + cream linen trousers","image":"assets/look-navy-short-sleeve-cream-linen.webp?v=1","formal":2,"badges":["Summer","Weekend","Dinner","Travel"],"pieces":["navy-short-sleeve-linen-shirt","cream-linen-trousers","brown-loafers"]}
 ,{"id":"look-white-tee-chocolate-linen","publishedOn":"2026-12-15","family":"family-white-tee-chocolate-linen","name":"White T-shirt + chocolate linen trousers + brown sandals","image":"assets/look-white-tee-chocolate-linen.webp?v=1","formal":1,"badges":["Summer","Weekend","Travel"],"pieces":["white-tee","chocolate-linen-trousers","brown-sandals"]}
+,{"id":"look-grey-blazer-white-navy-brown-captoe","publishedOn":"2026-12-18","family":"family-grey-blazer-white-shirt-navy-dress","name":"Grey blazer + navy dress trousers + brown cap-toes","image":"assets/look-grey-blazer-white-navy-brown-captoe.webp?v=1","formal":4,"badges":["Transition","Office","Dinner"],"pieces":["grey-blazer","white-shirt","navy-dress-trousers","brown-belt","owned-brown-leather-captoe"]}
+,{"id":"look-olive-safari-blazer-light-blue-ecru","publishedOn":"2026-12-18","family":"family-olive-safari-blazer-light-blue-ecru","name":"Olive safari blazer + light blue shirt + ecru chinos","image":"assets/look-olive-safari-blazer-light-blue-ecru.webp?v=1","formal":3,"badges":["Transition","Office","Dinner","Weekend"],"pieces":["olive-safari-blazer","light-blue-oxford","cream-chinos","brown-belt","darkbrown-suede-loafers"]}
+,{"id":"look-navy-cardigan-check-grey-chukka","publishedOn":"2026-12-18","family":"family-navy-cardigan-check-grey-chukka","name":"Navy cardigan + check shirt + charcoal chinos","image":"assets/look-navy-cardigan-check-grey-chukka.webp?v=1","formal":3,"badges":["Transition","Office","Weekend"],"pieces":["navy-cardigan","owned-rwb-check-shirt","charcoal-trousers","brown-belt","darkbrown-suede-chukka"]}
+,{"id":"look-charcoal-overcoat-grey-knit-denim","publishedOn":"2026-12-18","family":"family-charcoal-overcoat-grey-knit-denim","name":"Charcoal overcoat + grey crewneck + dark denim","image":"assets/look-charcoal-overcoat-grey-knit-denim.webp?v=1","formal":3,"badges":["Winter","Office","Dinner","Weekend"],"pieces":["charcoal-overcoat","grey-crewneck","dark-denim","dark-belt","darkbrown-leather-service-boots"]}
 ],
 pieces:[
 {id:'owned-dark-brown-leather-cafe-racer',name:'Brown leather café racer',shopQuery:'Dark brown leather café racer jacket',category:'Outerwear',status:'owned'},
@@ -784,6 +791,9 @@ pieces:[
 ,{id:'grey-green-linen-shirt',name:'Grey-green linen shirt',category:'Top',status:'missing'}
 ,{"id":"navy-short-sleeve-linen-shirt","name":"Navy short-sleeve linen shirt","category":"Top","status":"missing"}
 ,{"id":"chocolate-linen-trousers","name":"Chocolate linen trousers","category":"Pants","status":"missing"}
+,{"id":"olive-safari-blazer","name":"Olive safari blazer","category":"Outerwear","status":"missing","shopQuery":"Olive four-pocket safari blazer for men"}
+,{"id":"darkbrown-suede-chukka","name":"Dark brown suede chukka boots","category":"Shoes","status":"missing","shopQuery":"Dark brown suede lace-up chukka boots for men"}
+,{"id":"darkbrown-leather-service-boots","name":"Dark brown leather service boots","category":"Shoes","status":"missing","shopQuery":"Dark brown leather lace-up service boots for men"}
 ],
 inspirations:[
 {id:'inspiration-0548',image:'assets/inspiration-0548.jpeg',title:'Warm-weather shorts',summary:'4 complete combinations',status:'Needs individual photos'},
