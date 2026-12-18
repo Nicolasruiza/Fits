@@ -111,6 +111,22 @@ window.FITS_DATA={
       "looks": [
         "women-look-23"
       ]
+    },
+    {
+      "id": "women-family-charcoal-oxford",
+      "name": "Charcoal & Blue Oxford",
+      "hero": "women-look-charcoal-oxford",
+      "looks": [
+        "women-look-charcoal-oxford"
+      ]
+    },
+    {
+      "id": "women-family-chocolate-satin",
+      "name": "Chocolate Satin Midi",
+      "hero": "women-look-chocolate-satin",
+      "looks": [
+        "women-look-chocolate-satin"
+      ]
     }
   ],
   "looks": [
@@ -355,10 +371,10 @@ window.FITS_DATA={
       "id": "women-look-22",
       "family": "women-family-22",
       "name": "Olive & Indigo",
-      "image": "assets/women/look-22.webp",
+      "image": "assets/women/look-dec17-olive-indigo.webp",
       "formal": 1,
       "style": "Relaxed",
-      "publishedOn": "2026-12-15",
+      "publishedOn": "2026-12-17",
       "badges": [
         "Transition",
         "Weekend"
@@ -390,6 +406,47 @@ window.FITS_DATA={
         "women-indigo-straight-jeans",
         "women-cognac-loafers",
         "women-cognac-crossbody"
+      ]
+    },
+    {
+      "id": "women-look-charcoal-oxford",
+      "family": "women-family-charcoal-oxford",
+      "name": "Charcoal & Blue Oxford",
+      "image": "assets/women/look-dec17-charcoal-oxford.webp",
+      "formal": 2,
+      "style": "Smart casual",
+      "publishedOn": "2026-12-17",
+      "badges": [
+        "Transition",
+        "Office",
+        "Weekend"
+      ],
+      "pieces": [
+        "women-charcoal-crewneck",
+        "women-blue-poplin-shirt",
+        "women-indigo-straight-jeans",
+        "women-cognac-loafers",
+        "women-cognac-crossbody"
+      ]
+    },
+    {
+      "id": "women-look-chocolate-satin",
+      "family": "women-family-chocolate-satin",
+      "name": "Chocolate Satin Midi",
+      "image": "assets/women/look-dec17-chocolate-satin.webp",
+      "formal": 3,
+      "style": "Sharp",
+      "publishedOn": "2026-12-17",
+      "badges": [
+        "Transition",
+        "Office",
+        "Dinner"
+      ],
+      "pieces": [
+        "women-charcoal-crewneck",
+        "women-chocolate-satin-skirt",
+        "women-black-ankle-boots",
+        "women-black-shoulder-bag"
       ]
     }
   ],
@@ -524,6 +581,30 @@ window.FITS_DATA={
       "id": "women-burgundy-cardigan",
       "name": "Burgundy button cardigan",
       "category": "Outerwear",
+      "status": "missing"
+    },
+    {
+      "id": "women-charcoal-crewneck",
+      "name": "Charcoal crewneck sweater",
+      "category": "Top",
+      "status": "missing"
+    },
+    {
+      "id": "women-chocolate-satin-skirt",
+      "name": "Chocolate satin midi skirt",
+      "category": "Skirt",
+      "status": "missing"
+    },
+    {
+      "id": "women-black-ankle-boots",
+      "name": "Black leather ankle boots",
+      "category": "Shoes",
+      "status": "missing"
+    },
+    {
+      "id": "women-black-shoulder-bag",
+      "name": "Black leather shoulder bag",
+      "category": "Accessory",
       "status": "missing"
     }
   ],

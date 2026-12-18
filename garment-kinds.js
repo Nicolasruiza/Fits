@@ -4,7 +4,7 @@
 (()=>{
   const women=window.FITS_COLLECTION==='women';
   const KINDS=['Shirts','Tees & polos','Knitwear','Blazers','Outerwear','Pants','Shorts','Shoes','Accessories'];
-  if(women)KINDS.splice(0,0,'Dresses');
+  if(women)KINDS.splice(0,0,'Dresses','Skirts');
   // Looks filters by what you wear on top, plus Shorts; every look has shoes, so they are not a Looks filter.
   // Each page shows only the chips whose garment appears in the looks it is showing (season, occasion).
   const LOOK_GARMENTS=['Shirts','Tees & polos','Knitwear','Blazers','Outerwear','Shorts'];
@@ -13,6 +13,7 @@
   const LEGACY={Sweaters:'Knitwear','Polos & tees':'Tees & polos',Jackets:'Outerwear'};
   function kind(p){
     if(women&&p?.category==='Dress')return 'Dresses';
+    if(women&&p?.category==='Skirt')return 'Skirts';
     if(women&&p?.category==='Accessory')return 'Accessories';
     if(women&&p?.category==='Shoes')return 'Shoes';
     if(women&&p?.category==='Outerwear'&&!/blazer/i.test(p.name))return 'Outerwear';
