@@ -13,7 +13,7 @@
    - The three olive-shirt looks (look-63, look-94, look-110) share one family as variants of one outfit.
    - The dark charcoal crewneck and the black V-neck are separate garments in separate families.
    - Cognac suede jacket is Outerwear, so it can be linked with the other jackets.
-   - The striped linen and micro-check shirts are the owned light blue Oxford (wardrobe-redundancy.js), so the
+   - Earlier mockups of the striped linen and micro-check shirts used the owned light blue Oxford, so the
      striped linen + beige chinos + loafers look is an alias of the identical look-62.
    - A look's `styling` marks the same pieces worn differently, so it is not an exact duplicate (look-203, look-206).
    - lookAliases resolves legacy bookmarks and rotation history to the identical existing look. */
@@ -304,6 +304,8 @@ families:[
 ,{"id":"family-camel-overcoat-forest-green-black-chelsea","name":"Camel overcoat + forest green crewneck + black Chelsea boots","hero":"look-camel-overcoat-forest-green-black-chelsea","looks":["look-camel-overcoat-forest-green-black-chelsea"]}
 ,{"id":"family-navy-vneck-navy-chinos","name":"Navy V-neck + navy chinos","hero":"look-capsule-navy-white-navy","looks":["look-capsule-navy-white-navy"]}
 ,{"id":"family-navy-vneck-black-chinos","name":"Navy V-neck + black chinos","hero":"look-capsule-navy-white-black","looks":["look-capsule-navy-white-black","look-capsule-navy-stripe-black"]}
+,{"id":"family-miami-linen-sand-chinos","name":"White linen shirts + sand chinos","hero":"look-miami-pinstripe-linen-sand-chinos","looks":["look-miami-pinstripe-linen-sand-chinos","look-miami-white-linen-sand-chinos"]}
+,{"id":"family-miami-pinstripe-linen-navy-chinos","name":"White linen with blue pinstripes + navy chinos","hero":"look-miami-pinstripe-linen-navy-chinos","looks":["look-miami-pinstripe-linen-navy-chinos"]}
 ],
 looks:[
 {id:'look-blue-microstripe-waistcoat-navy-dress-burgundy-tie',family:'family-blue-microstripe-waistcoat-navy-dress-trousers',name:'Blue micro-stripe waistcoat + burgundy tie + navy dress trousers',image:'assets/look-blue-microstripe-waistcoat-navy-dress-burgundy-tie.webp?v=1',publishedOn:'2026-11-10',formal:4,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','owned-dark-burgundy-silk-tie','navy-dress-trousers','owned-brown-leather-captoe']},
@@ -637,6 +639,9 @@ looks:[
 ,{"id":"look-capsule-grey-stripe-navy","publishedOn":"2026-12-18","family":"family-look-202","name":"Light grey V-neck + sky blue pinstripe shirt + navy chinos + white leather sneakers","image":"assets/look-capsule-grey-stripe-navy.webp?v=1","formal":2,"badges":["Transition","Office","Dinner","Travel","Weekend"],"pieces":["light-grey-vneck-sweater","sky-blue-striped-dress-shirt","navy-trousers","white-leather-sneakers"]}
 ,{"id":"look-capsule-navy-stripe-black","publishedOn":"2026-12-18","family":"family-navy-vneck-black-chinos","name":"Navy V-neck + sky blue pinstripe shirt + black chinos + white leather sneakers","image":"assets/look-capsule-navy-stripe-black.webp?v=1","formal":2,"badges":["Transition","Office","Dinner","Travel","Weekend"],"pieces":["navy-vneck-sweater","sky-blue-striped-dress-shirt","black-chinos","white-leather-sneakers"]}
 ,{"id":"look-capsule-navy-white-black","publishedOn":"2026-12-18","family":"family-navy-vneck-black-chinos","name":"Navy V-neck + white shirt + black chinos + white leather sneakers","image":"assets/look-capsule-navy-white-black.webp?v=1","formal":2,"badges":["Transition","Office","Dinner","Travel","Weekend"],"pieces":["navy-vneck-sweater","white-shirt","black-chinos","white-leather-sneakers"]}
+,{"id":"look-miami-pinstripe-linen-sand-chinos","publishedOn":"2026-12-18","family":"family-miami-linen-sand-chinos","name":"White linen shirt with blue pinstripes + sand chinos + brown loafers","image":"assets/look-miami-pinstripe-linen-sand-chinos.webp?v=1","formal":2,"badges":["Summer","Dinner","Travel","Weekend"],"pieces":["striped-blue-linen-shirt","beige-chinos","brown-loafers"]}
+,{"id":"look-miami-white-linen-sand-chinos","publishedOn":"2026-12-18","family":"family-miami-linen-sand-chinos","name":"White linen shirt + sand chinos + brown loafers","image":"assets/look-miami-white-linen-sand-chinos.webp?v=1","formal":2,"badges":["Summer","Dinner","Travel","Weekend"],"pieces":["white-linen-shirt","beige-chinos","brown-loafers"]}
+,{"id":"look-miami-pinstripe-linen-navy-chinos","publishedOn":"2026-12-18","family":"family-miami-pinstripe-linen-navy-chinos","name":"White linen shirt with blue pinstripes + navy chinos + brown loafers","image":"assets/look-miami-pinstripe-linen-navy-chinos.webp?v=1","formal":2,"badges":["Summer","Dinner","Travel","Weekend"],"pieces":["striped-blue-linen-shirt","navy-trousers","brown-loafers"]}
 ],
 pieces:[
 {id:'owned-dark-brown-leather-cafe-racer',name:'Brown leather café racer',shopQuery:'Dark brown leather café racer jacket',category:'Outerwear',status:'owned'},
@@ -743,7 +748,7 @@ pieces:[
 {id:'black-tee',name:'Black T-shirt',shopQuery:'Black crewneck T-shirt',category:'Top',status:'missing'},
 {id:'green-buttonup',name:'Green button-up shirt',category:'Top',status:'missing'},
 {id:'burgundy-knit-polo',name:'Burgundy knit polo',category:'Top',status:'missing'},
-{id:'striped-blue-linen-shirt',name:'Blue striped linen shirt',category:'Top',status:'missing'},
+{id:'striped-blue-linen-shirt',name:'White linen shirt with blue pinstripes',category:'Top',status:'owned'},
 {id:'white-linen-shorts',name:'White linen shorts',category:'Pants',status:'owned'},
 {id:'tan-espadrilles',name:'Tan espadrilles',category:'Shoes',status:'missing'},
 {id:'tan-overshirt',name:'Tan cotton overshirt',shopQuery:'Light tan cotton overshirt',category:'Outerwear',status:'missing'},

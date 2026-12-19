@@ -1,6 +1,6 @@
 (()=>{
   const D=window.FITS_DATA;if(!D)return;
-  const aliases={'beige-buttondown':'owned-cream-buttondown','stone-shirt':'owned-cream-buttondown','green-buttonup':'olive-buttondown','cognac-suede-jacket':'brown-suede-jacket','striped-blue-linen-shirt':'light-blue-oxford','owned-lightblue-microcheck-shirt':'light-blue-oxford','beige-sneakers':'taupe-suede-shoes','beige-shorts':'khaki-shorts',
+  const aliases={'beige-buttondown':'owned-cream-buttondown','stone-shirt':'owned-cream-buttondown','green-buttonup':'olive-buttondown','cognac-suede-jacket':'brown-suede-jacket','owned-lightblue-microcheck-shirt':'light-blue-oxford','beige-sneakers':'taupe-suede-shoes','beige-shorts':'khaki-shorts',
     'cream-knit-sweater':'cream-crewneck-sweater',
     'brown-leather-jacket':'owned-dark-brown-leather-cafe-racer',
     'lightgrey-polo':'grey-polo',
@@ -16,7 +16,11 @@
   const rename=name=>names.reduce((text,[pattern,replacement])=>text.replace(pattern,replacement),name);
   window.FITS_CANONICAL_PIECE=canonical;
 
-  // The striped linen and micro-check shirts are one real shirt: the owned light blue Oxford.
+  // Older mockups used the light blue Oxford. The confirmed white linen pinstripe is now kept distinct.
+  const legacyStripedSlot=new Set(['look-navy-blazer-striped-shirt-beige-chinos','look-navy-vneck-striped-shirt-charcoal-dress','look-65','look-89']);
+  D.looks.forEach(look=>{
+    if(legacyStripedSlot.has(look.id))look.pieces=[...new Set((look.pieces||[]).map(id=>id==='striped-blue-linen-shirt'?'light-blue-oxford':id))];
+  });
   const oxfordName=/Blue striped linen shirt|Striped linen shirt|Blue striped shirt|Light blue micro-check shirt/i;
 
   Object.entries(aliases).forEach(([from,to])=>{
@@ -63,6 +67,11 @@
     if(ownershipDefaults==='legacy'&&!localStorage.getItem('fitsSummerLinenOwnedConfirmed')){
       ['grey-tee','white-linen-shirt','beige-linen-shirt','navy-linen-shirt','pink-linen-shirt','white-linen-shorts','cream-linen-trousers','navy-linen-trousers','navy-tailored-shorts'].forEach(id=>{if(!Object.hasOwn(wardrobe,id)){wardrobe[id]='owned';changed=true}});
       localStorage.setItem('fitsSummerLinenOwnedConfirmed','1');
+    }
+    // Once for existing wardrobes: this linen shirt was confirmed as a separate owned piece.
+    if(ownershipDefaults==='legacy'&&!localStorage.getItem('fitsWhitePinstripeLinenConfirmed')){
+      if(!Object.hasOwn(wardrobe,'striped-blue-linen-shirt')){wardrobe['striped-blue-linen-shirt']='owned';changed=true}
+      localStorage.setItem('fitsWhitePinstripeLinenConfirmed','1');
     }
     if(changed)localStorage.setItem('fitsWardrobe',JSON.stringify(wardrobe));
     ['fitsWishlistPieces','fitsHiddenPieces'].forEach(key=>{const values=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(values))return;const migrated=[...new Set(values.map(id=>aliases[id]||id))];if(migrated.join('|')!==values.join('|'))localStorage.setItem(key,JSON.stringify(migrated))});
