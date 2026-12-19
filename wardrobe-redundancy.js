@@ -74,11 +74,11 @@
       localStorage.setItem('fitsWhitePinstripeLinenConfirmed','1');
     }
     // These travel tops are separate pieces confirmed in the user's existing closet.
-    if(ownershipDefaults==='legacy'&&!localStorage.getItem('fitsMiamiHollisterTopsConfirmed')){
-      for(const id of ['olive-tee','owned-br-sage-grey-tee','owned-br-ink-one-button-polo']){
+    if(ownershipDefaults==='legacy'&&!localStorage.getItem('fitsMiamiHollisterDedicatedTopsConfirmed')){
+      for(const id of ['owned-br-slate-blue-tee','owned-br-smoky-olive-tee','owned-br-sage-grey-tee','owned-br-ink-one-button-polo']){
         if(!Object.hasOwn(wardrobe,id)){wardrobe[id]='owned';changed=true}
       }
-      localStorage.setItem('fitsMiamiHollisterTopsConfirmed','1');
+      localStorage.setItem('fitsMiamiHollisterDedicatedTopsConfirmed','1');
     }
     if(changed)localStorage.setItem('fitsWardrobe',JSON.stringify(wardrobe));
     ['fitsWishlistPieces','fitsHiddenPieces'].forEach(key=>{const values=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(values))return;const migrated=[...new Set(values.map(id=>aliases[id]||id))];if(migrated.join('|')!==values.join('|'))localStorage.setItem(key,JSON.stringify(migrated))});

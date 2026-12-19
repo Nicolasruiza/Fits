@@ -643,8 +643,8 @@ looks:[
 ,{"id":"look-miami-pinstripe-linen-sand-chinos","publishedOn":"2026-12-18","family":"family-miami-linen-sand-chinos","name":"White linen shirt with blue pinstripes + sand chinos + brown loafers","image":"assets/look-miami-pinstripe-linen-sand-chinos.webp?v=1","formal":2,"badges":["Summer","Dinner","Travel","Weekend"],"pieces":["striped-blue-linen-shirt","beige-chinos","brown-loafers"]}
 ,{"id":"look-miami-white-linen-sand-chinos","publishedOn":"2026-12-18","family":"family-miami-linen-sand-chinos","name":"White linen shirt + sand chinos + brown loafers","image":"assets/look-miami-white-linen-sand-chinos.webp?v=1","formal":2,"badges":["Summer","Dinner","Travel","Weekend"],"pieces":["white-linen-shirt","beige-chinos","brown-loafers"]}
 ,{"id":"look-miami-pinstripe-linen-navy-chinos","publishedOn":"2026-12-18","family":"family-miami-pinstripe-linen-navy-chinos","name":"White linen shirt with blue pinstripes + navy chinos + brown loafers","image":"assets/look-miami-pinstripe-linen-navy-chinos.webp?v=1","formal":2,"badges":["Summer","Dinner","Travel","Weekend"],"pieces":["striped-blue-linen-shirt","navy-trousers","brown-loafers"]}
-,{"id":"look-miami-hollister-slate-tee","publishedOn":"2026-12-18","family":"family-miami-hollister-relaxed","name":"Blue-grey T-shirt + light drawstring trousers + white sneakers","image":"assets/look-miami-hollister-slate-tee.webp?v=1","formal":1,"badges":["Summer","Travel","Weekend"],"pieces":["grey-tee","owned-beige-lightweight-joggers","white-leather-sneakers"]}
-,{"id":"look-miami-hollister-olive-tee","publishedOn":"2026-12-18","family":"family-miami-hollister-relaxed","name":"Olive T-shirt + light drawstring trousers + white sneakers","image":"assets/look-miami-hollister-olive-tee.webp?v=1","formal":1,"badges":["Summer","Travel","Weekend"],"pieces":["olive-tee","owned-beige-lightweight-joggers","white-leather-sneakers"]}
+,{"id":"look-miami-hollister-slate-tee","publishedOn":"2026-12-18","family":"family-miami-hollister-relaxed","name":"Slate blue T-shirt + light drawstring trousers + white sneakers","image":"assets/look-miami-hollister-slate-tee.webp?v=1","formal":1,"badges":["Summer","Travel","Weekend"],"pieces":["owned-br-slate-blue-tee","owned-beige-lightweight-joggers","white-leather-sneakers"]}
+,{"id":"look-miami-hollister-olive-tee","publishedOn":"2026-12-18","family":"family-miami-hollister-relaxed","name":"Smoky olive T-shirt + light drawstring trousers + white sneakers","image":"assets/look-miami-hollister-olive-tee.webp?v=1","formal":1,"badges":["Summer","Travel","Weekend"],"pieces":["owned-br-smoky-olive-tee","owned-beige-lightweight-joggers","white-leather-sneakers"]}
 ,{"id":"look-miami-hollister-sage-tee","publishedOn":"2026-12-18","family":"family-miami-hollister-relaxed","name":"Sage grey T-shirt + light drawstring trousers + white sneakers","image":"assets/look-miami-hollister-sage-tee.webp?v=1","formal":1,"badges":["Summer","Travel","Weekend"],"pieces":["owned-br-sage-grey-tee","owned-beige-lightweight-joggers","white-leather-sneakers"]}
 ,{"id":"look-miami-hollister-ink-polo","publishedOn":"2026-12-18","family":"family-miami-hollister-relaxed","name":"Ink navy one-button polo + light drawstring trousers + white sneakers","image":"assets/look-miami-hollister-ink-polo.webp?v=1","formal":1,"badges":["Summer","Travel","Weekend"],"pieces":["owned-br-ink-one-button-polo","owned-beige-lightweight-joggers","white-leather-sneakers"]}
 ],
@@ -746,7 +746,7 @@ pieces:[
 {id:'olive-overshirt',name:'Olive overshirt',category:'Outerwear',status:'missing'},
 {id:'black-polo',name:'Black polo',category:'Top',status:'owned'},
 {id:'cream-knit-sweater',name:'Cream knit sweater',category:'Top',status:'missing'},
-{id:'olive-tee',name:'Olive T-shirt',shopQuery:'Olive crewneck T-shirt',category:'Top',status:'owned'},
+{id:'olive-tee',name:'Olive T-shirt',shopQuery:'Olive crewneck T-shirt',category:'Top',status:'missing'},
 {id:'tan-knit-sweater',name:'Tan knit sweater',category:'Top',status:'missing'},
 {id:'black-overcoat',name:'Black overcoat',category:'Outerwear',status:'missing'},
 {id:'brown-overcoat',name:'Brown overcoat',category:'Outerwear',status:'missing'},
@@ -823,6 +823,8 @@ pieces:[
 ,{"id":"white-retro-gum-sneakers","name":"White retro gum-sole sneakers","category":"Shoes","status":"missing","shopQuery":"White retro leather court sneakers with gum sole and black accents for men"}
 ,{"id":"owned-br-sage-grey-tee","name":"Sage grey T-shirt","brand":"Banana Republic","category":"Top","status":"owned","shopQuery":"Banana Republic sage grey crewneck T-shirt","description":"Muted light grey-green cotton crewneck."}
 ,{"id":"owned-br-ink-one-button-polo","name":"Ink navy one-button polo","brand":"Banana Republic","category":"Top","status":"owned","shopQuery":"Banana Republic washed dark ink navy one-button polo","description":"Muted ink navy, single button, relaxed open spread collar."}
+,{"id":"owned-br-slate-blue-tee","name":"Slate blue T-shirt","brand":"Banana Republic","category":"Top","status":"owned","shopQuery":"Banana Republic Slate blue T-shirt","description":"Muted slate blue, deeper than a light-grey tee."}
+,{"id":"owned-br-smoky-olive-tee","name":"Smoky olive T-shirt","brand":"Banana Republic","category":"Top","status":"owned","shopQuery":"Banana Republic Smoky olive T-shirt","description":"Cool dark grey-green olive, distinct from the lighter sage grey Banana Republic tee."}
 ],
 inspirations:[
 {id:'inspiration-0548',image:'assets/inspiration-0548.jpeg',title:'Warm-weather shorts',summary:'4 complete combinations',status:'Needs individual photos'},

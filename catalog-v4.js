@@ -128,3 +128,5 @@ Object.assign(window.FITS_CATALOG_IMAGES, {
 Object.assign(window.FITS_CATALOG_IMAGES, {"white-retro-gum-sneakers":"assets/wardrobe-standardized/white-retro-gum-sneakers.webp?v=1"});
 
 Object.assign(window.FITS_CATALOG_IMAGES,{"owned-br-sage-grey-tee":"assets/wardrobe-standardized/owned-br-sage-grey-tee.webp?v=1","owned-br-ink-one-button-polo":"assets/wardrobe-standardized/owned-br-ink-one-button-polo.webp?v=1"});
+
+Object.assign(window.FITS_CATALOG_IMAGES,{"owned-br-slate-blue-tee":"assets/wardrobe-standardized/owned-br-slate-blue-tee.webp?v=1","owned-br-smoky-olive-tee":"assets/wardrobe-standardized/owned-br-smoky-olive-tee.webp?v=1"});
