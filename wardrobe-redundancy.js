@@ -73,6 +73,13 @@
       if(!Object.hasOwn(wardrobe,'striped-blue-linen-shirt')){wardrobe['striped-blue-linen-shirt']='owned';changed=true}
       localStorage.setItem('fitsWhitePinstripeLinenConfirmed','1');
     }
+    // These travel tops are separate pieces confirmed in the user's existing closet.
+    if(ownershipDefaults==='legacy'&&!localStorage.getItem('fitsMiamiHollisterTopsConfirmed')){
+      for(const id of ['olive-tee','owned-br-sage-grey-tee','owned-br-ink-one-button-polo']){
+        if(!Object.hasOwn(wardrobe,id)){wardrobe[id]='owned';changed=true}
+      }
+      localStorage.setItem('fitsMiamiHollisterTopsConfirmed','1');
+    }
     if(changed)localStorage.setItem('fitsWardrobe',JSON.stringify(wardrobe));
     ['fitsWishlistPieces','fitsHiddenPieces'].forEach(key=>{const values=JSON.parse(localStorage.getItem(key)||'[]');if(!Array.isArray(values))return;const migrated=[...new Set(values.map(id=>aliases[id]||id))];if(migrated.join('|')!==values.join('|'))localStorage.setItem(key,JSON.stringify(migrated))});
     function migrate(key,transform){

@@ -306,6 +306,7 @@ families:[
 ,{"id":"family-navy-vneck-black-chinos","name":"Navy V-neck + black chinos","hero":"look-capsule-navy-white-black","looks":["look-capsule-navy-white-black","look-capsule-navy-stripe-black"]}
 ,{"id":"family-miami-linen-sand-chinos","name":"White linen shirts + sand chinos","hero":"look-miami-pinstripe-linen-sand-chinos","looks":["look-miami-pinstripe-linen-sand-chinos","look-miami-white-linen-sand-chinos"]}
 ,{"id":"family-miami-pinstripe-linen-navy-chinos","name":"White linen with blue pinstripes + navy chinos","hero":"look-miami-pinstripe-linen-navy-chinos","looks":["look-miami-pinstripe-linen-navy-chinos"]}
+,{"id":"family-miami-hollister-relaxed","name":"Light drawstring trousers + white sneakers","hero":"look-miami-hollister-slate-tee","looks":["look-miami-hollister-slate-tee","look-miami-hollister-olive-tee","look-miami-hollister-sage-tee","look-miami-hollister-ink-polo"]}
 ],
 looks:[
 {id:'look-blue-microstripe-waistcoat-navy-dress-burgundy-tie',family:'family-blue-microstripe-waistcoat-navy-dress-trousers',name:'Blue micro-stripe waistcoat + burgundy tie + navy dress trousers',image:'assets/look-blue-microstripe-waistcoat-navy-dress-burgundy-tie.webp?v=1',publishedOn:'2026-11-10',formal:4,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','owned-dark-burgundy-silk-tie','navy-dress-trousers','owned-brown-leather-captoe']},
@@ -642,6 +643,10 @@ looks:[
 ,{"id":"look-miami-pinstripe-linen-sand-chinos","publishedOn":"2026-12-18","family":"family-miami-linen-sand-chinos","name":"White linen shirt with blue pinstripes + sand chinos + brown loafers","image":"assets/look-miami-pinstripe-linen-sand-chinos.webp?v=1","formal":2,"badges":["Summer","Dinner","Travel","Weekend"],"pieces":["striped-blue-linen-shirt","beige-chinos","brown-loafers"]}
 ,{"id":"look-miami-white-linen-sand-chinos","publishedOn":"2026-12-18","family":"family-miami-linen-sand-chinos","name":"White linen shirt + sand chinos + brown loafers","image":"assets/look-miami-white-linen-sand-chinos.webp?v=1","formal":2,"badges":["Summer","Dinner","Travel","Weekend"],"pieces":["white-linen-shirt","beige-chinos","brown-loafers"]}
 ,{"id":"look-miami-pinstripe-linen-navy-chinos","publishedOn":"2026-12-18","family":"family-miami-pinstripe-linen-navy-chinos","name":"White linen shirt with blue pinstripes + navy chinos + brown loafers","image":"assets/look-miami-pinstripe-linen-navy-chinos.webp?v=1","formal":2,"badges":["Summer","Dinner","Travel","Weekend"],"pieces":["striped-blue-linen-shirt","navy-trousers","brown-loafers"]}
+,{"id":"look-miami-hollister-slate-tee","publishedOn":"2026-12-18","family":"family-miami-hollister-relaxed","name":"Blue-grey T-shirt + light drawstring trousers + white sneakers","image":"assets/look-miami-hollister-slate-tee.webp?v=1","formal":1,"badges":["Summer","Travel","Weekend"],"pieces":["grey-tee","owned-beige-lightweight-joggers","white-leather-sneakers"]}
+,{"id":"look-miami-hollister-olive-tee","publishedOn":"2026-12-18","family":"family-miami-hollister-relaxed","name":"Olive T-shirt + light drawstring trousers + white sneakers","image":"assets/look-miami-hollister-olive-tee.webp?v=1","formal":1,"badges":["Summer","Travel","Weekend"],"pieces":["olive-tee","owned-beige-lightweight-joggers","white-leather-sneakers"]}
+,{"id":"look-miami-hollister-sage-tee","publishedOn":"2026-12-18","family":"family-miami-hollister-relaxed","name":"Sage grey T-shirt + light drawstring trousers + white sneakers","image":"assets/look-miami-hollister-sage-tee.webp?v=1","formal":1,"badges":["Summer","Travel","Weekend"],"pieces":["owned-br-sage-grey-tee","owned-beige-lightweight-joggers","white-leather-sneakers"]}
+,{"id":"look-miami-hollister-ink-polo","publishedOn":"2026-12-18","family":"family-miami-hollister-relaxed","name":"Ink navy one-button polo + light drawstring trousers + white sneakers","image":"assets/look-miami-hollister-ink-polo.webp?v=1","formal":1,"badges":["Summer","Travel","Weekend"],"pieces":["owned-br-ink-one-button-polo","owned-beige-lightweight-joggers","white-leather-sneakers"]}
 ],
 pieces:[
 {id:'owned-dark-brown-leather-cafe-racer',name:'Brown leather café racer',shopQuery:'Dark brown leather café racer jacket',category:'Outerwear',status:'owned'},
@@ -741,7 +746,7 @@ pieces:[
 {id:'olive-overshirt',name:'Olive overshirt',category:'Outerwear',status:'missing'},
 {id:'black-polo',name:'Black polo',category:'Top',status:'owned'},
 {id:'cream-knit-sweater',name:'Cream knit sweater',category:'Top',status:'missing'},
-{id:'olive-tee',name:'Olive T-shirt',shopQuery:'Olive crewneck T-shirt',category:'Top',status:'missing'},
+{id:'olive-tee',name:'Olive T-shirt',shopQuery:'Olive crewneck T-shirt',category:'Top',status:'owned'},
 {id:'tan-knit-sweater',name:'Tan knit sweater',category:'Top',status:'missing'},
 {id:'black-overcoat',name:'Black overcoat',category:'Outerwear',status:'missing'},
 {id:'brown-overcoat',name:'Brown overcoat',category:'Outerwear',status:'missing'},
@@ -816,6 +821,8 @@ pieces:[
 ,{"id":"darkbrown-suede-chukka","name":"Dark brown suede chukka boots","category":"Shoes","status":"missing","shopQuery":"Dark brown suede lace-up chukka boots for men"}
 ,{"id":"darkbrown-leather-service-boots","name":"Dark brown leather service boots","category":"Shoes","status":"missing","shopQuery":"Dark brown leather lace-up service boots for men"}
 ,{"id":"white-retro-gum-sneakers","name":"White retro gum-sole sneakers","category":"Shoes","status":"missing","shopQuery":"White retro leather court sneakers with gum sole and black accents for men"}
+,{"id":"owned-br-sage-grey-tee","name":"Sage grey T-shirt","brand":"Banana Republic","category":"Top","status":"owned","shopQuery":"Banana Republic sage grey crewneck T-shirt","description":"Muted light grey-green cotton crewneck."}
+,{"id":"owned-br-ink-one-button-polo","name":"Ink navy one-button polo","brand":"Banana Republic","category":"Top","status":"owned","shopQuery":"Banana Republic washed dark ink navy one-button polo","description":"Muted ink navy, single button, relaxed open spread collar."}
 ],
 inspirations:[
 {id:'inspiration-0548',image:'assets/inspiration-0548.jpeg',title:'Warm-weather shorts',summary:'4 complete combinations',status:'Needs individual photos'},

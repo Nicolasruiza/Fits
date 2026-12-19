@@ -3,7 +3,7 @@
   const pieces=new Map((D.pieces||[]).map(p=>[p.id,p]));
   const looks=new Map((D.looks||[]).map(l=>[l.id,l]));
   // Looks listed together always share a card, even when their trousers differ.
-  const keepTogether=[['look-63','look-94','look-110'],['look-112','look-black-tee-black-trousers-suede-loafers'],['look-miami-pinstripe-linen-sand-chinos','look-miami-white-linen-sand-chinos']];
+  const keepTogether=[['look-63','look-94','look-110'],['look-112','look-black-tee-black-trousers-suede-loafers'],['look-miami-pinstripe-linen-sand-chinos','look-miami-white-linen-sand-chinos'],["look-miami-hollister-slate-tee","look-miami-hollister-olive-tee","look-miami-hollister-sage-tee","look-miami-hollister-ink-polo"]];
   const signature=l=>{
     const group=keepTogether.findIndex(ids=>ids.includes(l.id));
     if(group>=0)return `together-${group}`;
