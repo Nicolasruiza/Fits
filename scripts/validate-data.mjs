@@ -132,6 +132,8 @@ for(const page of pages){
   vm.createContext(context);
   for(const file of scripts.slice(0,end+1))vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
   const live=context.FITS_DATA,ids=new Set(live.looks.map(l=>l.id));
+  const linenShortsLook=live.looks.find(look=>look.id==='look-65');
+  if(!linenShortsLook?.pieces.includes('striped-blue-linen-shirt')||linenShortsLook?.pieces.includes('light-blue-oxford'))errors.push(`${page}: look-65 should use the striped linen shirt, not the Oxford`);
   for(const id of expected)if(!ids.has(id))errors.push(`${page}: runtime silently removed ${id}`);
   for(const look of live.looks){
     const family=live.families.find(f=>f.id===look.family);

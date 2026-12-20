@@ -17,7 +17,7 @@
   window.FITS_CANONICAL_PIECE=canonical;
 
   // Older mockups used the light blue Oxford. The confirmed white linen pinstripe is now kept distinct.
-  const legacyStripedSlot=new Set(['look-navy-blazer-striped-shirt-beige-chinos','look-navy-vneck-striped-shirt-charcoal-dress','look-65','look-89']);
+  const legacyStripedSlot=new Set(['look-navy-blazer-striped-shirt-beige-chinos','look-navy-vneck-striped-shirt-charcoal-dress','look-89']);
   D.looks.forEach(look=>{
     if(legacyStripedSlot.has(look.id))look.pieces=[...new Set((look.pieces||[]).map(id=>id==='striped-blue-linen-shirt'?'light-blue-oxford':id))];
   });

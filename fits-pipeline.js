@@ -15,12 +15,12 @@
     "women-rules.js?v=1","dataset-integrity.js?v=1","closet-swaps.js?v=5","garment-kinds.js?v=8","women-piece-images.js?v=5"
   ]:[
     // Source data: edit records in data-catalog.js and bump its ?v= here
-    'data-catalog.js?v=57',
+    'data-catalog.js?v=58',
     // Wardrobe cleanup
     'wardrobe-canonical-v2.js?v=5',
     'look-aliases.js?v=1',
     'wardrobe-normalize.js?v=1',
-    'wardrobe-redundancy.js?v=14',
+    'wardrobe-redundancy.js?v=15',
     'wardrobe-draft-prune.js?v=3',
     // Approved looks, families and ownership
     'approved-look-12.js?v=2',
