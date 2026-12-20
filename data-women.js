@@ -151,6 +151,110 @@ window.FITS_DATA={
       "looks": [
         "women-look-scarlet-black-top"
       ]
+    },
+    {
+      "id": "women-family-corduroy-ivory",
+      "name": "Black Corduroy & Ivory Knit",
+      "hero": "women-look-corduroy-ivory",
+      "looks": [
+        "women-look-corduroy-ivory"
+      ]
+    },
+    {
+      "id": "women-family-corduroy-blue-shirt",
+      "name": "Black Corduroy & Blue Poplin",
+      "hero": "women-look-corduroy-blue-shirt",
+      "looks": [
+        "women-look-corduroy-blue-shirt"
+      ]
+    },
+    {
+      "id": "women-family-corduroy-burgundy",
+      "name": "Black Corduroy & Burgundy Satin",
+      "hero": "women-look-corduroy-burgundy",
+      "looks": [
+        "women-look-corduroy-burgundy"
+      ]
+    },
+    {
+      "id": "women-family-chocolate-white-tee",
+      "name": "Chocolate & White Tee",
+      "hero": "women-look-chocolate-white-tee",
+      "looks": [
+        "women-look-chocolate-white-tee"
+      ]
+    },
+    {
+      "id": "women-family-chocolate-blue-shirt",
+      "name": "Chocolate & Blue Poplin",
+      "hero": "women-look-chocolate-blue-shirt",
+      "looks": [
+        "women-look-chocolate-blue-shirt"
+      ]
+    },
+    {
+      "id": "women-family-chocolate-black-top",
+      "name": "Chocolate & Black Top",
+      "hero": "women-look-chocolate-black-top",
+      "looks": [
+        "women-look-chocolate-black-top"
+      ]
+    },
+    {
+      "id": "women-family-linen-white-chocolate",
+      "name": "White Linen & Chocolate",
+      "hero": "women-look-linen-white-chocolate",
+      "looks": [
+        "women-look-linen-white-chocolate"
+      ]
+    },
+    {
+      "id": "women-family-linen-white-scarlet",
+      "name": "White Linen & Scarlet",
+      "hero": "women-look-linen-white-scarlet",
+      "looks": [
+        "women-look-linen-white-scarlet"
+      ]
+    },
+    {
+      "id": "women-family-linen-white-indigo",
+      "name": "White Linen & Dark Denim",
+      "hero": "women-look-linen-white-indigo",
+      "looks": [
+        "women-look-linen-white-indigo"
+      ]
+    },
+    {
+      "id": "women-family-linen-white-tonal",
+      "name": "White Linen & Tonal White",
+      "hero": "women-look-linen-white-tonal",
+      "looks": [
+        "women-look-linen-white-tonal"
+      ]
+    },
+    {
+      "id": "women-family-linen-white-olive",
+      "name": "White Linen & Olive Bermudas",
+      "hero": "women-look-linen-white-olive",
+      "looks": [
+        "women-look-linen-white-olive"
+      ]
+    },
+    {
+      "id": "women-family-linen-white-champagne",
+      "name": "White Linen & Champagne Satin",
+      "hero": "women-look-linen-white-champagne",
+      "looks": [
+        "women-look-linen-white-champagne"
+      ]
+    },
+    {
+      "id": "women-family-linen-white-black",
+      "name": "White Linen & Black Tailoring",
+      "hero": "women-look-linen-white-black",
+      "looks": [
+        "women-look-linen-white-black"
+      ]
     }
   ],
   "looks": [
@@ -530,6 +634,258 @@ window.FITS_DATA={
         "women-black-strappy-sandals",
         "women-gold-hoops"
       ]
+    },
+    {
+      "id": "women-look-corduroy-ivory",
+      "family": "women-family-corduroy-ivory",
+      "name": "Black Corduroy & Ivory Knit",
+      "image": "assets/women/look-corduroy-ivory.webp",
+      "formal": 1,
+      "style": "Relaxed",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Transition",
+        "Weekend"
+      ],
+      "pieces": [
+        "women-ivory-crewneck-sweater",
+        "women-slim-black-corduroy",
+        "women-white-sneakers"
+      ]
+    },
+    {
+      "id": "women-look-corduroy-blue-shirt",
+      "family": "women-family-corduroy-blue-shirt",
+      "name": "Black Corduroy & Blue Poplin",
+      "image": "assets/women/look-corduroy-blue-shirt.webp",
+      "formal": 2,
+      "style": "Smart casual",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Transition",
+        "Office",
+        "Weekend"
+      ],
+      "pieces": [
+        "women-blue-poplin-shirt",
+        "women-slim-black-corduroy",
+        "women-black-penny-loafers"
+      ]
+    },
+    {
+      "id": "women-look-corduroy-burgundy",
+      "family": "women-family-corduroy-burgundy",
+      "name": "Black Corduroy & Burgundy Satin",
+      "image": "assets/women/look-corduroy-burgundy.webp",
+      "formal": 3,
+      "style": "Sharp",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Transition",
+        "Dinner"
+      ],
+      "pieces": [
+        "women-burgundy-satin-blouse",
+        "women-slim-black-corduroy",
+        "women-black-ankle-boots",
+        "women-gold-hoops"
+      ]
+    },
+    {
+      "id": "women-look-chocolate-white-tee",
+      "family": "women-family-chocolate-white-tee",
+      "name": "Chocolate & White Tee",
+      "image": "assets/women/look-chocolate-white-tee.webp",
+      "formal": 1,
+      "style": "Relaxed",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Weekend",
+        "Travel"
+      ],
+      "pieces": [
+        "women-white-tee",
+        "women-chocolate-wide-leg-trousers",
+        "women-white-sneakers"
+      ]
+    },
+    {
+      "id": "women-look-chocolate-blue-shirt",
+      "family": "women-family-chocolate-blue-shirt",
+      "name": "Chocolate & Blue Poplin",
+      "image": "assets/women/look-chocolate-blue-shirt.webp",
+      "formal": 2,
+      "style": "Smart casual",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Weekend",
+        "Travel"
+      ],
+      "pieces": [
+        "women-blue-poplin-shirt",
+        "women-chocolate-wide-leg-trousers",
+        "women-brown-flat-sandal"
+      ]
+    },
+    {
+      "id": "women-look-chocolate-black-top",
+      "family": "women-family-chocolate-black-top",
+      "name": "Chocolate & Black Top",
+      "image": "assets/women/look-chocolate-black-top.webp",
+      "formal": 3,
+      "style": "Sharp",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Dinner",
+        "Travel"
+      ],
+      "pieces": [
+        "women-black-square-neck-top",
+        "women-chocolate-wide-leg-trousers",
+        "women-black-strappy-sandals",
+        "women-gold-hoops"
+      ]
+    },
+    {
+      "id": "women-look-linen-white-chocolate",
+      "family": "women-family-linen-white-chocolate",
+      "name": "White Linen & Chocolate",
+      "image": "assets/women/look-linen-white-chocolate.webp",
+      "formal": 2,
+      "style": "Smart casual",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Weekend",
+        "Travel"
+      ],
+      "pieces": [
+        "women-white-linen-shirt",
+        "women-chocolate-wide-leg-trousers",
+        "women-brown-flat-sandal"
+      ]
+    },
+    {
+      "id": "women-look-linen-white-scarlet",
+      "family": "women-family-linen-white-scarlet",
+      "name": "White Linen & Scarlet",
+      "image": "assets/women/look-linen-white-scarlet.webp",
+      "formal": 2,
+      "style": "Smart casual",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Dinner",
+        "Travel"
+      ],
+      "pieces": [
+        "women-white-linen-shirt",
+        "women-scarlet-pleated-trousers",
+        "women-black-strappy-sandals",
+        "women-gold-hoops"
+      ]
+    },
+    {
+      "id": "women-look-linen-white-indigo",
+      "family": "women-family-linen-white-indigo",
+      "name": "White Linen & Dark Denim",
+      "image": "assets/women/look-linen-white-indigo.webp",
+      "formal": 1,
+      "style": "Relaxed",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Weekend",
+        "Travel"
+      ],
+      "pieces": [
+        "women-white-linen-shirt",
+        "women-indigo-straight-jeans",
+        "women-white-sneakers"
+      ]
+    },
+    {
+      "id": "women-look-linen-white-tonal",
+      "family": "women-family-linen-white-tonal",
+      "name": "White Linen & Tonal White",
+      "image": "assets/women/look-linen-white-tonal.webp",
+      "formal": 2,
+      "style": "Smart casual",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Dinner",
+        "Travel"
+      ],
+      "pieces": [
+        "women-white-linen-shirt",
+        "women-white-fitted-tank",
+        "women-white-wide-leg-trousers",
+        "women-brown-flat-sandal",
+        "women-woven-raffia-clutch"
+      ]
+    },
+    {
+      "id": "women-look-linen-white-olive",
+      "family": "women-family-linen-white-olive",
+      "name": "White Linen & Olive Bermudas",
+      "image": "assets/women/look-linen-white-olive.webp",
+      "formal": 1,
+      "style": "Relaxed",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Weekend",
+        "Travel"
+      ],
+      "pieces": [
+        "women-white-linen-shirt",
+        "women-olive-tailored-bermudas",
+        "women-brown-flat-sandal"
+      ]
+    },
+    {
+      "id": "women-look-linen-white-champagne",
+      "family": "women-family-linen-white-champagne",
+      "name": "White Linen & Champagne Satin",
+      "image": "assets/women/look-linen-white-champagne.webp",
+      "formal": 3,
+      "style": "Sharp",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Dinner",
+        "Travel"
+      ],
+      "pieces": [
+        "women-white-linen-shirt",
+        "women-champagne-satin-midi-skirt",
+        "women-nude-flat-sandals",
+        "women-gold-hoops"
+      ]
+    },
+    {
+      "id": "women-look-linen-white-black",
+      "family": "women-family-linen-white-black",
+      "name": "White Linen & Black Tailoring",
+      "image": "assets/women/look-linen-white-black.webp",
+      "formal": 3,
+      "style": "Sharp",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Dinner",
+        "Travel"
+      ],
+      "pieces": [
+        "women-white-linen-shirt",
+        "women-black-fluid-wide-leg-trousers",
+        "women-black-strappy-sandals",
+        "women-black-envelope-clutch"
+      ]
     }
   ],
   "pieces": [
@@ -710,6 +1066,90 @@ window.FITS_DATA={
     {
       "id": "women-black-strappy-sandals",
       "name": "Black strappy sandals",
+      "category": "Shoes",
+      "status": "missing"
+    },
+    {
+      "id": "women-slim-black-corduroy",
+      "name": "Black slim corduroy trousers",
+      "category": "Pants",
+      "status": "missing"
+    },
+    {
+      "id": "women-ivory-crewneck-sweater",
+      "name": "Ivory crewneck sweater",
+      "category": "Top",
+      "status": "missing"
+    },
+    {
+      "id": "women-black-penny-loafers",
+      "name": "Black leather penny loafers",
+      "category": "Shoes",
+      "status": "missing"
+    },
+    {
+      "id": "women-burgundy-satin-blouse",
+      "name": "Burgundy satin button-down blouse",
+      "category": "Top",
+      "status": "missing"
+    },
+    {
+      "id": "women-chocolate-wide-leg-trousers",
+      "name": "Chocolate wide-leg woven trousers",
+      "category": "Pants",
+      "status": "missing"
+    },
+    {
+      "id": "women-white-linen-shirt",
+      "name": "White long-sleeve linen shirt",
+      "category": "Top",
+      "status": "missing"
+    },
+    {
+      "id": "women-white-wide-leg-trousers",
+      "name": "White tailored wide-leg trousers",
+      "category": "Pants",
+      "status": "missing"
+    },
+    {
+      "id": "women-white-fitted-tank",
+      "name": "White fitted tank top",
+      "category": "Top",
+      "status": "missing"
+    },
+    {
+      "id": "women-woven-raffia-clutch",
+      "name": "Natural woven raffia clutch",
+      "category": "Accessory",
+      "status": "missing"
+    },
+    {
+      "id": "women-olive-tailored-bermudas",
+      "name": "Olive tailored Bermuda shorts",
+      "category": "Pants",
+      "status": "missing"
+    },
+    {
+      "id": "women-champagne-satin-midi-skirt",
+      "name": "Champagne satin midi skirt",
+      "category": "Skirt",
+      "status": "missing"
+    },
+    {
+      "id": "women-black-fluid-wide-leg-trousers",
+      "name": "Black fluid wide-leg trousers",
+      "category": "Pants",
+      "status": "missing"
+    },
+    {
+      "id": "women-black-envelope-clutch",
+      "name": "Black leather envelope clutch",
+      "category": "Accessory",
+      "status": "missing"
+    },
+    {
+      "id": "women-nude-flat-sandals",
+      "name": "Nude beige flat sandals",
       "category": "Shoes",
       "status": "missing"
     }

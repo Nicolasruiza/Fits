@@ -32,11 +32,11 @@ assert.equal(women.FITS_COLLECTION,'women');
 run(women,['fits-pipeline.js']);
 run(women,women.FITS_PIPELINE.map(f=>f.split('?')[0]));
 run(women,['looks-v5-core.js']);
-assert.equal(women.FITS_HEALTH.looks,19);
-assert.equal(women.FITS_HEALTH.pieces,30);
-assert.equal(women.FITS_DATA.looks.filter(x=>x.pieces.includes('women-indigo-straight-jeans')).length,11);
+assert.equal(women.FITS_HEALTH.looks,32);
+assert.equal(women.FITS_HEALTH.pieces,44);
+assert.equal(women.FITS_DATA.looks.filter(x=>x.pieces.includes('women-indigo-straight-jeans')).length,12);
 for(const src of [...Object.values(women.FITS_CATALOG_IMAGES),...women.FITS_DATA.looks.map(l=>l.image)])assert(fs.statSync(src).size>1024,src);
-assert.equal(Object.keys(women.FITS_CATALOG_IMAGES).length,30);
+assert.equal(Object.keys(women.FITS_CATALOG_IMAGES).length,44);
 const scarlet=women.FITS_DATA.looks.filter(look=>look.id.startsWith('women-look-scarlet-'));
 assert.equal(scarlet.length,3);
 assert.equal(new Set(scarlet.map(look=>look.family)).size,3);
@@ -46,6 +46,14 @@ for(const look of scarlet){
   assert(look.pieces.includes('women-scarlet-pleated-trousers'));
   assert.deepEqual(Array.from(look.climate.seasons),['Summer']);
   assert(look.pieces.every(piece=>women.FITS_CATALOG_IMAGES[piece]));
+}
+const newLooks = ["women-look-corduroy-ivory","women-look-corduroy-blue-shirt","women-look-corduroy-burgundy","women-look-chocolate-white-tee","women-look-chocolate-blue-shirt","women-look-chocolate-black-top","women-look-linen-white-chocolate","women-look-linen-white-scarlet","women-look-linen-white-indigo","women-look-linen-white-tonal","women-look-linen-white-olive","women-look-linen-white-champagne","women-look-linen-white-black"].map(id=>women.FITS_DATA.looks.find(look=>look.id===id));
+assert.equal(new Set(newLooks.map(look=>look.family)).size,13);
+for(const look of newLooks) {
+  assert(look.pieces.every(id=>women.FITS_CATALOG_IMAGES[id]));
+  const family=women.FITS_DATA.families.find(f=>f.id===look.family);
+  assert.deepEqual(Array.from(family.looks),[look.id]);
+  assert(!look.id.includes('linen-white-')||look.pieces.includes('women-white-linen-shirt'));
 }
 assert.equal(Object.keys(women.FITS_V5.state().wardrobe).length,0);
 women.FITS_V5.write('fitsWardrobe',{'women-indigo-straight-jeans':'owned'});
