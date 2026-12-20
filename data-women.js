@@ -127,6 +127,16 @@ window.FITS_DATA={
       "looks": [
         "women-look-chocolate-satin"
       ]
+    },
+    {
+      "id": "women-family-scarlet-trousers",
+      "name": "Scarlet Pleated Trousers",
+      "hero": "women-look-scarlet-white-tee",
+      "looks": [
+        "women-look-scarlet-white-tee",
+        "women-look-scarlet-ivory-knit",
+        "women-look-scarlet-black-top"
+      ]
     }
   ],
   "looks": [
@@ -448,6 +458,64 @@ window.FITS_DATA={
         "women-black-ankle-boots",
         "women-black-shoulder-bag"
       ]
+    },
+    {
+      "id": "women-look-scarlet-white-tee",
+      "family": "women-family-scarlet-trousers",
+      "name": "Scarlet & White Tee",
+      "image": "assets/women/look-scarlet-white-tee.webp",
+      "formal": 1,
+      "style": "Relaxed",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Weekend",
+        "Travel"
+      ],
+      "pieces": [
+        "women-white-tee",
+        "women-scarlet-pleated-trousers",
+        "women-white-sneakers"
+      ]
+    },
+    {
+      "id": "women-look-scarlet-ivory-knit",
+      "family": "women-family-scarlet-trousers",
+      "name": "Scarlet & Ivory Knit",
+      "image": "assets/women/look-scarlet-ivory-knit.webp",
+      "formal": 2,
+      "style": "Smart casual",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Weekend",
+        "Travel"
+      ],
+      "pieces": [
+        "women-ivory-ribbed-sleeveless-top",
+        "women-scarlet-pleated-trousers",
+        "women-brown-flat-sandal"
+      ]
+    },
+    {
+      "id": "women-look-scarlet-black-top",
+      "family": "women-family-scarlet-trousers",
+      "name": "Scarlet & Black Evening",
+      "image": "assets/women/look-scarlet-black-top.webp",
+      "formal": 3,
+      "style": "Sharp",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Dinner",
+        "Travel"
+      ],
+      "pieces": [
+        "women-black-square-neck-top",
+        "women-scarlet-pleated-trousers",
+        "women-black-strappy-sandals",
+        "women-gold-hoops"
+      ]
     }
   ],
   "pieces": [
@@ -605,6 +673,30 @@ window.FITS_DATA={
       "id": "women-black-shoulder-bag",
       "name": "Black leather shoulder bag",
       "category": "Accessory",
+      "status": "missing"
+    },
+    {
+      "id": "women-scarlet-pleated-trousers",
+      "name": "Scarlet pleated wide-leg trousers",
+      "category": "Pants",
+      "status": "missing"
+    },
+    {
+      "id": "women-ivory-ribbed-sleeveless-top",
+      "name": "Ivory ribbed sleeveless knit top",
+      "category": "Top",
+      "status": "missing"
+    },
+    {
+      "id": "women-black-square-neck-top",
+      "name": "Black square-neck sleeveless top",
+      "category": "Top",
+      "status": "missing"
+    },
+    {
+      "id": "women-black-strappy-sandals",
+      "name": "Black strappy sandals",
+      "category": "Shoes",
       "status": "missing"
     }
   ],
