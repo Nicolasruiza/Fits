@@ -37,10 +37,12 @@ assert.equal(women.FITS_HEALTH.pieces,30);
 assert.equal(women.FITS_DATA.looks.filter(x=>x.pieces.includes('women-indigo-straight-jeans')).length,11);
 for(const src of [...Object.values(women.FITS_CATALOG_IMAGES),...women.FITS_DATA.looks.map(l=>l.image)])assert(fs.statSync(src).size>1024,src);
 assert.equal(Object.keys(women.FITS_CATALOG_IMAGES).length,30);
-const scarlet=women.FITS_DATA.families.find(f=>f.id==='women-family-scarlet-trousers');
-assert.equal(scarlet.looks.length,3);
-for(const id of scarlet.looks){
-  const look=women.FITS_DATA.looks.find(l=>l.id===id);
+const scarlet=women.FITS_DATA.looks.filter(look=>look.id.startsWith('women-look-scarlet-'));
+assert.equal(scarlet.length,3);
+assert.equal(new Set(scarlet.map(look=>look.family)).size,3);
+for(const look of scarlet){
+  const family=women.FITS_DATA.families.find(f=>f.id===look.family);
+  assert.deepEqual(Array.from(family.looks),[look.id]);
   assert(look.pieces.includes('women-scarlet-pleated-trousers'));
   assert.deepEqual(Array.from(look.climate.seasons),['Summer']);
   assert(look.pieces.every(piece=>women.FITS_CATALOG_IMAGES[piece]));

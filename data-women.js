@@ -130,11 +130,25 @@ window.FITS_DATA={
     },
     {
       "id": "women-family-scarlet-trousers",
-      "name": "Scarlet Pleated Trousers",
+      "name": "Scarlet & White Tee",
       "hero": "women-look-scarlet-white-tee",
       "looks": [
-        "women-look-scarlet-white-tee",
-        "women-look-scarlet-ivory-knit",
+        "women-look-scarlet-white-tee"
+      ]
+    },
+    {
+      "id": "women-family-scarlet-ivory-knit",
+      "name": "Scarlet & Ivory Knit",
+      "hero": "women-look-scarlet-ivory-knit",
+      "looks": [
+        "women-look-scarlet-ivory-knit"
+      ]
+    },
+    {
+      "id": "women-family-scarlet-black-top",
+      "name": "Scarlet & Black Evening",
+      "hero": "women-look-scarlet-black-top",
+      "looks": [
         "women-look-scarlet-black-top"
       ]
     }
@@ -480,7 +494,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-look-scarlet-ivory-knit",
-      "family": "women-family-scarlet-trousers",
+      "family": "women-family-scarlet-ivory-knit",
       "name": "Scarlet & Ivory Knit",
       "image": "assets/women/look-scarlet-ivory-knit.webp",
       "formal": 2,
@@ -499,7 +513,7 @@ window.FITS_DATA={
     },
     {
       "id": "women-look-scarlet-black-top",
-      "family": "women-family-scarlet-trousers",
+      "family": "women-family-scarlet-black-top",
       "name": "Scarlet & Black Evening",
       "image": "assets/women/look-scarlet-black-top.webp",
       "formal": 3,
