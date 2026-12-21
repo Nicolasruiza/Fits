@@ -11,7 +11,7 @@
    scripts/audit-fits.mjs and scripts/validate-data.mjs read FITS_PIPELINE to run the same steps in Node. */
 (()=>{
   const steps=window.FITS_COLLECTION==="women"?[
-    "data-women.js?v=9","look-aliases.js?v=1","climate-rules.js?v=6","winter-layers.js?v=6",
+    "data-women.js?v=10","look-aliases.js?v=1","climate-rules.js?v=6","winter-layers.js?v=6",
     "women-rules.js?v=1","dataset-integrity.js?v=1","closet-swaps.js?v=5","garment-kinds.js?v=8","women-piece-images.js?v=6"
   ]:[
     // Source data: edit records in data-catalog.js and bump its ?v= here

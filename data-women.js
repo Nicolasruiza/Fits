@@ -351,6 +351,30 @@ window.FITS_DATA={
       "looks": [
         "women-look-white-pleats-black-top"
       ]
+    },
+    {
+      "id": "women-family-olive-tank-chocolate-trousers",
+      "name": "Olive Tank & Chocolate Trousers",
+      "hero": "women-look-olive-tank-chocolate-trousers",
+      "looks": [
+        "women-look-olive-tank-chocolate-trousers"
+      ]
+    },
+    {
+      "id": "women-family-white-cami-scarlet-trousers",
+      "name": "White Cami & Scarlet Trousers",
+      "hero": "women-look-white-cami-scarlet-trousers",
+      "looks": [
+        "women-look-white-cami-scarlet-trousers"
+      ]
+    },
+    {
+      "id": "women-family-burgundy-satin-indigo",
+      "name": "Burgundy Satin & Indigo Jeans",
+      "hero": "women-look-burgundy-satin-indigo",
+      "looks": [
+        "women-look-burgundy-satin-indigo"
+      ]
     }
   ],
   "looks": [
@@ -1215,6 +1239,65 @@ window.FITS_DATA={
         "women-white-wide-leg-trousers",
         "women-black-strappy-sandals",
         "women-black-envelope-clutch"
+      ]
+    },
+    {
+      "id": "women-look-olive-tank-chocolate-trousers",
+      "family": "women-family-olive-tank-chocolate-trousers",
+      "name": "Olive Tank & Chocolate Trousers",
+      "image": "assets/women/look-olive-tank-chocolate-trousers.webp",
+      "formal": 2,
+      "style": "Smart casual",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Weekend",
+        "Travel"
+      ],
+      "pieces": [
+        "women-olive-crewneck-tank",
+        "women-chocolate-wide-leg-trousers",
+        "women-brown-flat-sandal",
+        "women-woven-raffia-clutch"
+      ]
+    },
+    {
+      "id": "women-look-white-cami-scarlet-trousers",
+      "family": "women-family-white-cami-scarlet-trousers",
+      "name": "White Cami & Scarlet Trousers",
+      "image": "assets/women/look-white-cami-scarlet-trousers.webp",
+      "formal": 3,
+      "style": "Sharp",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Dinner",
+        "Travel"
+      ],
+      "pieces": [
+        "women-white-v-neck-cami-bodysuit",
+        "women-scarlet-pleated-trousers",
+        "women-black-strappy-sandals",
+        "women-gold-hoops"
+      ]
+    },
+    {
+      "id": "women-look-burgundy-satin-indigo",
+      "family": "women-family-burgundy-satin-indigo",
+      "name": "Burgundy Satin & Indigo Jeans",
+      "image": "assets/women/look-burgundy-satin-indigo.webp",
+      "formal": 2,
+      "style": "Smart casual",
+      "publishedOn": "2026-12-20",
+      "badges": [
+        "Summer",
+        "Dinner",
+        "Travel"
+      ],
+      "pieces": [
+        "women-burgundy-satin-blouse",
+        "women-indigo-straight-jeans",
+        "women-black-strappy-sandals"
       ]
     }
   ],

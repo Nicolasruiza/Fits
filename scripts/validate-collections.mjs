@@ -32,9 +32,9 @@ assert.equal(women.FITS_COLLECTION,'women');
 run(women,['fits-pipeline.js']);
 run(women,women.FITS_PIPELINE.map(f=>f.split('?')[0]));
 run(women,['looks-v5-core.js']);
-assert.equal(women.FITS_HEALTH.looks,44);
+assert.equal(women.FITS_HEALTH.looks,47);
 assert.equal(women.FITS_HEALTH.pieces,50);
-assert.equal(women.FITS_DATA.looks.filter(x=>x.pieces.includes('women-indigo-straight-jeans')).length,13);
+assert.equal(women.FITS_DATA.looks.filter(x=>x.pieces.includes('women-indigo-straight-jeans')).length,14);
 for(const src of [...Object.values(women.FITS_CATALOG_IMAGES),...women.FITS_DATA.looks.map(l=>l.image)])assert(fs.statSync(src).size>1024,src);
 assert.equal(Object.keys(women.FITS_CATALOG_IMAGES).length,50);
 const scarlet=women.FITS_DATA.looks.filter(look=>look.id.startsWith('women-look-scarlet-'));
@@ -54,6 +54,14 @@ for(const look of newLooks) {
   const family=women.FITS_DATA.families.find(f=>f.id===look.family);
   assert.deepEqual(Array.from(family.looks),[look.id]);
   assert(!look.id.includes('linen-white-')||look.pieces.includes('women-white-linen-shirt'));
+}
+const remixes = [["women-look-olive-tank-chocolate-trousers",["women-olive-crewneck-tank","women-chocolate-wide-leg-trousers","women-brown-flat-sandal","women-woven-raffia-clutch"]],["women-look-white-cami-scarlet-trousers",["women-white-v-neck-cami-bodysuit","women-scarlet-pleated-trousers","women-black-strappy-sandals","women-gold-hoops"]],["women-look-burgundy-satin-indigo",["women-burgundy-satin-blouse","women-indigo-straight-jeans","women-black-strappy-sandals"]]];
+for(const [id,pieces] of remixes){
+  const look=women.FITS_DATA.looks.find(l=>l.id===id);
+  assert.deepEqual(Array.from(look.pieces),pieces);
+  assert(look.pieces.every(piece=>women.FITS_CATALOG_IMAGES[piece]));
+  assert.deepEqual(Array.from(women.FITS_DATA.families.find(f=>f.id===look.family).looks),[id]);
+  assert.deepEqual(Array.from(look.climate.seasons),['Summer']);
 }
 const latest = ["women-look-denim-short-white-linen","women-look-denim-short-cami-body","women-look-denim-short-black-top","women-look-olive-tank-denim-short","women-look-olive-tank-indigo","women-look-olive-tank-white-pleats","women-look-oatmeal-body-white-jean","women-look-oatmeal-body-denim-short","women-look-burgundy-satin-white-jeans","women-look-white-pleats-blue-shirt","women-look-white-pleats-white-linen","women-look-white-pleats-black-top"].map(id=>women.FITS_DATA.looks.find(l=>l.id===id));
 assert.equal(new Set(latest.map(l=>l.family)).size,12);
