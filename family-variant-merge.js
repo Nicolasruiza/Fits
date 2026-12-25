@@ -38,7 +38,7 @@
     'family-look-153':'family-blazer-tee',
     'family-v-b-navy-blazer-white-tee-or-polo-navy':'family-blazer-tee'
   };
-  merge('family-v-k-navy-quarterzip-light-shirt-beige','Navy quarter-zip + light shirt + beige trousers',['look-169','look-170','look-162','look-33'],'look-169');
+  merge('family-v-k-navy-quarterzip-light-shirt-beige','Navy quarter-zip + light shirt + beige trousers',['look-169','look-170','look-162','look-33','look-navy-quarterzip-white-cream-suede-loafers'],'look-169');
   merge('family-v-k-navy-crewneck-light-shirt-beige','Navy crewneck + light shirt + beige trousers',['look-118','look-127','look-128','look-38','look-75','look-navy-crewneck-white-shirt-beige-chinos'],'look-118');
   merge('family-v-t-white-shirt-beige','White shirt + beige trousers',['look-42','look-white-shirt-beige-chinos-white-sneakers','look-154'],'look-42');
   merge('family-v-t-white-tee-beige','White tee + beige trousers',['look-43','look-99'],'look-43');
