@@ -19,7 +19,7 @@
    - lookAliases resolves legacy bookmarks and rotation history to the identical existing look. */
 window.FITS_DATA={
 families:[
-{"id":"family-brown-suede-overshirt-cream-cable-dark-denim","name":"Brown suede overshirt + cream cable knit + dark denim","hero":"look-brown-suede-overshirt-cream-cable-dark-denim","looks":["look-brown-suede-overshirt-cream-cable-dark-denim"]},
+{"id":"family-brown-suede-overshirt-cream-cable-dark-denim","name":"Brown suede jacket + cream cable knit + dark denim","hero":"look-brown-suede-overshirt-cream-cable-dark-denim","looks":["look-brown-suede-overshirt-cream-cable-dark-denim"]},
 {"id":"family-navy-knit-blue-oxford-dark-denim-loafers","name":"Navy crewneck + light blue Oxford + dark denim","hero":"look-navy-knit-blue-oxford-dark-denim-loafers","looks":["look-navy-knit-blue-oxford-dark-denim-loafers"]},
 {id:'family-look-208',name:'Dark brown café racer + charcoal henley + dark denim',hero:'look-208',looks:['look-208']},
 {id:'family-look-209',name:'Dark brown café racer + cream crewneck + charcoal trousers',hero:'look-209',looks:['look-209']},
@@ -324,7 +324,7 @@ families:[
 {"id":"family-navy-harrington-quarterzip-dark-taupe","name":"Navy Harrington jacket + navy quarter-zip + dark taupe chinos","hero":"look-navy-harrington-quarterzip-dark-taupe","looks":["look-navy-harrington-quarterzip-dark-taupe"]}
 ],
 looks:[
-{"id":"look-brown-suede-overshirt-cream-cable-dark-denim","publishedOn":"2026-12-26","family":"family-brown-suede-overshirt-cream-cable-dark-denim","name":"Brown suede overshirt + cream cable-knit crewneck + dark denim + brown lace-up boots","image":"assets/look-brown-suede-overshirt-cream-cable-dark-denim.webp?v=1","formal":2,"badges":["Weekend","Dinner","Travel"],"pieces":["brown-suede-button-overshirt","cream-cable-knit-crewneck","dark-denim","darkbrown-leather-service-boots"]},
+{"id":"look-brown-suede-overshirt-cream-cable-dark-denim","publishedOn":"2026-12-26","family":"family-brown-suede-overshirt-cream-cable-dark-denim","name":"Brown suede jacket + cream cable-knit crewneck + dark denim + brown lace-up boots","image":"assets/look-brown-suede-overshirt-cream-cable-dark-denim.webp?v=2","formal":2,"badges":["Weekend","Dinner","Travel"],"pieces":["brown-suede-jacket","cream-cable-knit-crewneck","dark-denim","darkbrown-leather-service-boots","dark-belt"]},
 {"id":"look-navy-knit-blue-oxford-dark-denim-loafers","publishedOn":"2026-12-26","family":"family-navy-knit-blue-oxford-dark-denim-loafers","name":"Navy crewneck + light blue Oxford + dark denim + dark brown suede loafers","image":"assets/look-navy-knit-blue-oxford-dark-denim-loafers.webp?v=1","formal":2,"badges":["Weekend","Office","Dinner","Travel"],"pieces":["navy-crewneck","light-blue-oxford","dark-denim","darkbrown-suede-loafers","brown-belt"]},
 {id:'look-blue-microstripe-waistcoat-navy-dress-burgundy-tie',family:'family-blue-microstripe-waistcoat-navy-dress-trousers',name:'Blue micro-stripe waistcoat + burgundy tie + navy dress trousers',image:'assets/look-blue-microstripe-waistcoat-navy-dress-burgundy-tie.webp?v=1',publishedOn:'2026-11-10',formal:4,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','owned-dark-burgundy-silk-tie','navy-dress-trousers','owned-brown-leather-captoe']},
 {id:'look-blue-microstripe-waistcoat-navy-dress-open-collar',family:'family-blue-microstripe-waistcoat-navy-dress-trousers',name:'Blue micro-stripe waistcoat + white shirt + navy dress trousers',image:'assets/look-blue-microstripe-waistcoat-navy-dress-open-collar.webp?v=1',publishedOn:'2026-11-10',formal:3,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','navy-dress-trousers','owned-brown-leather-captoe']},
@@ -685,7 +685,6 @@ looks:[
 ],
 pieces:[
 {"id":"cream-cable-knit-crewneck","name":"Cream cable-knit crewneck sweater","category":"Top","status":"missing","colorIds":["ivory"],"shopQuery":"Men ivory cream Aran cable knit crewneck sweater","styleNote":"Distinct braided cable texture and crew neck; not the smooth cream sweater or cable-knit turtleneck."},
-{"id":"brown-suede-button-overshirt","name":"Chocolate brown suede button-front overshirt","category":"Outerwear","status":"missing","colorIds":["chocolate"],"shopQuery":"Men chocolate brown suede button front overshirt shirt jacket","styleNote":"Button-front suede shirt jacket, distinct from the existing zip-front suede jacket and cotton workwear overshirt."},
 {id:'owned-dark-brown-leather-cafe-racer',name:'Brown leather café racer',shopQuery:'Dark brown leather café racer jacket',category:'Outerwear',status:'owned'},
 {id:'owned-blue-tailored-waistcoat',name:'Blue pinstripe waistcoat',shopQuery:'Blue micro-stripe tailored waistcoat',category:'Top',status:'owned'},
 {id:'owned-dark-burgundy-silk-tie',name:'Burgundy silk tie',shopQuery:'Dark burgundy silk tie',category:'Accessory',status:'owned'},
@@ -771,7 +770,7 @@ pieces:[
 {id:'navy-slip-ons',name:'Navy slip-on shoes',category:'Shoes',status:'missing'},
 {id:'black-leather-jacket',name:'Black leather jacket',category:'Outerwear',status:'missing'},
 {id:'brown-leather-jacket',name:'Brown leather jacket with shirt collar',category:'Outerwear',status:'missing'},
-{id:'brown-suede-jacket',name:'Brown suede jacket',category:'Outerwear',status:'missing'},
+{id:'brown-suede-jacket',name:'Brown suede jacket',category:'Outerwear',status:'missing',"colorIds":["chocolate"]},
 {id:'blue-denim-jacket',name:'Blue denim jacket',category:'Outerwear',status:'missing'},
 {id:'cream-chinos',name:'Cream chinos',category:'Pants',status:'missing'},
 {id:'cognac-suede-jacket',name:'Cognac suede jacket',category:'Outerwear',status:'missing'},

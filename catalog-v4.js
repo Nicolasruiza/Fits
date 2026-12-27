@@ -136,6 +136,5 @@ Object.assign(window.FITS_CATALOG_IMAGES,{"cognac-leather-derby":"assets/wardrob
 Object.assign(window.FITS_CATALOG_IMAGES,{"navy-harrington-jacket":"assets/wardrobe-standardized/navy-harrington-jacket.webp?v=1","dark-taupe-chinos":"assets/wardrobe-standardized/dark-taupe-chinos.webp?v=1"});
 
 Object.assign(window.FITS_CATALOG_IMAGES, {
-  "cream-cable-knit-crewneck":"assets/wardrobe-standardized/cream-cable-knit-crewneck.webp?v=1",
-  "brown-suede-button-overshirt":"assets/wardrobe-standardized/brown-suede-button-overshirt.webp?v=1"
+  "cream-cable-knit-crewneck":"assets/wardrobe-standardized/cream-cable-knit-crewneck.webp?v=1"
 });
