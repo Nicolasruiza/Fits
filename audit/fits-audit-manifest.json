@@ -2,12 +2,12 @@
  "generatedBy": "scripts/audit-fits.mjs --write",
  "note": "Machine-readable audit state. Regenerate after data or image changes; knownDebt is the baseline the audit tolerates so only new problems fail CI.",
  "summary": {
-  "pieces": 166,
+  "pieces": 168,
   "owned": 0,
-  "missing": 166,
-  "looks": 350,
-  "families": 277,
-  "localPieceImages": 166,
+  "missing": 168,
+  "looks": 356,
+  "families": 281,
+  "localPieceImages": 168,
   "externalPieceImages": 0,
   "pieceImagesWithoutAlpha": 0,
   "externalLookImages": 0,
@@ -48,6 +48,32 @@
   "minOverlapC": 3.2
  },
  "pieces": [
+  {
+   "id": "burgundy-turtleneck",
+   "name": "Burgundy fine-knit turtleneck sweater",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "heavy-knit",
+   "image": "assets/wardrobe-standardized/burgundy-turtleneck.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-indigo-burgundy-rollneck-brown-chelsea"
+   ]
+  },
+  {
+   "id": "navy-turtleneck",
+   "name": "Navy fine-knit turtleneck sweater",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "heavy-knit",
+   "image": "assets/wardrobe-standardized/navy-turtleneck.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-indigo-navy-rollneck-brown-suede-chelsea"
+   ]
+  },
   {
    "id": "cream-cable-knit-crewneck",
    "name": "Cream cable-knit crewneck sweater",
@@ -393,6 +419,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-cream-rollneck-white-sneakers",
     "look-navy-vest-cream-knit-brown-chelsea",
     "look-navy-vest-cream-turtleneck-dark-denim",
     "look-213"
@@ -584,6 +611,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-navy-cardigan-white-shirt-cognac-loafers",
     "look-color-grey-white-navy",
     "look-blue-microstripe-waistcoat-navy-dress-burgundy-tie",
     "look-blue-microstripe-waistcoat-navy-dress-open-collar",
@@ -1021,6 +1049,12 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-cream-rollneck-white-sneakers",
+    "look-indigo-camel-knit-brown-loafers",
+    "look-indigo-burgundy-rollneck-brown-chelsea",
+    "look-indigo-navy-cardigan-white-shirt-cognac-loafers",
+    "look-indigo-grey-knit-tan-chelsea",
+    "look-indigo-navy-rollneck-brown-suede-chelsea",
     "look-color-cream-vest-indigo",
     "look-brown-suede-overshirt-cream-cable-dark-denim",
     "look-navy-knit-blue-oxford-dark-denim-loafers",
@@ -1104,6 +1138,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-navy-cardigan-white-shirt-cognac-loafers",
     "look-color-blue-white-stone",
     "look-blue-waistcoat-beige-chinos",
     "look-01",
@@ -1190,6 +1225,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-cream-rollneck-white-sneakers",
     "look-color-grey-white-navy",
     "look-color-navy-tee-tan",
     "look-dark-green-crewneck-beige-chinos",
@@ -1358,6 +1394,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-grey-knit-tan-chelsea",
     "look-brown-workshirt-black-denim-tan-chelsea",
     "look-beige-polo-olive-chinos-tan-chelsea",
     "look-16",
@@ -1515,6 +1552,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-camel-knit-brown-loafers",
     "look-brown-suede-overshirt-cream-cable-dark-denim",
     "look-07",
     "look-grey-blazer-white-shirt-navy-dress",
@@ -1911,6 +1949,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-grey-knit-tan-chelsea",
     "look-color-grey-white-navy",
     "look-grey-crewneck-white-shirt-charcoal-denim",
     "look-44",
@@ -2020,6 +2059,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-camel-knit-brown-loafers",
     "look-beige-crewneck-white-shirt-ecru-chinos",
     "look-58",
     "look-85"
@@ -2340,6 +2380,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-burgundy-rollneck-brown-chelsea",
     "look-navy-vest-cream-knit-brown-chelsea",
     "look-41",
     "look-57",
@@ -2649,6 +2690,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-navy-rollneck-brown-suede-chelsea",
     "look-81",
     "look-85",
     "look-87",
@@ -2954,6 +2996,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-camel-knit-brown-loafers",
     "look-navy-knit-blue-oxford-dark-denim-loafers",
     "look-116",
     "look-black-tee-black-trousers-suede-loafers",
@@ -3023,6 +3066,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-indigo-navy-cardigan-white-shirt-cognac-loafers",
     "look-223",
     "look-245",
     "look-navy-cardigan-check-grey-chukka"
@@ -3387,6 +3431,178 @@
   }
  ],
  "looks": [
+  {
+   "id": "look-indigo-cream-rollneck-white-sneakers",
+   "name": "Cream cable-knit turtleneck + dark indigo jeans + white sneakers",
+   "pieces": [
+    "cream-cable-knit-turtleneck",
+    "dark-denim",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "cream-cable-knit-turtleneck",
+    "dark-denim",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-indigo-cream-rollneck-white-sneakers.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    10.3,
+    19.3
+   ],
+   "warmth": 1.9,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-indigo-camel-knit-brown-loafers",
+   "name": "Camel crewneck + dark indigo jeans + dark brown suede loafers",
+   "pieces": [
+    "tan-knit-sweater",
+    "dark-denim",
+    "darkbrown-suede-loafers",
+    "dark-belt"
+   ],
+   "missingPieces": [
+    "tan-knit-sweater",
+    "dark-denim",
+    "darkbrown-suede-loafers",
+    "dark-belt"
+   ],
+   "image": "assets/look-indigo-camel-knit-brown-loafers.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    13.5,
+    22.5
+   ],
+   "warmth": 1.5,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-indigo-burgundy-rollneck-brown-chelsea",
+   "name": "Burgundy turtleneck + dark indigo jeans + brown Chelsea boots",
+   "pieces": [
+    "burgundy-turtleneck",
+    "dark-denim",
+    "owned-brown-buckle-chelsea"
+   ],
+   "missingPieces": [
+    "burgundy-turtleneck",
+    "dark-denim",
+    "owned-brown-buckle-chelsea"
+   ],
+   "image": "assets/look-indigo-burgundy-rollneck-brown-chelsea.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    8.7,
+    17.7
+   ],
+   "warmth": 2.1,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-indigo-navy-cardigan-white-shirt-cognac-loafers",
+   "name": "Navy cardigan + white shirt + dark indigo jeans + cognac loafers",
+   "pieces": [
+    "navy-cardigan",
+    "white-shirt",
+    "dark-denim",
+    "brown-loafers"
+   ],
+   "missingPieces": [
+    "navy-cardigan",
+    "white-shirt",
+    "dark-denim",
+    "brown-loafers"
+   ],
+   "image": "assets/look-indigo-navy-cardigan-white-shirt-cognac-loafers.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    8.3,
+    17.3
+   ],
+   "warmth": 2.15,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-indigo-grey-knit-tan-chelsea",
+   "name": "Grey crewneck + dark indigo jeans + tan suede Chelsea boots",
+   "pieces": [
+    "grey-crewneck",
+    "dark-denim",
+    "tan-chelsea"
+   ],
+   "missingPieces": [
+    "grey-crewneck",
+    "dark-denim",
+    "tan-chelsea"
+   ],
+   "image": "assets/look-indigo-grey-knit-tan-chelsea.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    11.9,
+    20.9
+   ],
+   "warmth": 1.7,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-indigo-navy-rollneck-brown-suede-chelsea",
+   "name": "Navy turtleneck + dark indigo jeans + dark brown suede Chelsea boots",
+   "pieces": [
+    "navy-turtleneck",
+    "dark-denim",
+    "owned-darkbrown-suede-chelsea"
+   ],
+   "missingPieces": [
+    "navy-turtleneck",
+    "dark-denim",
+    "owned-darkbrown-suede-chelsea"
+   ],
+   "image": "assets/look-indigo-navy-rollneck-brown-suede-chelsea.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    8.7,
+    17.7
+   ],
+   "warmth": 2.1,
+   "winterLayerable": true
+  },
   {
    "id": "look-color-grey-white-navy",
    "name": "Grey crewneck + white shirt + navy chinos + white sneakers",

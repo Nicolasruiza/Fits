@@ -138,3 +138,5 @@ Object.assign(window.FITS_CATALOG_IMAGES,{"navy-harrington-jacket":"assets/wardr
 Object.assign(window.FITS_CATALOG_IMAGES, {
   "cream-cable-knit-crewneck":"assets/wardrobe-standardized/cream-cable-knit-crewneck.webp?v=1"
 });
+
+Object.assign(window.FITS_CATALOG_IMAGES, {"burgundy-turtleneck":"assets/wardrobe-standardized/burgundy-turtleneck.webp?v=1","navy-turtleneck":"assets/wardrobe-standardized/navy-turtleneck.webp?v=1"});

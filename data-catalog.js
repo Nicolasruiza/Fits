@@ -19,6 +19,10 @@
    - lookAliases resolves legacy bookmarks and rotation history to the identical existing look. */
 window.FITS_DATA={
 families:[
+{"id":"family-indigo-cream-rollneck","name":"Cream cable-knit turtleneck + dark indigo jeans + white sneakers","hero":"look-indigo-cream-rollneck-white-sneakers","looks":["look-indigo-cream-rollneck-white-sneakers"]},
+{"id":"family-indigo-burgundy-rollneck","name":"Burgundy turtleneck + dark indigo jeans + brown Chelsea boots","hero":"look-indigo-burgundy-rollneck-brown-chelsea","looks":["look-indigo-burgundy-rollneck-brown-chelsea"]},
+{"id":"family-indigo-navy-cardigan","name":"Navy cardigan + white shirt + dark indigo jeans + cognac loafers","hero":"look-indigo-navy-cardigan-white-shirt-cognac-loafers","looks":["look-indigo-navy-cardigan-white-shirt-cognac-loafers"]},
+{"id":"family-indigo-navy-rollneck","name":"Navy turtleneck + dark indigo jeans + dark brown suede Chelsea boots","hero":"look-indigo-navy-rollneck-brown-suede-chelsea","looks":["look-indigo-navy-rollneck-brown-suede-chelsea"]},
 {"id":"family-color-blue-white-stone","name":"Open light blue Oxford + white T-shirt + stone chinos + cognac loafers","hero":"look-color-blue-white-stone","looks":["look-color-blue-white-stone"]},
 {"id":"family-color-grey-white-navy","name":"Grey crewneck + white shirt + navy chinos + white sneakers","hero":"look-color-grey-white-navy","looks":["look-color-grey-white-navy"]},
 {"id":"family-brown-suede-overshirt-cream-cable-dark-denim","name":"Brown suede jacket + cream cable knit + dark denim","hero":"look-brown-suede-overshirt-cream-cable-dark-denim","looks":["look-brown-suede-overshirt-cream-cable-dark-denim"]},
@@ -83,7 +87,7 @@ families:[
 {id:'family-camel-grey-dark',name:'Camel overcoat + grey crewneck',hero:'look-44',looks:['look-44']},
 {"id":"family-navy-sweater-beige","name":"Navy sweater + beige chinos","hero":"look-45","looks":["look-45","look-color-navy-tee-tan"]},
 {id:'family-white-polo-olive',name:'White polo + olive trousers',hero:'look-47',looks:['look-47']},
-{id:'family-grey-crewneck-denim',name:'Grey crewneck + denim',hero:'look-48',looks:['look-48']},
+{id:'family-grey-crewneck-denim',name:'Grey crewneck + denim',hero:'look-48',looks:['look-48','look-indigo-grey-knit-tan-chelsea']},
 {id:'family-grey-blazer-white-shirt-navy-dress',name:'Grey blazer + white shirt + navy dress trousers',hero:'look-grey-blazer-white-shirt-navy-dress',looks:['look-grey-blazer-white-shirt-navy-dress','look-grey-blazer-white-navy-brown-captoe']},
 {id:'family-navy-blazer-white-shirt-charcoal-dress',name:'Navy blazer + white shirt + charcoal dress trousers',hero:'look-navy-blazer-white-shirt-charcoal-dress',looks:['look-navy-blazer-white-shirt-charcoal-dress']},
 {id:'family-navy-crewneck-white-shirt-beige-chinos',name:'Navy crewneck + white shirt + beige chinos',hero:'look-navy-crewneck-white-shirt-beige-chinos',looks:['look-navy-crewneck-white-shirt-beige-chinos']},
@@ -130,7 +134,7 @@ families:[
 {id:'family-navy-polo-beige-cognac-sneakers',name:'Navy polo + beige chinos',hero:'look-82',looks:['look-82']},
 {id:'family-cream-shirt-green-cognac-sneakers',name:'Cream shirt + dark green chinos',hero:'look-83',looks:['look-83']},
 {id:'family-white-henley-denim-cognac-sneakers',name:'White henley + dark denim',hero:'look-84',looks:['look-84']},
-{id:'family-beige-crewneck-denim',name:'Beige crewneck + dark denim',hero:'look-85',looks:['look-85']},
+{id:'family-beige-crewneck-denim',name:'Beige crewneck + dark denim',hero:'look-85',looks:['look-85','look-indigo-camel-knit-brown-loafers']},
 {id:'family-olive-cable-denim',name:'Olive cable knit + dark denim',hero:'look-86',looks:['look-86']},
 {id:'family-navy-crewneck-blue-denim',name:'Navy crewneck + blue jeans',hero:'look-87',looks:['look-87']},
 {id:'family-cream-knit-navy',name:'Cream knit + navy chinos',hero:'look-88',looks:['look-88']},
@@ -326,6 +330,12 @@ families:[
 {"id":"family-navy-harrington-quarterzip-dark-taupe","name":"Navy Harrington jacket + navy quarter-zip + dark taupe chinos","hero":"look-navy-harrington-quarterzip-dark-taupe","looks":["look-navy-harrington-quarterzip-dark-taupe"]}
 ],
 looks:[
+{"id":"look-indigo-cream-rollneck-white-sneakers","publishedOn":"2026-12-27","family":"family-indigo-cream-rollneck","name":"Cream cable-knit turtleneck + dark indigo jeans + white sneakers","image":"assets/look-indigo-cream-rollneck-white-sneakers.webp?v=1","formal":2,"badges":["Weekend","Travel"],"pieces":["cream-cable-knit-turtleneck","dark-denim","white-leather-sneakers"]},
+{"id":"look-indigo-camel-knit-brown-loafers","publishedOn":"2026-12-27","family":"family-beige-crewneck-denim","name":"Camel crewneck + dark indigo jeans + dark brown suede loafers","image":"assets/look-indigo-camel-knit-brown-loafers.webp?v=1","formal":2,"badges":["Weekend","Dinner","Travel"],"pieces":["tan-knit-sweater","dark-denim","darkbrown-suede-loafers","dark-belt"]},
+{"id":"look-indigo-burgundy-rollneck-brown-chelsea","publishedOn":"2026-12-27","family":"family-indigo-burgundy-rollneck","name":"Burgundy turtleneck + dark indigo jeans + brown Chelsea boots","image":"assets/look-indigo-burgundy-rollneck-brown-chelsea.webp?v=1","formal":2,"badges":["Weekend","Dinner","Travel"],"pieces":["burgundy-turtleneck","dark-denim","owned-brown-buckle-chelsea"]},
+{"id":"look-indigo-navy-cardigan-white-shirt-cognac-loafers","publishedOn":"2026-12-27","family":"family-indigo-navy-cardigan","name":"Navy cardigan + white shirt + dark indigo jeans + cognac loafers","image":"assets/look-indigo-navy-cardigan-white-shirt-cognac-loafers.webp?v=1","formal":2,"badges":["Weekend","Office","Dinner"],"pieces":["navy-cardigan","white-shirt","dark-denim","brown-loafers"]},
+{"id":"look-indigo-grey-knit-tan-chelsea","publishedOn":"2026-12-27","family":"family-grey-crewneck-denim","name":"Grey crewneck + dark indigo jeans + tan suede Chelsea boots","image":"assets/look-indigo-grey-knit-tan-chelsea.webp?v=1","formal":2,"badges":["Weekend","Travel","Dinner"],"pieces":["grey-crewneck","dark-denim","tan-chelsea"]},
+{"id":"look-indigo-navy-rollneck-brown-suede-chelsea","publishedOn":"2026-12-27","family":"family-indigo-navy-rollneck","name":"Navy turtleneck + dark indigo jeans + dark brown suede Chelsea boots","image":"assets/look-indigo-navy-rollneck-brown-suede-chelsea.webp?v=1","formal":2,"badges":["Weekend","Dinner","Travel"],"pieces":["navy-turtleneck","dark-denim","owned-darkbrown-suede-chelsea"]},
 {"id":"look-color-grey-white-navy","publishedOn":"2026-12-26","family":"family-color-grey-white-navy","name":"Grey crewneck + white shirt + navy chinos + white sneakers","image":"assets/look-color-grey-white-navy.webp?v=1","formal":2,"badges":["Weekend","Office","Travel"],"pieces":["grey-crewneck","white-shirt","navy-trousers","white-leather-sneakers"]},
 {"id":"look-color-cream-vest-indigo","publishedOn":"2026-12-26","family":"family-navy-vest-cream-turtleneck-dark-denim","name":"Navy quilted vest + cream cable-knit crewneck + dark denim + tan derbies","image":"assets/look-color-cream-vest-indigo.webp?v=1","formal":2,"badges":["Weekend","Travel","Dinner"],"pieces":["owned-md-navy-quilted-vest","cream-cable-knit-crewneck","dark-denim","tan-suede-derbies"]},
 {"id":"look-color-blue-white-stone","publishedOn":"2026-12-26","family":"family-color-blue-white-stone","name":"Open light blue Oxford + white T-shirt + stone chinos + cognac loafers","image":"assets/look-color-blue-white-stone.webp?v=1","formal":2,"badges":["Weekend","Dinner","Travel"],"pieces":["light-blue-oxford","white-tee","cream-chinos","brown-loafers","brown-belt"]},
@@ -690,6 +700,8 @@ looks:[
 {"id":"look-navy-harrington-quarterzip-dark-taupe","publishedOn":"2026-12-25","family":"family-navy-harrington-quarterzip-dark-taupe","name":"Navy Harrington jacket + navy quarter-zip + dark taupe chinos","image":"assets/look-navy-harrington-quarterzip-dark-taupe.webp?v=1","formal":2,"badges":["Transition","Weekend","Travel"],"pieces":["navy-harrington-jacket","navy-quarterzip","white-tee","dark-taupe-chinos","white-leather-sneakers"]}
 ],
 pieces:[
+{"id":"burgundy-turtleneck","name":"Burgundy fine-knit turtleneck sweater","category":"Top","status":"missing","colorIds":["burgundy"],"shopQuery":"Men deep wine burgundy fine knit merino turtleneck sweater"},
+{"id":"navy-turtleneck","name":"Navy fine-knit turtleneck sweater","category":"Top","status":"missing","colorIds":["navy"],"shopQuery":"Men deep navy fine knit merino turtleneck sweater"},
 {"id":"cream-cable-knit-crewneck","name":"Cream cable-knit crewneck sweater","category":"Top","status":"missing","colorIds":["ivory"],"shopQuery":"Men ivory cream Aran cable knit crewneck sweater","styleNote":"Distinct braided cable texture and crew neck; not the smooth cream sweater or cable-knit turtleneck."},
 {id:'owned-dark-brown-leather-cafe-racer',name:'Brown leather café racer',shopQuery:'Dark brown leather café racer jacket',category:'Outerwear',status:'owned'},
 {id:'owned-blue-tailored-waistcoat',name:'Blue pinstripe waistcoat',shopQuery:'Blue micro-stripe tailored waistcoat',category:'Top',status:'owned'},
