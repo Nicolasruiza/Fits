@@ -134,3 +134,8 @@ Object.assign(window.FITS_CATALOG_IMAGES,{"owned-br-slate-blue-tee":"assets/ward
 Object.assign(window.FITS_CATALOG_IMAGES,{"cognac-leather-derby":"assets/wardrobe-standardized/cognac-leather-derby.webp?v=1","black-leather-derby":"assets/wardrobe-standardized/black-leather-derby.webp?v=1","white-band-collar-linen-shirt":"assets/wardrobe-standardized/white-band-collar-linen-shirt.webp?v=1","sand-linen-drawstring-trousers":"assets/wardrobe-standardized/sand-linen-drawstring-trousers.webp?v=1","white-linen-drawstring-trousers":"assets/wardrobe-standardized/white-linen-drawstring-trousers.webp?v=1","camel-linen-shirt":"assets/wardrobe-standardized/camel-linen-shirt.webp?v=1","pink-striped-dress-shirt":"assets/wardrobe-standardized/pink-striped-dress-shirt.webp?v=1"});
 
 Object.assign(window.FITS_CATALOG_IMAGES,{"navy-harrington-jacket":"assets/wardrobe-standardized/navy-harrington-jacket.webp?v=1","dark-taupe-chinos":"assets/wardrobe-standardized/dark-taupe-chinos.webp?v=1"});
+
+Object.assign(window.FITS_CATALOG_IMAGES, {
+  "cream-cable-knit-crewneck":"assets/wardrobe-standardized/cream-cable-knit-crewneck.webp?v=1",
+  "brown-suede-button-overshirt":"assets/wardrobe-standardized/brown-suede-button-overshirt.webp?v=1"
+});

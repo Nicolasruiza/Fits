@@ -19,6 +19,8 @@
    - lookAliases resolves legacy bookmarks and rotation history to the identical existing look. */
 window.FITS_DATA={
 families:[
+{"id":"family-brown-suede-overshirt-cream-cable-dark-denim","name":"Brown suede overshirt + cream cable knit + dark denim","hero":"look-brown-suede-overshirt-cream-cable-dark-denim","looks":["look-brown-suede-overshirt-cream-cable-dark-denim"]},
+{"id":"family-navy-knit-blue-oxford-dark-denim-loafers","name":"Navy crewneck + light blue Oxford + dark denim","hero":"look-navy-knit-blue-oxford-dark-denim-loafers","looks":["look-navy-knit-blue-oxford-dark-denim-loafers"]},
 {id:'family-look-208',name:'Dark brown café racer + charcoal henley + dark denim',hero:'look-208',looks:['look-208']},
 {id:'family-look-209',name:'Dark brown café racer + cream crewneck + charcoal trousers',hero:'look-209',looks:['look-209']},
 {id:'family-look-210',name:'Dark brown café racer + grey crewneck + dark denim',hero:'look-210',looks:['look-210']},
@@ -322,6 +324,8 @@ families:[
 {"id":"family-navy-harrington-quarterzip-dark-taupe","name":"Navy Harrington jacket + navy quarter-zip + dark taupe chinos","hero":"look-navy-harrington-quarterzip-dark-taupe","looks":["look-navy-harrington-quarterzip-dark-taupe"]}
 ],
 looks:[
+{"id":"look-brown-suede-overshirt-cream-cable-dark-denim","publishedOn":"2026-12-26","family":"family-brown-suede-overshirt-cream-cable-dark-denim","name":"Brown suede overshirt + cream cable-knit crewneck + dark denim + brown lace-up boots","image":"assets/look-brown-suede-overshirt-cream-cable-dark-denim.webp?v=1","formal":2,"badges":["Weekend","Dinner","Travel"],"pieces":["brown-suede-button-overshirt","cream-cable-knit-crewneck","dark-denim","darkbrown-leather-service-boots"]},
+{"id":"look-navy-knit-blue-oxford-dark-denim-loafers","publishedOn":"2026-12-26","family":"family-navy-knit-blue-oxford-dark-denim-loafers","name":"Navy crewneck + light blue Oxford + dark denim + dark brown suede loafers","image":"assets/look-navy-knit-blue-oxford-dark-denim-loafers.webp?v=1","formal":2,"badges":["Weekend","Office","Dinner","Travel"],"pieces":["navy-crewneck","light-blue-oxford","dark-denim","darkbrown-suede-loafers","brown-belt"]},
 {id:'look-blue-microstripe-waistcoat-navy-dress-burgundy-tie',family:'family-blue-microstripe-waistcoat-navy-dress-trousers',name:'Blue micro-stripe waistcoat + burgundy tie + navy dress trousers',image:'assets/look-blue-microstripe-waistcoat-navy-dress-burgundy-tie.webp?v=1',publishedOn:'2026-11-10',formal:4,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','owned-dark-burgundy-silk-tie','navy-dress-trousers','owned-brown-leather-captoe']},
 {id:'look-blue-microstripe-waistcoat-navy-dress-open-collar',family:'family-blue-microstripe-waistcoat-navy-dress-trousers',name:'Blue micro-stripe waistcoat + white shirt + navy dress trousers',image:'assets/look-blue-microstripe-waistcoat-navy-dress-open-collar.webp?v=1',publishedOn:'2026-11-10',formal:3,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','navy-dress-trousers','owned-brown-leather-captoe']},
 {id:'look-blue-waistcoat-grey-dress-trousers',family:'family-blue-waistcoat-grey-dress-trousers',name:'Blue waistcoat + white shirt + grey dress trousers',image:'assets/look-blue-waistcoat-grey-dress-trousers.webp?v=2',publishedOn:'2026-11-10',formal:3,badges:['Office','Dinner'],pieces:['owned-blue-tailored-waistcoat','white-shirt','grey-dress-trousers','owned-black-leather-captoe']},
@@ -398,7 +402,7 @@ looks:[
 {id:'look-45',family:'family-navy-sweater-beige',name:'Navy sweater + beige chinos + white sneakers',image:'assets/external-look-look-45.png?v=1',formal:2,badges:['Weekend','Office','Travel'],pieces:['navy-crewneck','beige-chinos','white-leather-sneakers']},
 {id:'look-46',family:'family-blazer-white-beige',name:'Grey blazer + white shirt + cream trousers + brown loafers',image:'assets/look-46-hq.webp?v=1',formal:4,badges:['Office','Dinner'],pieces:['grey-blazer','white-shirt','cream-chinos','brown-loafers']},
 {id:'look-47',family:'family-white-polo-olive',name:'White polo + olive trousers + white sneakers',image:'assets/look-47-hq.webp?v=1',formal:2,badges:['Weekend','Office','Travel'],pieces:['white-polo','olive-trousers','white-leather-sneakers']},
-{id:'look-48',family:'family-grey-crewneck-denim',name:'Grey crewneck + dark denim + white sneakers',image:'assets/external-look-look-48.png?v=1',formal:1,badges:['Weekend','Travel'],pieces:['grey-crewneck','dark-denim','white-leather-sneakers']},
+{id:'look-48',family:'family-grey-crewneck-denim',name:'Grey crewneck + white T-shirt + dark denim + white sneakers',image:'assets/look-48-grey-knit-white-tee-dark-denim.webp?v=1',formal:1,badges:['Weekend','Travel'],pieces:['grey-crewneck','white-tee','dark-denim','white-leather-sneakers']},
 {id:'look-50',family:'family-blazer-tee',name:'Navy blazer + white tee + dark denim + white sneakers',image:'assets/external-look-look-50.png?v=1',formal:3,badges:['Office','Dinner','Weekend'],pieces:['navy-blazer','white-tee','dark-denim','white-leather-sneakers']},
 {id:'look-grey-blazer-white-shirt-navy-dress',family:'family-grey-blazer-white-shirt-navy-dress',name:'Grey blazer + white shirt + navy dress trousers',image:'assets/look-01-grey-blazer-white-navy-dress-black.webp?v=1',formal:4,badges:['Office','Dinner'],pieces:['grey-blazer','white-shirt','navy-dress-trousers','dark-belt','owned-black-leather-captoe']},
 {id:'look-navy-blazer-white-shirt-charcoal-dress',family:'family-navy-blazer-white-shirt-charcoal-dress',name:'Navy blazer + white shirt + charcoal dress trousers',image:'assets/look-02-navy-blazer-white-charcoal-dress-black.webp?v=1',formal:4,badges:['Office','Dinner'],pieces:['navy-blazer','white-shirt','dark-charcoal-dress-trousers','dark-belt','owned-black-leather-captoe']},
@@ -680,6 +684,8 @@ looks:[
 {"id":"look-navy-harrington-quarterzip-dark-taupe","publishedOn":"2026-12-25","family":"family-navy-harrington-quarterzip-dark-taupe","name":"Navy Harrington jacket + navy quarter-zip + dark taupe chinos","image":"assets/look-navy-harrington-quarterzip-dark-taupe.webp?v=1","formal":2,"badges":["Transition","Weekend","Travel"],"pieces":["navy-harrington-jacket","navy-quarterzip","white-tee","dark-taupe-chinos","white-leather-sneakers"]}
 ],
 pieces:[
+{"id":"cream-cable-knit-crewneck","name":"Cream cable-knit crewneck sweater","category":"Top","status":"missing","colorIds":["ivory"],"shopQuery":"Men ivory cream Aran cable knit crewneck sweater","styleNote":"Distinct braided cable texture and crew neck; not the smooth cream sweater or cable-knit turtleneck."},
+{"id":"brown-suede-button-overshirt","name":"Chocolate brown suede button-front overshirt","category":"Outerwear","status":"missing","colorIds":["chocolate"],"shopQuery":"Men chocolate brown suede button front overshirt shirt jacket","styleNote":"Button-front suede shirt jacket, distinct from the existing zip-front suede jacket and cotton workwear overshirt."},
 {id:'owned-dark-brown-leather-cafe-racer',name:'Brown leather café racer',shopQuery:'Dark brown leather café racer jacket',category:'Outerwear',status:'owned'},
 {id:'owned-blue-tailored-waistcoat',name:'Blue pinstripe waistcoat',shopQuery:'Blue micro-stripe tailored waistcoat',category:'Top',status:'owned'},
 {id:'owned-dark-burgundy-silk-tie',name:'Burgundy silk tie',shopQuery:'Dark burgundy silk tie',category:'Accessory',status:'owned'},
@@ -711,12 +717,12 @@ pieces:[
 {id:'white-polo',name:'White polo',category:'Top',status:'owned'},
 {id:'navy-polo',name:'Navy polo',category:'Top',status:'owned'},
 {id:'grey-polo',name:'Grey polo',category:'Top',status:'missing'},
-{id:'light-blue-oxford',name:'Light blue Oxford shirt',category:'Top',status:'owned'},
-{id:'white-shirt',name:'White button-up shirt',category:'Top',status:'missing'},
-{id:'white-tee',name:'White T-shirt',shopQuery:'White crewneck T-shirt',category:'Top',status:'missing'},
+{id:'light-blue-oxford',name:'Light blue Oxford shirt',category:'Top',status:'owned',"colorIds":["sky"]},
+{id:'white-shirt',name:'White button-up shirt',category:'Top',status:'missing',"colorIds":["white"]},
+{id:'white-tee',name:'White T-shirt',shopQuery:'White crewneck T-shirt',category:'Top',status:'missing',"colorIds":["white"]},
 {id:'grey-tee',name:'Blue-grey T-shirt',shopQuery:'Blue-grey crewneck T-shirt',category:'Top',status:'owned'},
 {id:'dark-crewneck',name:'Charcoal crewneck sweater',shopQuery:'Dark charcoal crewneck sweater',category:'Top',status:'missing'},
-{id:'navy-crewneck',name:'Navy crewneck sweater',category:'Top',status:'missing'},
+{id:'navy-crewneck',name:'Navy crewneck sweater',category:'Top',status:'missing',"colorIds":["navy"]},
 {id:'black-turtleneck',name:'Black turtleneck',category:'Top',status:'missing'},
 {id:'navy-henley',name:'Navy henley',category:'Top',status:'owned'},
 {id:'grey-henley',name:'Grey henley',category:'Top',status:'missing'},
@@ -728,12 +734,12 @@ pieces:[
 {id:'light-grey-trousers',name:'Light grey chinos',category:'Pants',status:'missing'},
 {id:'beige-chinos',name:'Beige chinos',category:'Pants',status:'owned'},
 {id:'dark-chinos',name:'Dark chinos',category:'Pants',status:'missing'},
-{id:'dark-denim',name:'Dark denim',category:'Pants',status:'owned'},
+{id:'dark-denim',name:'Dark denim',category:'Pants',status:'owned',"colorIds":["navy"]},
 {id:'blue-denim',name:'Blue denim',category:'Pants',status:'missing'},
 {id:'brown-loafers',name:'Cognac loafers',shopQuery:'Cognac leather loafers',category:'Shoes',status:'owned'},
 {id:'dark-loafers',name:'Dark loafers',category:'Shoes',status:'missing'},
 {id:'brown-casual-shoes',name:'Brown casual shoes',category:'Shoes',status:'missing'},
-{id:'white-leather-sneakers',name:'White leather sneakers',category:'Shoes',status:'owned'},
+{id:'white-leather-sneakers',name:'White leather sneakers',category:'Shoes',status:'owned',"colorIds":["white"]},
 {id:'navy-leather-sneakers',name:'Navy sneakers',category:'Shoes',status:'owned'},
 {id:'tan-chelsea',name:'Tan suede Chelsea boots',category:'Shoes',status:'missing'},
 {id:'tan-suede-derbies',name:'Tan suede derbies',category:'Shoes',status:'missing'},
@@ -770,7 +776,7 @@ pieces:[
 {id:'cream-chinos',name:'Cream chinos',category:'Pants',status:'missing'},
 {id:'cognac-suede-jacket',name:'Cognac suede jacket',category:'Outerwear',status:'missing'},
 {id:'camel-overcoat',name:'Camel overcoat',category:'Outerwear',status:'missing'},
-{id:'grey-crewneck',name:'Grey crewneck sweater',category:'Top',status:'missing'},
+{id:'grey-crewneck',name:'Grey crewneck sweater',category:'Top',status:'missing',"colorIds":["grey"]},
 {id:'olive-trousers',name:'Olive tailored trousers',category:'Pants',status:'missing'},
 {id:'stone-shirt',name:'Stone button-up shirt',category:'Top',status:'missing'},
 {id:'light-grey-vneck-sweater',name:'Light grey V-neck sweater',category:'Top',status:'missing'},
@@ -778,7 +784,7 @@ pieces:[
 {id:'black-polo',name:'Black polo',category:'Top',status:'owned'},
 {id:'cream-knit-sweater',name:'Cream knit sweater',category:'Top',status:'missing'},
 {id:'olive-tee',name:'Olive T-shirt',shopQuery:'Olive crewneck T-shirt',category:'Top',status:'missing'},
-{id:'tan-knit-sweater',name:'Tan knit sweater',category:'Top',status:'missing'},
+{id:'tan-knit-sweater',name:'Tan knit sweater',category:'Top',status:'missing',"colorIds":["camel"]},
 {id:'black-overcoat',name:'Black overcoat',category:'Outerwear',status:'missing'},
 {id:'brown-overcoat',name:'Brown overcoat',category:'Outerwear',status:'missing'},
 {id:'black-tee',name:'Black T-shirt',shopQuery:'Black crewneck T-shirt',category:'Top',status:'missing'},
@@ -819,7 +825,7 @@ pieces:[
 {id:'owned-black-leather-captoe',name:'Black leather cap-toes',shopQuery:'Black leather cap-toe dress shoes',category:'Shoes',status:'owned'},
 {id:'owned-navy-suede-brogue',name:'Navy suede brogues',category:'Shoes',status:'owned'},
 {id:'owned-brown-leather-captoe',name:'Brown leather cap-toes',shopQuery:'Brown leather cap-toe dress shoes',category:'Shoes',status:'owned'},
-{id:'owned-darkbrown-suede-chelsea',name:'Dark brown suede Chelsea boots',category:'Shoes',status:'owned'},
+{id:'owned-darkbrown-suede-chelsea',name:'Dark brown suede Chelsea boots',category:'Shoes',status:'owned',"colorIds":["chocolate"]},
 {id:'owned-br-cognac-sneakers',name:'Cognac leather sneakers',category:'Shoes',status:'owned'},
 {id:'navy-vneck-sweater',name:'Navy V-neck sweater',category:'Top',status:'missing'},
 {id:'light-blue-crewneck',name:'Light blue crewneck sweater',category:'Top',status:'missing'},
@@ -832,7 +838,7 @@ pieces:[
 {id:'dark-charcoal-dress-trousers',name:'Dark charcoal dress trousers',category:'Pants',status:'missing'},
 {id:'grey-dress-trousers',name:'Grey dress trousers',category:'Pants',status:'missing'},
 {id:'navy-dress-trousers',name:'Navy dress trousers',category:'Pants',status:'owned'},
-{id:'darkbrown-suede-loafers',name:'Dark brown suede loafers',category:'Shoes',status:'missing'}
+{id:'darkbrown-suede-loafers',name:'Dark brown suede loafers',category:'Shoes',status:'missing',"colorIds":["chocolate"]}
 ,{id:'navy-zip-hoodie',name:'Navy zip hoodie',shopQuery:'Navy zip-front hoodie',category:'Outerwear',status:'missing'}
 ,{id:'olive-henley',name:'Olive long-sleeve henley',category:'Top',status:'missing'}
 ,{id:'grey-overshirt',name:'Grey structured overshirt',category:'Outerwear',status:'missing'}
@@ -850,7 +856,7 @@ pieces:[
 ,{"id":"chocolate-linen-trousers","name":"Chocolate linen trousers","category":"Pants","status":"missing"}
 ,{"id":"olive-safari-blazer","name":"Olive safari blazer","category":"Outerwear","status":"missing","shopQuery":"Olive four-pocket safari blazer for men"}
 ,{"id":"darkbrown-suede-chukka","name":"Dark brown suede chukka boots","category":"Shoes","status":"missing","shopQuery":"Dark brown suede lace-up chukka boots for men"}
-,{"id":"darkbrown-leather-service-boots","name":"Dark brown leather service boots","category":"Shoes","status":"missing","shopQuery":"Dark brown leather lace-up service boots for men"}
+,{"id":"darkbrown-leather-service-boots","name":"Dark brown leather service boots","category":"Shoes","status":"missing","shopQuery":"Dark brown leather lace-up service boots for men","colorIds":["chocolate"]}
 ,{"id":"white-retro-gum-sneakers","name":"White retro gum-sole sneakers","category":"Shoes","status":"missing","shopQuery":"White retro leather court sneakers with gum sole and black accents for men"}
 ,{"id":"owned-br-sage-grey-tee","name":"Sage grey T-shirt","brand":"Banana Republic","category":"Top","status":"owned","shopQuery":"Banana Republic sage grey crewneck T-shirt","description":"Muted light grey-green cotton crewneck."}
 ,{"id":"owned-br-ink-one-button-polo","name":"Ink navy one-button polo","brand":"Banana Republic","category":"Top","status":"owned","shopQuery":"Banana Republic washed dark ink navy one-button polo","description":"Muted ink navy, single button, relaxed open spread collar."}
