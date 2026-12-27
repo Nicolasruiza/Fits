@@ -12,7 +12,7 @@
 (()=>{
   const steps=window.FITS_COLLECTION==="women"?[
     "data-women.js?v=10","look-aliases.js?v=1","climate-rules.js?v=6","winter-layers.js?v=6",
-    "women-rules.js?v=1","dataset-integrity.js?v=1","closet-swaps.js?v=5","garment-kinds.js?v=8","women-piece-images.js?v=6"
+    "women-rules.js?v=1","dataset-integrity.js?v=1","closet-swaps.js?v=5","garment-kinds.js?v=8","women-piece-images.js?v=7"
   ]:[
     // Source data: edit records in data-catalog.js and bump its ?v= here
     'data-catalog.js?v=63',
@@ -44,7 +44,7 @@
     // Garment groups for the Wardrobe and Looks filters (FITS_KINDS)
     'garment-kinds.js?v=6',
     // Piece image maps (window.FITS_CATALOG_IMAGES)
-    'catalog-images.js?v=2','catalog-batch2.js?v=2','catalog-batch3.js?v=2','catalog-v4.js?v=37'
+    'catalog-images.js?v=2','catalog-batch2.js?v=2','catalog-batch3.js?v=2','catalog-v4.js?v=38'
   ];
   window.FITS_PIPELINE=steps;
   if(typeof document!=='undefined'&&typeof document.write==='function')

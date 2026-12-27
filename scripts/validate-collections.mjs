@@ -35,7 +35,7 @@ run(women,['looks-v5-core.js']);
 assert.equal(women.FITS_HEALTH.looks,47);
 assert.equal(women.FITS_HEALTH.pieces,50);
 assert.equal(women.FITS_DATA.looks.filter(x=>x.pieces.includes('women-indigo-straight-jeans')).length,14);
-for(const src of [...Object.values(women.FITS_CATALOG_IMAGES),...women.FITS_DATA.looks.map(l=>l.image)])assert(fs.statSync(src).size>1024,src);
+for(const src of [...Object.values(women.FITS_CATALOG_IMAGES),...women.FITS_DATA.looks.map(l=>l.image)])assert(fs.statSync(src.split('?')[0]).size>1024,src);
 assert.equal(Object.keys(women.FITS_CATALOG_IMAGES).length,50);
 const scarlet=women.FITS_DATA.looks.filter(look=>look.id.startsWith('women-look-scarlet-'));
 assert.equal(scarlet.length,3);
@@ -67,7 +67,7 @@ const latest = ["women-look-denim-short-white-linen","women-look-denim-short-cam
 assert.equal(new Set(latest.map(l=>l.family)).size,12);
 assert.notEqual(women.FITS_CATALOG_IMAGES['women-white-straight-leg-jeans'],women.FITS_CATALOG_IMAGES['women-white-wide-leg-trousers']);
 for (const [id, src] of Object.entries(women.FITS_CATALOG_IMAGES)) {
- const bytes=fs.readFileSync(src);
+ const bytes=fs.readFileSync(src.split('?')[0]);
  const chunk=bytes.toString('ascii',12,16);
  const alpha=(chunk==='VP8X'&&(bytes[20]&16))||(chunk==='VP8L'&&((bytes.readUInt32LE(21)>>>28)&1));
  assert(alpha,`Wardrobe alpha missing: ${id}`);

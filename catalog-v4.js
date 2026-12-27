@@ -80,7 +80,7 @@ Object.assign(window.FITS_CATALOG_IMAGES, {
 'brown-knit-quarterzip':'assets/catalog-brown-knit-quarterzip.webp?v=1',
 'charcoal-denim':'assets/catalog-charcoal-denim.webp?v=1',
 'grey-suede-court-sneakers':'assets/catalog-grey-suede-court-sneakers.webp?v=1',
-'cream-joggers':'assets/catalog-cream-joggers.jpg?v=1',
+'cream-joggers':'assets/catalog-cream-joggers.webp?v=2',
 'navy-lightweight-joggers':'assets/catalog-navy-lightweight-joggers.webp?v=1',
 'tobacco-workwear-overshirt':'assets/catalog-tobacco-workwear-overshirt.webp?v=1',
 'black-denim':'assets/catalog-black-denim.webp?v=1',
@@ -131,7 +131,7 @@ Object.assign(window.FITS_CATALOG_IMAGES,{"owned-br-sage-grey-tee":"assets/wardr
 
 Object.assign(window.FITS_CATALOG_IMAGES,{"owned-br-slate-blue-tee":"assets/wardrobe-standardized/owned-br-slate-blue-tee.webp?v=1","owned-br-smoky-olive-tee":"assets/wardrobe-standardized/owned-br-smoky-olive-tee.webp?v=1"});
 
-Object.assign(window.FITS_CATALOG_IMAGES,{"cognac-leather-derby":"assets/wardrobe-standardized/cognac-leather-derby.webp?v=1","black-leather-derby":"assets/wardrobe-standardized/black-leather-derby.webp?v=1","white-band-collar-linen-shirt":"assets/wardrobe-standardized/white-band-collar-linen-shirt.webp?v=1","sand-linen-drawstring-trousers":"assets/wardrobe-standardized/sand-linen-drawstring-trousers.webp?v=1","white-linen-drawstring-trousers":"assets/wardrobe-standardized/white-linen-drawstring-trousers.webp?v=1","camel-linen-shirt":"assets/wardrobe-standardized/camel-linen-shirt.webp?v=1","pink-striped-dress-shirt":"assets/wardrobe-standardized/pink-striped-dress-shirt.webp?v=1"});
+Object.assign(window.FITS_CATALOG_IMAGES,{"cognac-leather-derby":"assets/wardrobe-standardized/cognac-leather-derby.webp?v=2","black-leather-derby":"assets/wardrobe-standardized/black-leather-derby.webp?v=2","white-band-collar-linen-shirt":"assets/wardrobe-standardized/white-band-collar-linen-shirt.webp?v=2","sand-linen-drawstring-trousers":"assets/wardrobe-standardized/sand-linen-drawstring-trousers.webp?v=2","white-linen-drawstring-trousers":"assets/wardrobe-standardized/white-linen-drawstring-trousers.webp?v=2","camel-linen-shirt":"assets/wardrobe-standardized/camel-linen-shirt.webp?v=2","pink-striped-dress-shirt":"assets/wardrobe-standardized/pink-striped-dress-shirt.webp?v=2"});
 
 Object.assign(window.FITS_CATALOG_IMAGES,{"navy-harrington-jacket":"assets/wardrobe-standardized/navy-harrington-jacket.webp?v=1","dark-taupe-chinos":"assets/wardrobe-standardized/dark-taupe-chinos.webp?v=1"});
 

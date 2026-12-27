@@ -2,17 +2,17 @@
  "generatedBy": "scripts/audit-fits.mjs --write",
  "note": "Machine-readable audit state. Regenerate after data or image changes; knownDebt is the baseline the audit tolerates so only new problems fail CI.",
  "summary": {
-  "pieces": 145,
+  "pieces": 166,
   "owned": 0,
-  "missing": 145,
-  "looks": 297,
-  "families": 242,
-  "localPieceImages": 145,
+  "missing": 166,
+  "looks": 350,
+  "families": 277,
+  "localPieceImages": 166,
   "externalPieceImages": 0,
-  "pieceImagesWithoutAlpha": 1,
+  "pieceImagesWithoutAlpha": 0,
   "externalLookImages": 0,
   "orphanPieces": 0,
-  "unusedAssets": 53,
+  "unusedAssets": 168,
   "needsReviewGroups": 0
  },
  "climateConfig": {
@@ -48,6 +48,20 @@
   "minOverlapC": 3.2
  },
  "pieces": [
+  {
+   "id": "cream-cable-knit-crewneck",
+   "name": "Cream cable-knit crewneck sweater",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "heavy-knit",
+   "image": "assets/wardrobe-standardized/cream-cable-knit-crewneck.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-color-cream-vest-indigo",
+    "look-brown-suede-overshirt-cream-cable-dark-denim"
+   ]
+  },
   {
    "id": "owned-dark-brown-leather-cafe-racer",
    "name": "Brown leather café racer",
@@ -112,7 +126,8 @@
     "look-dark-green-crewneck-beige-chinos",
     "look-126",
     "look-135",
-    "look-167"
+    "look-167",
+    "look-camel-overcoat-forest-green-black-chelsea"
    ]
   },
   {
@@ -178,9 +193,9 @@
    "category": "Pants",
    "ownership": "missing",
    "class": "unknown",
-   "image": "assets/catalog-cream-joggers.jpg",
+   "image": "assets/catalog-cream-joggers.webp",
    "imageKind": "local",
-   "hasAlpha": false,
+   "hasAlpha": true,
    "looks": [
     "look-olive-overshirt-cream-cargo"
    ]
@@ -264,7 +279,8 @@
    "looks": [
     "look-taupe-trucker-brown-knit-charcoal-denim",
     "look-210",
-    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea"
+    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea",
+    "look-navy-quarterzip-dark-denim-taupe-chelsea"
    ]
   },
   {
@@ -342,6 +358,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-cream-vest-indigo",
     "look-navy-vest-cream-knit-brown-chelsea",
     "look-navy-vest-grey-sweatshirt-navy-joggers",
     "look-navy-vest-white-longsleeve-beige-joggers",
@@ -408,7 +425,15 @@
     "look-162",
     "look-169",
     "look-170",
-    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea"
+    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea",
+    "look-navy-quarterzip-dark-denim-navy-chelsea",
+    "look-navy-quarterzip-dark-denim-taupe-chelsea",
+    "look-navy-quarterzip-dark-denim-brown-chelsea",
+    "look-navy-quarterzip-dark-denim-white-sneakers",
+    "look-navy-quarterzip-blue-denim-white",
+    "look-navy-quarterzip-white-cream-suede-loafers",
+    "look-navy-blazer-quarterzip-white-navy-dress",
+    "look-navy-harrington-quarterzip-dark-taupe"
    ]
   },
   {
@@ -496,7 +521,8 @@
     "look-175",
     "look-184",
     "look-219",
-    "look-summer-navy-sand"
+    "look-summer-navy-sand",
+    "look-navy-polo-cream-linen"
    ]
   },
   {
@@ -524,6 +550,8 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-blue-white-stone",
+    "look-navy-knit-blue-oxford-dark-denim-loafers",
     "look-navy-vest-ivory-knit-beige-chinos",
     "look-11",
     "look-18",
@@ -533,7 +561,6 @@
     "look-38",
     "look-53",
     "look-62",
-    "look-65",
     "look-70",
     "look-71",
     "look-72",
@@ -541,7 +568,10 @@
     "look-160",
     "look-172",
     "look-223",
-    "look-245"
+    "look-245",
+    "look-olive-safari-blazer-light-blue-ecru",
+    "look-grey-crewneck-blue-oxford-black-chinos",
+    "look-cream-quarterzip-blue-oxford-navy"
    ]
   },
   {
@@ -554,6 +584,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-grey-white-navy",
     "look-blue-microstripe-waistcoat-navy-dress-burgundy-tie",
     "look-blue-microstripe-waistcoat-navy-dress-open-collar",
     "look-blue-waistcoat-grey-dress-trousers",
@@ -614,7 +645,15 @@
     "look-235",
     "look-236",
     "look-238",
-    "look-247"
+    "look-247",
+    "look-grey-blazer-white-navy-brown-captoe",
+    "look-capsule-navy-white-navy",
+    "look-capsule-grey-white-navy",
+    "look-capsule-navy-white-black",
+    "look-cero-white-chocolate-cognac",
+    "look-cero-white-navy-cognac",
+    "look-navy-quarterzip-white-cream-suede-loafers",
+    "look-navy-blazer-quarterzip-white-navy-dress"
    ]
   },
   {
@@ -627,6 +666,8 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-blue-white-stone",
+    "look-color-navy-tee-tan",
     "look-brown-quarterzip-dark-denim",
     "look-cream-quarterzip-blue-denim",
     "look-brown-quarterzip-cream-chinos",
@@ -639,6 +680,7 @@
     "look-25",
     "look-41",
     "look-43",
+    "look-48",
     "look-50",
     "look-navy-blazer-white-tee-beige-chinos",
     "look-navy-jacket-white-tee-beige-chinos",
@@ -661,7 +703,14 @@
     "look-221",
     "look-243",
     "look-summer-white-olive",
-    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea"
+    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea",
+    "look-navy-quarterzip-dark-denim-navy-chelsea",
+    "look-navy-quarterzip-dark-denim-taupe-chelsea",
+    "look-navy-quarterzip-dark-denim-brown-chelsea",
+    "look-navy-quarterzip-dark-denim-white-sneakers",
+    "look-white-tee-chocolate-linen",
+    "look-navy-quarterzip-blue-denim-white",
+    "look-navy-harrington-quarterzip-dark-taupe"
    ]
   },
   {
@@ -715,6 +764,8 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-navy-tee-tan",
+    "look-navy-knit-blue-oxford-dark-denim-loafers",
     "look-navy-vest-navy-knit-ecru-chinos",
     "look-16",
     "look-32",
@@ -792,6 +843,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-grey-white-navy",
     "look-cream-crewneck-navy-chinos-white-sneakers",
     "look-navy-vest-grey-sweatshirt-navy-chinos",
     "look-03",
@@ -816,7 +868,15 @@
     "look-207",
     "look-240",
     "look-242",
-    "look-247"
+    "look-247",
+    "look-cream-quarterzip-blue-oxford-navy",
+    "look-capsule-navy-white-navy",
+    "look-capsule-grey-white-navy",
+    "look-capsule-grey-stripe-navy",
+    "look-miami-pinstripe-linen-navy-chinos",
+    "look-cero-white-navy-cognac",
+    "look-cero-navy-vneck-blue-stripe-navy",
+    "look-cero-navy-vneck-pink-stripe-navy"
    ]
   },
   {
@@ -842,7 +902,8 @@
     "look-160",
     "look-168",
     "look-241",
-    "look-245"
+    "look-245",
+    "look-cero-blue-grey-black"
    ]
   },
   {
@@ -855,6 +916,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-navy-tee-tan",
     "look-blue-waistcoat-beige-chinos",
     "look-dark-green-crewneck-beige-chinos",
     "look-black-fullzip-white-tee-beige-chinos",
@@ -915,7 +977,10 @@
     "look-223",
     "look-228",
     "look-234",
-    "look-244"
+    "look-244",
+    "look-miami-pinstripe-linen-sand-chinos",
+    "look-miami-white-linen-sand-chinos",
+    "look-cero-pink-stripe-beige"
    ]
   },
   {
@@ -942,7 +1007,8 @@
     "look-239",
     "look-243",
     "look-246",
-    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea"
+    "look-navy-quarterzip-white-tee-charcoal-chinos-taupe-chelsea",
+    "look-navy-cardigan-check-grey-chukka"
    ]
   },
   {
@@ -955,6 +1021,9 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-cream-vest-indigo",
+    "look-brown-suede-overshirt-cream-cable-dark-denim",
+    "look-navy-knit-blue-oxford-dark-denim-loafers",
     "look-brown-quarterzip-dark-denim",
     "look-navy-vest-cream-knit-brown-chelsea",
     "look-charcoal-crewneck-dark-denim-tan-jacket",
@@ -990,7 +1059,12 @@
     "look-213",
     "look-217",
     "look-222",
-    "look-232"
+    "look-232",
+    "look-navy-quarterzip-dark-denim-navy-chelsea",
+    "look-navy-quarterzip-dark-denim-taupe-chelsea",
+    "look-navy-quarterzip-dark-denim-brown-chelsea",
+    "look-navy-quarterzip-dark-denim-white-sneakers",
+    "look-charcoal-overcoat-grey-knit-denim"
    ]
   },
   {
@@ -1016,7 +1090,8 @@
     "look-148",
     "look-177",
     "look-212",
-    "look-218"
+    "look-218",
+    "look-navy-quarterzip-blue-denim-white"
    ]
   },
   {
@@ -1029,6 +1104,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-blue-white-stone",
     "look-blue-waistcoat-beige-chinos",
     "look-01",
     "look-04",
@@ -1063,7 +1139,12 @@
     "look-224",
     "look-225",
     "look-231",
-    "look-234"
+    "look-234",
+    "look-navy-polo-cream-linen",
+    "look-navy-short-sleeve-cream-linen",
+    "look-miami-pinstripe-linen-sand-chinos",
+    "look-miami-white-linen-sand-chinos",
+    "look-miami-pinstripe-linen-navy-chinos"
    ]
   },
   {
@@ -1082,7 +1163,8 @@
     "look-149",
     "look-229",
     "look-237",
-    "look-240"
+    "look-240",
+    "look-all-black-blazer"
    ]
   },
   {
@@ -1108,6 +1190,8 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-grey-white-navy",
+    "look-color-navy-tee-tan",
     "look-dark-green-crewneck-beige-chinos",
     "look-navy-wool-cream-knit-blue-denim",
     "look-brown-quarterzip-dark-denim",
@@ -1225,7 +1309,30 @@
     "look-summer-coastal-sand",
     "look-summer-total-navy",
     "look-summer-natural-stone",
-    "look-summer-urban"
+    "look-summer-urban",
+    "look-navy-quarterzip-dark-denim-white-sneakers",
+    "look-grey-crewneck-blue-oxford-black-chinos",
+    "look-capsule-navy-white-navy",
+    "look-capsule-grey-white-navy",
+    "look-capsule-grey-stripe-navy",
+    "look-capsule-navy-stripe-black",
+    "look-capsule-navy-white-black",
+    "look-miami-hollister-slate-tee",
+    "look-miami-hollister-olive-tee",
+    "look-miami-hollister-sage-tee",
+    "look-miami-hollister-ink-polo",
+    "look-cero-white-band-sand-linen",
+    "look-cero-camel-navy-shorts",
+    "look-cero-navy-white-drawstring",
+    "look-cero-white-band-beige-shorts",
+    "look-cero-pink-stripe-beige",
+    "look-cero-navy-vneck-blue-stripe-navy",
+    "look-cero-grey-vneck-blue-stripe-black",
+    "look-cero-grey-vneck-pink-stripe-black",
+    "look-cero-navy-vneck-pink-stripe-navy",
+    "look-cero-navy-vneck-pink-stripe-black",
+    "look-navy-quarterzip-blue-denim-white",
+    "look-navy-harrington-quarterzip-dark-taupe"
    ]
   },
   {
@@ -1276,6 +1383,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-cream-vest-indigo",
     "look-247"
    ]
   },
@@ -1293,7 +1401,8 @@
     "look-55",
     "look-56",
     "look-221",
-    "look-243"
+    "look-243",
+    "look-camel-overcoat-forest-green-black-chelsea"
    ]
   },
   {
@@ -1327,6 +1436,8 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-blue-white-stone",
+    "look-navy-knit-blue-oxford-dark-denim-loafers",
     "look-beige-polo-olive-chinos-tan-chelsea",
     "look-taupe-bomber-white-tee-blue-denim",
     "look-olive-polo-black-chinos",
@@ -1384,7 +1495,14 @@
     "look-230",
     "look-234",
     "look-239",
-    "look-247"
+    "look-247",
+    "look-lightblue-shirt-dark-green-chinos",
+    "look-grey-blazer-white-navy-brown-captoe",
+    "look-olive-safari-blazer-light-blue-ecru",
+    "look-navy-cardigan-check-grey-chukka",
+    "look-cero-white-chocolate-cognac",
+    "look-cero-white-navy-cognac",
+    "look-cero-pink-stripe-beige"
    ]
   },
   {
@@ -1397,6 +1515,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-brown-suede-overshirt-cream-cable-dark-denim",
     "look-07",
     "look-grey-blazer-white-shirt-navy-dress",
     "look-navy-blazer-white-shirt-charcoal-dress",
@@ -1418,7 +1537,12 @@
     "look-237",
     "look-238",
     "look-240",
-    "look-summer-total-navy"
+    "look-summer-total-navy",
+    "look-all-black-blazer",
+    "look-black-tee-black-trousers-suede-loafers",
+    "look-charcoal-overcoat-grey-knit-denim",
+    "look-cero-blue-grey-black",
+    "look-cero-blue-stripe-black"
    ]
   },
   {
@@ -1457,7 +1581,8 @@
     "look-234",
     "look-236",
     "look-237",
-    "look-238"
+    "look-238",
+    "look-navy-blazer-quarterzip-white-navy-dress"
    ]
   },
   {
@@ -1486,7 +1611,8 @@
     "look-26",
     "look-46",
     "look-grey-blazer-white-shirt-navy-dress",
-    "look-235"
+    "look-235",
+    "look-grey-blazer-white-navy-brown-captoe"
    ]
   },
   {
@@ -1500,7 +1626,8 @@
    "hasAlpha": true,
    "looks": [
     "look-197",
-    "look-198"
+    "look-198",
+    "look-all-black-blazer"
    ]
   },
   {
@@ -1546,7 +1673,8 @@
    "hasAlpha": true,
    "looks": [
     "look-16",
-    "look-32"
+    "look-32",
+    "look-charcoal-overcoat-grey-knit-denim"
    ]
   },
   {
@@ -1581,7 +1709,8 @@
     "look-196",
     "look-231",
     "look-summer-natural-riviera",
-    "look-summer-tuscan"
+    "look-summer-tuscan",
+    "look-miami-white-linen-sand-chinos"
    ]
   },
   {
@@ -1626,7 +1755,8 @@
     "look-191",
     "look-192",
     "look-summer-portofino",
-    "look-summer-total-navy"
+    "look-summer-total-navy",
+    "look-cero-navy-white-drawstring"
    ]
   },
   {
@@ -1658,7 +1788,9 @@
     "look-190",
     "look-192",
     "look-194",
-    "look-231"
+    "look-231",
+    "look-navy-polo-cream-linen",
+    "look-navy-short-sleeve-cream-linen"
    ]
   },
   {
@@ -1685,7 +1817,8 @@
    "hasAlpha": true,
    "looks": [
     "look-178",
-    "look-226"
+    "look-226",
+    "look-white-tee-chocolate-linen"
    ]
   },
   {
@@ -1698,6 +1831,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-brown-suede-overshirt-cream-cable-dark-denim",
     "look-41",
     "look-57",
     "look-66",
@@ -1731,6 +1865,7 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-blue-white-stone",
     "look-brown-quarterzip-cream-chinos",
     "look-beige-crewneck-white-shirt-ecru-chinos",
     "look-navy-vest-navy-knit-ecru-chinos",
@@ -1747,7 +1882,9 @@
     "look-162",
     "look-164",
     "look-169",
-    "look-178"
+    "look-178",
+    "look-olive-safari-blazer-light-blue-ecru",
+    "look-navy-quarterzip-white-cream-suede-loafers"
    ]
   },
   {
@@ -1760,7 +1897,8 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
-    "look-44"
+    "look-44",
+    "look-camel-overcoat-forest-green-black-chelsea"
    ]
   },
   {
@@ -1773,11 +1911,14 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
+    "look-color-grey-white-navy",
     "look-grey-crewneck-white-shirt-charcoal-denim",
     "look-44",
     "look-48",
     "look-204",
-    "look-210"
+    "look-210",
+    "look-charcoal-overcoat-grey-knit-denim",
+    "look-grey-crewneck-blue-oxford-black-chinos"
    ]
   },
   {
@@ -1815,7 +1956,11 @@
    "looks": [
     "look-lightgrey-vneck-white-shirt-navy-dress",
     "look-139",
-    "look-202"
+    "look-202",
+    "look-capsule-grey-white-navy",
+    "look-capsule-grey-stripe-navy",
+    "look-cero-grey-vneck-blue-stripe-black",
+    "look-cero-grey-vneck-pink-stripe-black"
    ]
   },
   {
@@ -1924,7 +2069,9 @@
     "look-132",
     "look-183",
     "look-211",
-    "look-216"
+    "look-216",
+    "look-all-black-blazer",
+    "look-black-tee-black-trousers-suede-loafers"
    ]
   },
   {
@@ -1938,6 +2085,21 @@
    "hasAlpha": true,
    "looks": [
     "look-64"
+   ]
+  },
+  {
+   "id": "striped-blue-linen-shirt",
+   "name": "White linen shirt with blue pinstripes",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "linen-shirt",
+   "image": "assets/wardrobe-standardized/white-blue-pinstripe-linen.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-65",
+    "look-miami-pinstripe-linen-sand-chinos",
+    "look-miami-pinstripe-linen-navy-chinos"
    ]
   },
   {
@@ -2017,7 +2179,8 @@
    "looks": [
     "look-cream-quarterzip-blue-denim",
     "look-90",
-    "look-174"
+    "look-174",
+    "look-cream-quarterzip-blue-oxford-navy"
    ]
   },
   {
@@ -2064,7 +2227,8 @@
    "hasAlpha": true,
    "looks": [
     "look-97",
-    "look-103"
+    "look-103",
+    "look-cero-white-chocolate-cognac"
    ]
   },
   {
@@ -2099,7 +2263,8 @@
     "look-224",
     "look-227",
     "look-summer-navy-sand",
-    "look-summer-natural-riviera"
+    "look-summer-natural-riviera",
+    "look-cero-white-band-beige-shorts"
    ]
   },
   {
@@ -2116,7 +2281,8 @@
     "look-195",
     "look-summer-coastal-blue",
     "look-summer-coastal-sand",
-    "look-summer-total-navy"
+    "look-summer-total-navy",
+    "look-cero-camel-navy-shorts"
    ]
   },
   {
@@ -2130,7 +2296,8 @@
    "hasAlpha": true,
    "looks": [
     "look-104",
-    "look-106"
+    "look-106",
+    "look-cero-blue-stripe-black"
    ]
   },
   {
@@ -2288,7 +2455,8 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
-    "look-159"
+    "look-159",
+    "look-navy-cardigan-check-grey-chukka"
    ]
   },
   {
@@ -2302,7 +2470,8 @@
    "hasAlpha": true,
    "looks": [
     "look-beige-polo-olive-chinos-tan-chelsea",
-    "look-83"
+    "look-83",
+    "look-lightblue-shirt-dark-green-chinos"
    ]
   },
   {
@@ -2330,7 +2499,11 @@
    "hasAlpha": true,
    "looks": [
     "look-navy-vest-white-longsleeve-beige-joggers",
-    "look-184"
+    "look-184",
+    "look-miami-hollister-slate-tee",
+    "look-miami-hollister-olive-tee",
+    "look-miami-hollister-sage-tee",
+    "look-miami-hollister-ink-polo"
    ]
   },
   {
@@ -2357,7 +2530,8 @@
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
-    "look-160"
+    "look-160",
+    "look-navy-quarterzip-dark-denim-navy-chelsea"
    ]
   },
   {
@@ -2459,7 +2633,10 @@
     "look-206",
     "look-220",
     "look-223",
-    "look-230"
+    "look-230",
+    "look-lightblue-shirt-dark-green-chinos",
+    "look-grey-blazer-white-navy-brown-captoe",
+    "look-navy-blazer-quarterzip-white-navy-dress"
    ]
   },
   {
@@ -2476,7 +2653,8 @@
     "look-85",
     "look-87",
     "look-90",
-    "look-232"
+    "look-232",
+    "look-navy-quarterzip-dark-denim-brown-chelsea"
    ]
   },
   {
@@ -2514,7 +2692,13 @@
     "look-navy-vneck-lightblue-grey-dress",
     "look-111",
     "look-115",
-    "look-205"
+    "look-205",
+    "look-capsule-navy-white-navy",
+    "look-capsule-navy-stripe-black",
+    "look-capsule-navy-white-black",
+    "look-cero-navy-vneck-blue-stripe-navy",
+    "look-cero-navy-vneck-pink-stripe-navy",
+    "look-cero-navy-vneck-pink-stripe-black"
    ]
   },
   {
@@ -2594,7 +2778,12 @@
     "look-203",
     "look-204",
     "look-205",
-    "look-206"
+    "look-206",
+    "look-capsule-grey-stripe-navy",
+    "look-capsule-navy-stripe-black",
+    "look-cero-blue-stripe-black",
+    "look-cero-navy-vneck-blue-stripe-navy",
+    "look-cero-grey-vneck-blue-stripe-black"
    ]
   },
   {
@@ -2629,7 +2818,9 @@
     "look-166",
     "look-233",
     "look-234",
-    "look-237"
+    "look-237",
+    "look-lightblue-shirt-dark-green-chinos",
+    "look-cero-blue-grey-black"
    ]
   },
   {
@@ -2648,7 +2839,14 @@
     "look-129",
     "look-138",
     "look-153",
-    "look-201"
+    "look-201",
+    "look-grey-crewneck-blue-oxford-black-chinos",
+    "look-capsule-navy-stripe-black",
+    "look-capsule-navy-white-black",
+    "look-cero-blue-stripe-black",
+    "look-cero-grey-vneck-blue-stripe-black",
+    "look-cero-grey-vneck-pink-stripe-black",
+    "look-cero-navy-vneck-pink-stripe-black"
    ]
   },
   {
@@ -2666,7 +2864,10 @@
     "look-139",
     "look-149",
     "look-152",
-    "look-225"
+    "look-225",
+    "look-all-black-blazer",
+    "look-black-tee-black-trousers-suede-loafers",
+    "look-camel-overcoat-forest-green-black-chelsea"
    ]
   },
   {
@@ -2738,7 +2939,9 @@
     "look-163",
     "look-166",
     "look-229",
-    "look-236"
+    "look-236",
+    "look-grey-blazer-white-navy-brown-captoe",
+    "look-navy-blazer-quarterzip-white-navy-dress"
    ]
   },
   {
@@ -2747,11 +2950,15 @@
    "category": "Shoes",
    "ownership": "missing",
    "class": "shoes",
-   "image": "assets/wardrobe-standardized/darkbrown-suede-loafers.png",
+   "image": "assets/wardrobe-standardized/darkbrown-suede-loafers.webp",
    "imageKind": "local",
    "hasAlpha": true,
    "looks": [
-    "look-116"
+    "look-navy-knit-blue-oxford-dark-denim-loafers",
+    "look-116",
+    "look-black-tee-black-trousers-suede-loafers",
+    "look-olive-safari-blazer-light-blue-ecru",
+    "look-navy-quarterzip-white-cream-suede-loafers"
    ]
   },
   {
@@ -2817,7 +3024,8 @@
    "hasAlpha": true,
    "looks": [
     "look-223",
-    "look-245"
+    "look-245",
+    "look-navy-cardigan-check-grey-chukka"
    ]
   },
   {
@@ -2923,9 +3131,450 @@
    "looks": [
     "look-summer-urban"
    ]
+  },
+  {
+   "id": "navy-short-sleeve-linen-shirt",
+   "name": "Navy short-sleeve linen shirt",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "linen-shirt",
+   "image": "assets/catalog-navy-short-sleeve-linen-shirt.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-navy-short-sleeve-cream-linen"
+   ]
+  },
+  {
+   "id": "chocolate-linen-trousers",
+   "name": "Chocolate linen trousers",
+   "category": "Pants",
+   "ownership": "missing",
+   "class": "linen-trousers",
+   "image": "assets/catalog-chocolate-linen-trousers.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-white-tee-chocolate-linen"
+   ]
+  },
+  {
+   "id": "olive-safari-blazer",
+   "name": "Olive safari blazer",
+   "category": "Outerwear",
+   "ownership": "missing",
+   "class": "blazer",
+   "image": "assets/wardrobe-standardized/olive-safari-blazer.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-olive-safari-blazer-light-blue-ecru"
+   ]
+  },
+  {
+   "id": "darkbrown-suede-chukka",
+   "name": "Dark brown suede chukka boots",
+   "category": "Shoes",
+   "ownership": "missing",
+   "class": "boots",
+   "image": "assets/wardrobe-standardized/darkbrown-suede-chukka.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-navy-cardigan-check-grey-chukka"
+   ]
+  },
+  {
+   "id": "darkbrown-leather-service-boots",
+   "name": "Dark brown leather service boots",
+   "category": "Shoes",
+   "ownership": "missing",
+   "class": "boots",
+   "image": "assets/wardrobe-standardized/darkbrown-leather-service-boots.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-brown-suede-overshirt-cream-cable-dark-denim",
+    "look-charcoal-overcoat-grey-knit-denim"
+   ]
+  },
+  {
+   "id": "white-retro-gum-sneakers",
+   "name": "White retro gum-sole sneakers",
+   "category": "Shoes",
+   "ownership": "missing",
+   "class": "shoes",
+   "image": "assets/wardrobe-standardized/white-retro-gum-sneakers.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-cream-quarterzip-blue-oxford-navy"
+   ]
+  },
+  {
+   "id": "owned-br-sage-grey-tee",
+   "name": "Sage grey T-shirt",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "tee",
+   "image": "assets/wardrobe-standardized/owned-br-sage-grey-tee.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-miami-hollister-sage-tee"
+   ]
+  },
+  {
+   "id": "owned-br-ink-one-button-polo",
+   "name": "Ink navy one-button polo",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "tee",
+   "image": "assets/wardrobe-standardized/owned-br-ink-one-button-polo.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-miami-hollister-ink-polo"
+   ]
+  },
+  {
+   "id": "owned-br-slate-blue-tee",
+   "name": "Slate blue T-shirt",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "tee",
+   "image": "assets/wardrobe-standardized/owned-br-slate-blue-tee.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-miami-hollister-slate-tee"
+   ]
+  },
+  {
+   "id": "owned-br-smoky-olive-tee",
+   "name": "Smoky olive T-shirt",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "tee",
+   "image": "assets/wardrobe-standardized/owned-br-smoky-olive-tee.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-miami-hollister-olive-tee"
+   ]
+  },
+  {
+   "id": "cognac-leather-derby",
+   "name": "Cognac leather plain-toe derby shoes",
+   "category": "Shoes",
+   "ownership": "missing",
+   "class": "shoes",
+   "image": "assets/wardrobe-standardized/cognac-leather-derby.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-cero-white-chocolate-cognac",
+    "look-cero-white-navy-cognac"
+   ]
+  },
+  {
+   "id": "black-leather-derby",
+   "name": "Black leather plain-toe derby shoes",
+   "category": "Shoes",
+   "ownership": "missing",
+   "class": "shoes",
+   "image": "assets/wardrobe-standardized/black-leather-derby.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-cero-blue-grey-black"
+   ]
+  },
+  {
+   "id": "white-band-collar-linen-shirt",
+   "name": "White linen band-collar shirt",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "linen-shirt",
+   "image": "assets/wardrobe-standardized/white-band-collar-linen-shirt.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-cero-white-band-sand-linen",
+    "look-cero-white-band-beige-shorts"
+   ]
+  },
+  {
+   "id": "sand-linen-drawstring-trousers",
+   "name": "Sand linen drawstring trousers",
+   "category": "Pants",
+   "ownership": "missing",
+   "class": "linen-trousers",
+   "image": "assets/wardrobe-standardized/sand-linen-drawstring-trousers.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-cero-white-band-sand-linen"
+   ]
+  },
+  {
+   "id": "white-linen-drawstring-trousers",
+   "name": "White linen drawstring trousers",
+   "category": "Pants",
+   "ownership": "missing",
+   "class": "linen-trousers",
+   "image": "assets/wardrobe-standardized/white-linen-drawstring-trousers.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-cero-navy-white-drawstring"
+   ]
+  },
+  {
+   "id": "camel-linen-shirt",
+   "name": "Camel linen button-up shirt",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "linen-shirt",
+   "image": "assets/wardrobe-standardized/camel-linen-shirt.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-cero-camel-navy-shorts"
+   ]
+  },
+  {
+   "id": "pink-striped-dress-shirt",
+   "name": "Pink striped dress shirt",
+   "category": "Top",
+   "ownership": "missing",
+   "class": "shirt",
+   "image": "assets/wardrobe-standardized/pink-striped-dress-shirt.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-cero-pink-stripe-beige",
+    "look-cero-grey-vneck-pink-stripe-black",
+    "look-cero-navy-vneck-pink-stripe-navy",
+    "look-cero-navy-vneck-pink-stripe-black"
+   ]
+  },
+  {
+   "id": "navy-harrington-jacket",
+   "name": "Navy Harrington zip jacket",
+   "category": "Outerwear",
+   "ownership": "missing",
+   "class": "casual-jacket",
+   "image": "assets/wardrobe-standardized/navy-harrington-jacket.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-navy-harrington-quarterzip-dark-taupe"
+   ]
+  },
+  {
+   "id": "dark-taupe-chinos",
+   "name": "Dark taupe chinos",
+   "category": "Pants",
+   "ownership": "missing",
+   "class": "trousers",
+   "image": "assets/wardrobe-standardized/dark-taupe-chinos.webp",
+   "imageKind": "local",
+   "hasAlpha": true,
+   "looks": [
+    "look-navy-harrington-quarterzip-dark-taupe"
+   ]
   }
  ],
  "looks": [
+  {
+   "id": "look-color-grey-white-navy",
+   "name": "Grey crewneck + white shirt + navy chinos + white sneakers",
+   "pieces": [
+    "grey-crewneck",
+    "white-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "grey-crewneck",
+    "white-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-color-grey-white-navy.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-color-cream-vest-indigo",
+   "name": "Navy quilted vest + cream cable-knit crewneck + dark denim + tan derbies",
+   "pieces": [
+    "owned-md-navy-quilted-vest",
+    "cream-cable-knit-crewneck",
+    "dark-denim",
+    "tan-suede-derbies"
+   ],
+   "missingPieces": [
+    "owned-md-navy-quilted-vest",
+    "cream-cable-knit-crewneck",
+    "dark-denim",
+    "tan-suede-derbies"
+   ],
+   "image": "assets/look-color-cream-vest-indigo.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition",
+    "Winter"
+   ],
+   "thermal": [
+    "Colder"
+   ],
+   "comfortC": [
+    2.7,
+    11.7
+   ],
+   "warmth": 2.85,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-color-blue-white-stone",
+   "name": "Open light blue Oxford + white T-shirt + stone chinos + cognac loafers",
+   "pieces": [
+    "light-blue-oxford",
+    "white-tee",
+    "cream-chinos",
+    "brown-loafers",
+    "brown-belt"
+   ],
+   "missingPieces": [
+    "light-blue-oxford",
+    "white-tee",
+    "cream-chinos",
+    "brown-loafers",
+    "brown-belt"
+   ],
+   "image": "assets/look-color-blue-white-stone.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    13.1,
+    22.1
+   ],
+   "warmth": 1.55,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-color-navy-tee-tan",
+   "name": "Navy crewneck + white T-shirt + beige chinos",
+   "pieces": [
+    "navy-crewneck",
+    "white-tee",
+    "beige-chinos",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "navy-crewneck",
+    "white-tee",
+    "beige-chinos",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-color-navy-tee-tan.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    9.9,
+    18.9
+   ],
+   "warmth": 1.95,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-brown-suede-overshirt-cream-cable-dark-denim",
+   "name": "Brown suede jacket + cream cable-knit crewneck + dark denim + brown lace-up boots",
+   "pieces": [
+    "brown-suede-jacket",
+    "cream-cable-knit-crewneck",
+    "dark-denim",
+    "darkbrown-leather-service-boots",
+    "dark-belt"
+   ],
+   "missingPieces": [
+    "brown-suede-jacket",
+    "cream-cable-knit-crewneck",
+    "dark-denim",
+    "darkbrown-leather-service-boots",
+    "dark-belt"
+   ],
+   "image": "assets/look-brown-suede-overshirt-cream-cable-dark-denim.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition",
+    "Winter"
+   ],
+   "thermal": [
+    "Colder"
+   ],
+   "comfortC": [
+    0.3,
+    9.3
+   ],
+   "warmth": 3.15,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-navy-knit-blue-oxford-dark-denim-loafers",
+   "name": "Navy crewneck + light blue Oxford + dark denim + dark brown suede loafers",
+   "pieces": [
+    "navy-crewneck",
+    "light-blue-oxford",
+    "dark-denim",
+    "darkbrown-suede-loafers",
+    "brown-belt"
+   ],
+   "missingPieces": [
+    "navy-crewneck",
+    "light-blue-oxford",
+    "dark-denim",
+    "darkbrown-suede-loafers",
+    "brown-belt"
+   ],
+   "image": "assets/look-navy-knit-blue-oxford-dark-denim-loafers.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
   {
    "id": "look-blue-microstripe-waistcoat-navy-dress-burgundy-tie",
    "name": "Blue micro-stripe waistcoat + burgundy tie + navy dress trousers",
@@ -4859,18 +5508,20 @@
   },
   {
    "id": "look-48",
-   "name": "Grey crewneck + dark denim + white sneakers",
+   "name": "Grey crewneck + white T-shirt + dark denim + white sneakers",
    "pieces": [
     "grey-crewneck",
+    "white-tee",
     "dark-denim",
     "white-leather-sneakers"
    ],
    "missingPieces": [
     "grey-crewneck",
+    "white-tee",
     "dark-denim",
     "white-leather-sneakers"
    ],
-   "image": "assets/external-look-look-48.png",
+   "image": "assets/look-48-grey-knit-white-tee-dark-denim.webp",
    "imageKind": "local",
    "seasons": [
     "Transition"
@@ -4879,10 +5530,10 @@
     "Mild"
    ],
    "comfortC": [
-    13.5,
-    22.5
+    9.9,
+    18.9
    ],
-   "warmth": 1.5,
+   "warmth": 1.95,
    "winterLayerable": true
   },
   {
@@ -6106,18 +6757,18 @@
   },
   {
    "id": "look-65",
-   "name": "Light blue Oxford + white linen shorts",
+   "name": "White linen shirt with blue pinstripes + white linen shorts",
    "pieces": [
-    "light-blue-oxford",
+    "striped-blue-linen-shirt",
     "white-linen-shorts",
     "tan-espadrilles"
    ],
    "missingPieces": [
-    "light-blue-oxford",
+    "striped-blue-linen-shirt",
     "white-linen-shorts",
     "tan-espadrilles"
    ],
-   "image": "assets/external-look-look-65.png",
+   "image": "assets/look-65-white-pinstripe-linen.webp",
    "imageKind": "local",
    "seasons": [
     "Summer"
@@ -6126,10 +6777,10 @@
     "Warmer"
    ],
    "comfortC": [
-    19.9,
-    28.9
+    21.9,
+    30.9
    ],
-   "warmth": 0.7,
+   "warmth": 0.45,
    "winterLayerable": false
   },
   {
@@ -11839,14 +12490,1427 @@
    ],
    "warmth": 2.15,
    "winterLayerable": true
+  },
+  {
+   "id": "look-navy-quarterzip-dark-denim-navy-chelsea",
+   "name": "Navy quarter-zip + dark denim + navy Chelsea boots",
+   "pieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "dark-denim",
+    "owned-navy-suede-chelsea"
+   ],
+   "missingPieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "dark-denim",
+    "owned-navy-suede-chelsea"
+   ],
+   "image": "assets/look-navy-quarterzip-dark-denim-navy-chelsea.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    8.3,
+    17.3
+   ],
+   "warmth": 2.15,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-navy-quarterzip-dark-denim-taupe-chelsea",
+   "name": "Navy quarter-zip + dark denim + Taupe Chelsea boots",
+   "pieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "dark-denim",
+    "taupe-suede-chelsea"
+   ],
+   "missingPieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "dark-denim",
+    "taupe-suede-chelsea"
+   ],
+   "image": "assets/look-navy-quarterzip-dark-denim-taupe-chelsea.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    8.3,
+    17.3
+   ],
+   "warmth": 2.15,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-navy-quarterzip-dark-denim-brown-chelsea",
+   "name": "Navy quarter-zip + dark denim + dark brown suede Chelsea boots",
+   "pieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "dark-denim",
+    "owned-darkbrown-suede-chelsea"
+   ],
+   "missingPieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "dark-denim",
+    "owned-darkbrown-suede-chelsea"
+   ],
+   "image": "assets/look-navy-quarterzip-dark-denim-brown-chelsea.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    8.3,
+    17.3
+   ],
+   "warmth": 2.15,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-navy-quarterzip-dark-denim-white-sneakers",
+   "name": "Navy quarter-zip + dark denim + White leather sneakers",
+   "pieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "dark-denim",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "dark-denim",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-navy-quarterzip-dark-denim-white-sneakers.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    9.9,
+    18.9
+   ],
+   "warmth": 1.95,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-all-black-blazer",
+   "name": "Black blazer + black T-shirt + black dress trousers",
+   "pieces": [
+    "black-blazer",
+    "black-tee",
+    "black-dress-trousers",
+    "dark-belt",
+    "dark-loafers"
+   ],
+   "missingPieces": [
+    "black-blazer",
+    "black-tee",
+    "black-dress-trousers",
+    "dark-belt",
+    "dark-loafers"
+   ],
+   "image": "assets/look-all-black-blazer.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    13.1,
+    22.1
+   ],
+   "warmth": 1.55,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-black-tee-black-trousers-suede-loafers",
+   "name": "Black T-shirt + black dress trousers + brown suede loafers",
+   "pieces": [
+    "black-tee",
+    "black-dress-trousers",
+    "dark-belt",
+    "darkbrown-suede-loafers"
+   ],
+   "missingPieces": [
+    "black-tee",
+    "black-dress-trousers",
+    "dark-belt",
+    "darkbrown-suede-loafers"
+   ],
+   "image": "assets/look-black-tee-black-trousers-suede-loafers.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    19.1,
+    28.1
+   ],
+   "warmth": 0.8,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-lightblue-shirt-dark-green-chinos",
+   "name": "Light blue dress shirt + dark green chinos + brown cap-toes",
+   "pieces": [
+    "light-blue-dress-shirt",
+    "owned-dark-green-chinos",
+    "brown-belt",
+    "owned-brown-leather-captoe"
+   ],
+   "missingPieces": [
+    "light-blue-dress-shirt",
+    "owned-dark-green-chinos",
+    "brown-belt",
+    "owned-brown-leather-captoe"
+   ],
+   "image": "assets/look-lightblue-shirt-dark-green-chinos.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer",
+    "Transition"
+   ],
+   "thermal": [
+    "Warmer",
+    "Mild"
+   ],
+   "comfortC": [
+    16.7,
+    25.7
+   ],
+   "warmth": 1.1,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-navy-polo-cream-linen",
+   "name": "Navy polo + cream linen trousers + brown loafers",
+   "pieces": [
+    "navy-polo",
+    "cream-linen-trousers",
+    "brown-loafers"
+   ],
+   "missingPieces": [
+    "navy-polo",
+    "cream-linen-trousers",
+    "brown-loafers"
+   ],
+   "image": "assets/look-navy-polo-cream-linen.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    21.1,
+    30.1
+   ],
+   "warmth": 0.55,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-navy-short-sleeve-cream-linen",
+   "name": "Navy short-sleeve linen shirt + cream linen trousers",
+   "pieces": [
+    "navy-short-sleeve-linen-shirt",
+    "cream-linen-trousers",
+    "brown-loafers"
+   ],
+   "missingPieces": [
+    "navy-short-sleeve-linen-shirt",
+    "cream-linen-trousers",
+    "brown-loafers"
+   ],
+   "image": "assets/look-navy-short-sleeve-cream-linen.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    20.7,
+    29.7
+   ],
+   "warmth": 0.6,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-white-tee-chocolate-linen",
+   "name": "White T-shirt + chocolate linen trousers + brown sandals",
+   "pieces": [
+    "white-tee",
+    "chocolate-linen-trousers",
+    "brown-sandals"
+   ],
+   "missingPieces": [
+    "white-tee",
+    "chocolate-linen-trousers",
+    "brown-sandals"
+   ],
+   "image": "assets/look-white-tee-chocolate-linen.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    21.9,
+    30.9
+   ],
+   "warmth": 0.45,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-grey-blazer-white-navy-brown-captoe",
+   "name": "Grey blazer + navy dress trousers + brown cap-toes",
+   "pieces": [
+    "grey-blazer",
+    "white-shirt",
+    "navy-dress-trousers",
+    "brown-belt",
+    "owned-brown-leather-captoe"
+   ],
+   "missingPieces": [
+    "grey-blazer",
+    "white-shirt",
+    "navy-dress-trousers",
+    "brown-belt",
+    "owned-brown-leather-captoe"
+   ],
+   "image": "assets/look-grey-blazer-white-navy-brown-captoe.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    10.7,
+    19.7
+   ],
+   "warmth": 1.85,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-olive-safari-blazer-light-blue-ecru",
+   "name": "Olive safari blazer + light blue shirt + ecru chinos",
+   "pieces": [
+    "olive-safari-blazer",
+    "light-blue-oxford",
+    "cream-chinos",
+    "brown-belt",
+    "darkbrown-suede-loafers"
+   ],
+   "missingPieces": [
+    "olive-safari-blazer",
+    "light-blue-oxford",
+    "cream-chinos",
+    "brown-belt",
+    "darkbrown-suede-loafers"
+   ],
+   "image": "assets/look-olive-safari-blazer-light-blue-ecru.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    10.7,
+    19.7
+   ],
+   "warmth": 1.85,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-navy-cardigan-check-grey-chukka",
+   "name": "Navy cardigan + check shirt + charcoal chinos",
+   "pieces": [
+    "navy-cardigan",
+    "owned-rwb-check-shirt",
+    "dark-chinos",
+    "brown-belt",
+    "darkbrown-suede-chukka"
+   ],
+   "missingPieces": [
+    "navy-cardigan",
+    "owned-rwb-check-shirt",
+    "dark-chinos",
+    "brown-belt",
+    "darkbrown-suede-chukka"
+   ],
+   "image": "assets/look-navy-cardigan-check-grey-chukka.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition",
+    "Winter"
+   ],
+   "thermal": [
+    "Mild",
+    "Colder"
+   ],
+   "comfortC": [
+    6.7,
+    15.7
+   ],
+   "warmth": 2.35,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-charcoal-overcoat-grey-knit-denim",
+   "name": "Charcoal overcoat + grey crewneck + dark denim",
+   "pieces": [
+    "charcoal-overcoat",
+    "grey-crewneck",
+    "dark-denim",
+    "dark-belt",
+    "darkbrown-leather-service-boots"
+   ],
+   "missingPieces": [
+    "charcoal-overcoat",
+    "grey-crewneck",
+    "dark-denim",
+    "dark-belt",
+    "darkbrown-leather-service-boots"
+   ],
+   "image": "assets/look-charcoal-overcoat-grey-knit-denim.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Winter"
+   ],
+   "thermal": [
+    "Colder"
+   ],
+   "comfortC": [
+    -3.7,
+    5.3
+   ],
+   "warmth": 3.65,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-grey-crewneck-blue-oxford-black-chinos",
+   "name": "Grey crewneck + light blue Oxford + black chinos",
+   "pieces": [
+    "grey-crewneck",
+    "light-blue-oxford",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "grey-crewneck",
+    "light-blue-oxford",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-grey-crewneck-blue-oxford-black-chinos.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cream-quarterzip-blue-oxford-navy",
+   "name": "Cream quarter-zip + light blue Oxford + navy chinos",
+   "pieces": [
+    "beige-quarterzip",
+    "light-blue-oxford",
+    "navy-trousers",
+    "white-retro-gum-sneakers"
+   ],
+   "missingPieces": [
+    "beige-quarterzip",
+    "light-blue-oxford",
+    "navy-trousers",
+    "white-retro-gum-sneakers"
+   ],
+   "image": "assets/look-cream-quarterzip-blue-oxford-navy.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-camel-overcoat-forest-green-black-chelsea",
+   "name": "Camel overcoat + forest green crewneck + black Chelsea boots",
+   "pieces": [
+    "camel-overcoat",
+    "dark-green-crewneck-sweater",
+    "black-dress-trousers",
+    "black-chelsea"
+   ],
+   "missingPieces": [
+    "camel-overcoat",
+    "dark-green-crewneck-sweater",
+    "black-dress-trousers",
+    "black-chelsea"
+   ],
+   "image": "assets/look-camel-overcoat-forest-green-black-chelsea.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Winter"
+   ],
+   "thermal": [
+    "Colder"
+   ],
+   "comfortC": [
+    -3.7,
+    5.3
+   ],
+   "warmth": 3.65,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-capsule-navy-white-navy",
+   "name": "Navy V-neck + white shirt + navy chinos + white leather sneakers",
+   "pieces": [
+    "navy-vneck-sweater",
+    "white-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "navy-vneck-sweater",
+    "white-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-capsule-navy-white-navy.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-capsule-grey-white-navy",
+   "name": "Light grey V-neck + white shirt + navy chinos + white leather sneakers",
+   "pieces": [
+    "light-grey-vneck-sweater",
+    "white-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "light-grey-vneck-sweater",
+    "white-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-capsule-grey-white-navy.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-capsule-grey-stripe-navy",
+   "name": "Light grey V-neck + sky blue pinstripe shirt + navy chinos + white leather sneakers",
+   "pieces": [
+    "light-grey-vneck-sweater",
+    "sky-blue-striped-dress-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "light-grey-vneck-sweater",
+    "sky-blue-striped-dress-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-ceroes-tres-2625.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-capsule-navy-stripe-black",
+   "name": "Navy V-neck + sky blue pinstripe shirt + black chinos + white leather sneakers",
+   "pieces": [
+    "navy-vneck-sweater",
+    "sky-blue-striped-dress-shirt",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "navy-vneck-sweater",
+    "sky-blue-striped-dress-shirt",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-ceroes-tres-2621.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-capsule-navy-white-black",
+   "name": "Navy V-neck + white shirt + black chinos + white leather sneakers",
+   "pieces": [
+    "navy-vneck-sweater",
+    "white-shirt",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "navy-vneck-sweater",
+    "white-shirt",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-capsule-navy-white-black.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-miami-pinstripe-linen-sand-chinos",
+   "name": "White linen shirt with blue pinstripes + sand chinos + brown loafers",
+   "pieces": [
+    "striped-blue-linen-shirt",
+    "beige-chinos",
+    "brown-loafers"
+   ],
+   "missingPieces": [
+    "striped-blue-linen-shirt",
+    "beige-chinos",
+    "brown-loafers"
+   ],
+   "image": "assets/look-miami-pinstripe-linen-sand-chinos.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer",
+    "Transition"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    18.7,
+    27.7
+   ],
+   "warmth": 0.85,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-miami-white-linen-sand-chinos",
+   "name": "White linen shirt + sand chinos + brown loafers",
+   "pieces": [
+    "white-linen-shirt",
+    "beige-chinos",
+    "brown-loafers"
+   ],
+   "missingPieces": [
+    "white-linen-shirt",
+    "beige-chinos",
+    "brown-loafers"
+   ],
+   "image": "assets/look-miami-white-linen-sand-chinos.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer",
+    "Transition"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    18.7,
+    27.7
+   ],
+   "warmth": 0.85,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-miami-pinstripe-linen-navy-chinos",
+   "name": "White linen shirt with blue pinstripes + navy chinos + brown loafers",
+   "pieces": [
+    "striped-blue-linen-shirt",
+    "navy-trousers",
+    "brown-loafers"
+   ],
+   "missingPieces": [
+    "striped-blue-linen-shirt",
+    "navy-trousers",
+    "brown-loafers"
+   ],
+   "image": "assets/look-miami-pinstripe-linen-navy-chinos.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer",
+    "Transition"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    18.7,
+    27.7
+   ],
+   "warmth": 0.85,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-miami-hollister-slate-tee",
+   "name": "Slate blue T-shirt + light drawstring trousers + white sneakers",
+   "pieces": [
+    "owned-br-slate-blue-tee",
+    "owned-beige-lightweight-joggers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "owned-br-slate-blue-tee",
+    "owned-beige-lightweight-joggers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-miami-hollister-slate-tee.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    19.9,
+    28.9
+   ],
+   "warmth": 0.7,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-miami-hollister-olive-tee",
+   "name": "Smoky olive T-shirt + light drawstring trousers + white sneakers",
+   "pieces": [
+    "owned-br-smoky-olive-tee",
+    "owned-beige-lightweight-joggers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "owned-br-smoky-olive-tee",
+    "owned-beige-lightweight-joggers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-miami-hollister-olive-tee.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    19.9,
+    28.9
+   ],
+   "warmth": 0.7,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-miami-hollister-sage-tee",
+   "name": "Sage grey T-shirt + light drawstring trousers + white sneakers",
+   "pieces": [
+    "owned-br-sage-grey-tee",
+    "owned-beige-lightweight-joggers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "owned-br-sage-grey-tee",
+    "owned-beige-lightweight-joggers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-miami-hollister-sage-tee.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    19.9,
+    28.9
+   ],
+   "warmth": 0.7,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-miami-hollister-ink-polo",
+   "name": "Ink navy one-button polo + light drawstring trousers + white sneakers",
+   "pieces": [
+    "owned-br-ink-one-button-polo",
+    "owned-beige-lightweight-joggers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "owned-br-ink-one-button-polo",
+    "owned-beige-lightweight-joggers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-miami-hollister-ink-polo.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    19.9,
+    28.9
+   ],
+   "warmth": 0.7,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-cero-white-chocolate-cognac",
+   "name": "White shirt + chocolate trousers + cognac derbies",
+   "pieces": [
+    "white-shirt",
+    "chocolate-trousers",
+    "brown-belt",
+    "cognac-leather-derby"
+   ],
+   "missingPieces": [
+    "white-shirt",
+    "chocolate-trousers",
+    "brown-belt",
+    "cognac-leather-derby"
+   ],
+   "image": "assets/look-ceroes-tres-2609.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer",
+    "Transition"
+   ],
+   "thermal": [
+    "Warmer",
+    "Mild"
+   ],
+   "comfortC": [
+    16.7,
+    25.7
+   ],
+   "warmth": 1.1,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cero-white-navy-cognac",
+   "name": "White shirt + navy chinos + cognac derbies",
+   "pieces": [
+    "white-shirt",
+    "navy-trousers",
+    "brown-belt",
+    "cognac-leather-derby"
+   ],
+   "missingPieces": [
+    "white-shirt",
+    "navy-trousers",
+    "brown-belt",
+    "cognac-leather-derby"
+   ],
+   "image": "assets/look-ceroes-tres-2610.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer",
+    "Transition"
+   ],
+   "thermal": [
+    "Warmer",
+    "Mild"
+   ],
+   "comfortC": [
+    16.7,
+    25.7
+   ],
+   "warmth": 1.1,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cero-blue-grey-black",
+   "name": "Light blue dress shirt + grey chinos + black derbies",
+   "pieces": [
+    "light-blue-dress-shirt",
+    "grey-trousers",
+    "dark-belt",
+    "black-leather-derby"
+   ],
+   "missingPieces": [
+    "light-blue-dress-shirt",
+    "grey-trousers",
+    "dark-belt",
+    "black-leather-derby"
+   ],
+   "image": "assets/look-ceroes-tres-2611.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer",
+    "Transition"
+   ],
+   "thermal": [
+    "Warmer",
+    "Mild"
+   ],
+   "comfortC": [
+    16.7,
+    25.7
+   ],
+   "warmth": 1.1,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cero-white-band-sand-linen",
+   "name": "White band-collar linen shirt + sand drawstring trousers + white sneakers",
+   "pieces": [
+    "white-band-collar-linen-shirt",
+    "sand-linen-drawstring-trousers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "white-band-collar-linen-shirt",
+    "sand-linen-drawstring-trousers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-cero-white-band-sand-linen-fits.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    20.7,
+    29.7
+   ],
+   "warmth": 0.6,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cero-camel-navy-shorts",
+   "name": "Camel linen shirt + navy shorts + white sneakers",
+   "pieces": [
+    "camel-linen-shirt",
+    "navy-tailored-shorts",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "camel-linen-shirt",
+    "navy-tailored-shorts",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-ceroes-tres-2613.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    21.1,
+    30.1
+   ],
+   "warmth": 0.55,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-cero-navy-white-drawstring",
+   "name": "Navy linen shirt + white drawstring trousers + white sneakers",
+   "pieces": [
+    "navy-linen-shirt",
+    "white-linen-drawstring-trousers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "navy-linen-shirt",
+    "white-linen-drawstring-trousers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-cero-navy-white-drawstring-fits.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    20.7,
+    29.7
+   ],
+   "warmth": 0.6,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cero-white-band-beige-shorts",
+   "name": "White band-collar linen shirt + beige shorts + white sneakers",
+   "pieces": [
+    "white-band-collar-linen-shirt",
+    "khaki-shorts",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "white-band-collar-linen-shirt",
+    "khaki-shorts",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-cero-white-band-beige-shorts-fits.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer"
+   ],
+   "thermal": [
+    "Warmer"
+   ],
+   "comfortC": [
+    21.1,
+    30.1
+   ],
+   "warmth": 0.55,
+   "winterLayerable": false
+  },
+  {
+   "id": "look-cero-blue-stripe-black",
+   "name": "Sky blue striped dress shirt + black chinos + black sneakers",
+   "pieces": [
+    "sky-blue-striped-dress-shirt",
+    "black-chinos",
+    "dark-belt",
+    "black-sneakers"
+   ],
+   "missingPieces": [
+    "sky-blue-striped-dress-shirt",
+    "black-chinos",
+    "dark-belt",
+    "black-sneakers"
+   ],
+   "image": "assets/look-ceroes-tres-2616.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer",
+    "Transition"
+   ],
+   "thermal": [
+    "Warmer",
+    "Mild"
+   ],
+   "comfortC": [
+    16.7,
+    25.7
+   ],
+   "warmth": 1.1,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cero-pink-stripe-beige",
+   "name": "Pink striped dress shirt + beige chinos + white sneakers",
+   "pieces": [
+    "pink-striped-dress-shirt",
+    "beige-chinos",
+    "brown-belt",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "pink-striped-dress-shirt",
+    "beige-chinos",
+    "brown-belt",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-ceroes-tres-2617.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Summer",
+    "Transition"
+   ],
+   "thermal": [
+    "Warmer",
+    "Mild"
+   ],
+   "comfortC": [
+    16.7,
+    25.7
+   ],
+   "warmth": 1.1,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cero-navy-vneck-blue-stripe-navy",
+   "name": "Navy V-neck + sky blue striped dress shirt + navy chinos + white sneakers",
+   "pieces": [
+    "navy-vneck-sweater",
+    "sky-blue-striped-dress-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "navy-vneck-sweater",
+    "sky-blue-striped-dress-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-ceroes-tres-2619.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cero-grey-vneck-blue-stripe-black",
+   "name": "Light grey V-neck + sky blue striped dress shirt + black chinos + white sneakers",
+   "pieces": [
+    "light-grey-vneck-sweater",
+    "sky-blue-striped-dress-shirt",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "light-grey-vneck-sweater",
+    "sky-blue-striped-dress-shirt",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-ceroes-tres-2620.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cero-grey-vneck-pink-stripe-black",
+   "name": "Light grey V-neck + pink striped dress shirt + black chinos + white sneakers",
+   "pieces": [
+    "light-grey-vneck-sweater",
+    "pink-striped-dress-shirt",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "light-grey-vneck-sweater",
+    "pink-striped-dress-shirt",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-ceroes-tres-2622.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cero-navy-vneck-pink-stripe-navy",
+   "name": "Navy V-neck + pink striped dress shirt + navy chinos + white sneakers",
+   "pieces": [
+    "navy-vneck-sweater",
+    "pink-striped-dress-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "navy-vneck-sweater",
+    "pink-striped-dress-shirt",
+    "navy-trousers",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-ceroes-tres-2623.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-cero-navy-vneck-pink-stripe-black",
+   "name": "Navy V-neck + pink striped dress shirt + black chinos + white sneakers",
+   "pieces": [
+    "navy-vneck-sweater",
+    "pink-striped-dress-shirt",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "navy-vneck-sweater",
+    "pink-striped-dress-shirt",
+    "black-chinos",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-ceroes-tres-2624.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-navy-quarterzip-blue-denim-white",
+   "name": "Navy quarter-zip + white T-shirt + blue denim + white sneakers",
+   "pieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "blue-denim",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "navy-quarterzip",
+    "white-tee",
+    "blue-denim",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-navy-quarterzip-blue-denim-white.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    9.9,
+    18.9
+   ],
+   "warmth": 1.95,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-navy-quarterzip-white-cream-suede-loafers",
+   "name": "Navy quarter-zip + white shirt + cream chinos + dark brown suede loafers",
+   "pieces": [
+    "navy-quarterzip",
+    "white-shirt",
+    "cream-chinos",
+    "darkbrown-suede-loafers"
+   ],
+   "missingPieces": [
+    "navy-quarterzip",
+    "white-shirt",
+    "cream-chinos",
+    "darkbrown-suede-loafers"
+   ],
+   "image": "assets/look-navy-quarterzip-white-cream-suede-loafers.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition"
+   ],
+   "thermal": [
+    "Mild"
+   ],
+   "comfortC": [
+    7.5,
+    16.5
+   ],
+   "warmth": 2.25,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-navy-blazer-quarterzip-white-navy-dress",
+   "name": "Navy blazer + navy quarter-zip + white shirt + navy dress trousers",
+   "pieces": [
+    "navy-blazer",
+    "navy-quarterzip",
+    "white-shirt",
+    "navy-dress-trousers",
+    "owned-brown-leather-captoe"
+   ],
+   "missingPieces": [
+    "navy-blazer",
+    "navy-quarterzip",
+    "white-shirt",
+    "navy-dress-trousers",
+    "owned-brown-leather-captoe"
+   ],
+   "image": "assets/look-navy-blazer-quarterzip-white-navy-dress.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition",
+    "Winter"
+   ],
+   "thermal": [
+    "Colder"
+   ],
+   "comfortC": [
+    1.5,
+    10.5
+   ],
+   "warmth": 3,
+   "winterLayerable": true
+  },
+  {
+   "id": "look-navy-harrington-quarterzip-dark-taupe",
+   "name": "Navy Harrington jacket + navy quarter-zip + dark taupe chinos",
+   "pieces": [
+    "navy-harrington-jacket",
+    "navy-quarterzip",
+    "white-tee",
+    "dark-taupe-chinos",
+    "white-leather-sneakers"
+   ],
+   "missingPieces": [
+    "navy-harrington-jacket",
+    "navy-quarterzip",
+    "white-tee",
+    "dark-taupe-chinos",
+    "white-leather-sneakers"
+   ],
+   "image": "assets/look-navy-harrington-quarterzip-dark-taupe.webp",
+   "imageKind": "local",
+   "seasons": [
+    "Transition",
+    "Winter"
+   ],
+   "thermal": [
+    "Colder"
+   ],
+   "comfortC": [
+    2.3,
+    11.3
+   ],
+   "warmth": 2.9,
+   "winterLayerable": false
   }
  ],
  "needsReview": [],
  "knownDebt": {
   "externalImages": [],
-  "noAlpha": [
-   "cream-joggers"
-  ],
+  "noAlpha": [],
   "opaqueBackground": [],
   "pendingImages": [],
   "orphanPieces": [],
@@ -11854,18 +13918,27 @@
    "assets/beige-buttondown.webp",
    "assets/catalog-cream-belt.webp",
    "assets/catalog-cream-cargo-joggers.webp",
+   "assets/catalog-cream-joggers.jpg",
    "assets/catalog-cream-knit-sweater.webp",
    "assets/catalog-green-buttonup.webp",
    "assets/catalog-stone-shirt.webp",
    "assets/catalog-striped-blue-linen-shirt.webp",
    "assets/catalog-white-linen-shorts.webp",
+   "assets/external-look-look-48.png",
+   "assets/external-look-look-65.png",
    "assets/lightgrey-polo.webp",
    "assets/look-09-navy-polo-beige-white.webp",
    "assets/look-117-camel-ribbed-navy-black.jpg",
    "assets/look-16-striped-linen-beige-loafers.webp",
+   "assets/look-capsule-grey-stripe-navy.webp",
+   "assets/look-capsule-navy-stripe-black.webp",
+   "assets/look-ceroes-tres-2612.webp",
+   "assets/look-ceroes-tres-2614.webp",
+   "assets/look-ceroes-tres-2615.webp",
    "assets/owned-lightblue-microcheck-shirt.webp",
    "assets/wardrobe-standardized/brown-leather-jacket.png",
    "assets/wardrobe-standardized/charcoal-trousers.png",
+   "assets/wardrobe-standardized/darkbrown-suede-loafers.png",
    "assets/wardrobe-standardized/khaki-chinos.png",
    "assets/women/look-11.webp",
    "assets/women/look-12.webp",
@@ -11881,13 +13954,59 @@
    "assets/women/look-23.webp",
    "assets/women/look-3.webp",
    "assets/women/look-7.webp",
+   "assets/women/look-burgundy-satin-indigo.webp",
+   "assets/women/look-burgundy-satin-white-jeans.webp",
+   "assets/women/look-chocolate-black-top.webp",
+   "assets/women/look-chocolate-blue-shirt.webp",
+   "assets/women/look-chocolate-white-tee.webp",
+   "assets/women/look-corduroy-blue-shirt.webp",
+   "assets/women/look-corduroy-burgundy.webp",
+   "assets/women/look-corduroy-ivory.webp",
+   "assets/women/look-dec17-charcoal-oxford.webp",
+   "assets/women/look-dec17-chocolate-satin.webp",
+   "assets/women/look-dec17-olive-indigo.webp",
+   "assets/women/look-denim-short-black-top.webp",
+   "assets/women/look-denim-short-cami-body.webp",
+   "assets/women/look-denim-short-white-linen.webp",
+   "assets/women/look-linen-white-black.webp",
+   "assets/women/look-linen-white-champagne.webp",
+   "assets/women/look-linen-white-chocolate.webp",
+   "assets/women/look-linen-white-indigo.webp",
+   "assets/women/look-linen-white-olive.webp",
+   "assets/women/look-linen-white-scarlet.webp",
+   "assets/women/look-linen-white-tonal.webp",
+   "assets/women/look-oatmeal-body-denim-short.webp",
+   "assets/women/look-oatmeal-body-white-jean.webp",
+   "assets/women/look-olive-tank-chocolate-trousers.webp",
+   "assets/women/look-olive-tank-denim-short.webp",
+   "assets/women/look-olive-tank-indigo.webp",
+   "assets/women/look-olive-tank-white-pleats.webp",
+   "assets/women/look-scarlet-black-top.webp",
+   "assets/women/look-scarlet-ivory-knit.webp",
+   "assets/women/look-scarlet-white-tee.webp",
+   "assets/women/look-white-cami-scarlet-trousers.webp",
+   "assets/women/look-white-pleats-black-top.webp",
+   "assets/women/look-white-pleats-blue-shirt.webp",
+   "assets/women/look-white-pleats-white-linen.webp",
    "assets/women/welcome-man-transition.webp",
+   "assets/women/items/black-ankle-boots.webp",
+   "assets/women/items/black-envelope-clutch.webp",
+   "assets/women/items/black-fluid-wide-leg-trousers.webp",
+   "assets/women/items/black-penny-loafers.webp",
+   "assets/women/items/black-shoulder-bag.webp",
+   "assets/women/items/black-square-neck-top.webp",
+   "assets/women/items/black-strappy-sandals.webp",
    "assets/women/items/blue-poplin-shirt.webp",
    "assets/women/items/breton-tee.webp",
    "assets/women/items/brown-flat-sandal.webp",
    "assets/women/items/burgundy-cardigan.webp",
+   "assets/women/items/burgundy-satin-blouse.webp",
+   "assets/women/items/champagne-satin-midi-skirt.webp",
+   "assets/women/items/charcoal-crewneck.webp",
    "assets/women/items/chocolate-clutch.webp",
    "assets/women/items/chocolate-midi.webp",
+   "assets/women/items/chocolate-satin-skirt.webp",
+   "assets/women/items/chocolate-wide-leg-trousers.webp",
    "assets/women/items/cognac-crossbody.webp",
    "assets/women/items/cognac-loafers.webp",
    "assets/women/items/cream-hoodie.webp",
@@ -11895,15 +14014,75 @@
    "assets/women/items/ecru-straight-jeans.webp",
    "assets/women/items/gold-hoops.webp",
    "assets/women/items/indigo-straight-jeans.webp",
+   "assets/women/items/ivory-crewneck-sweater.webp",
+   "assets/women/items/ivory-ribbed-sleeveless-top.webp",
    "assets/women/items/navy-blazer.webp",
+   "assets/women/items/nude-flat-sandals.webp",
    "assets/women/items/olive-shirt-dress.webp",
+   "assets/women/items/olive-tailored-bermudas.webp",
    "assets/women/items/olive-utility-jacket.webp",
    "assets/women/items/sand-trench.webp",
+   "assets/women/items/scarlet-pleated-trousers.webp",
+   "assets/women/items/slim-black-corduroy.webp",
    "assets/women/items/tan-block-sandal.webp",
    "assets/women/items/tan-tote.webp",
    "assets/women/items/terracotta-tee.webp",
+   "assets/women/items/white-fitted-tank.webp",
+   "assets/women/items/white-linen-shirt.webp",
    "assets/women/items/white-sneakers.webp",
-   "assets/women/items/white-tee.webp"
+   "assets/women/items/white-tee.webp",
+   "assets/women/items/white-wide-leg-trousers.webp",
+   "assets/women/items/woven-raffia-clutch.webp",
+   "assets/women/wardrobe-cutouts/black-ankle-boots.webp",
+   "assets/women/wardrobe-cutouts/black-envelope-clutch.webp",
+   "assets/women/wardrobe-cutouts/black-fluid-wide-leg-trousers.webp",
+   "assets/women/wardrobe-cutouts/black-penny-loafers.webp",
+   "assets/women/wardrobe-cutouts/black-shoulder-bag.webp",
+   "assets/women/wardrobe-cutouts/black-square-neck-top.webp",
+   "assets/women/wardrobe-cutouts/black-strappy-sandals.webp",
+   "assets/women/wardrobe-cutouts/blue-poplin-shirt.webp",
+   "assets/women/wardrobe-cutouts/breton-tee.webp",
+   "assets/women/wardrobe-cutouts/brown-flat-sandal.webp",
+   "assets/women/wardrobe-cutouts/burgundy-cardigan.webp",
+   "assets/women/wardrobe-cutouts/burgundy-satin-blouse.webp",
+   "assets/women/wardrobe-cutouts/champagne-flat-sandals.webp",
+   "assets/women/wardrobe-cutouts/champagne-satin-midi-skirt.webp",
+   "assets/women/wardrobe-cutouts/charcoal-crewneck.webp",
+   "assets/women/wardrobe-cutouts/chocolate-clutch.webp",
+   "assets/women/wardrobe-cutouts/chocolate-midi.webp",
+   "assets/women/wardrobe-cutouts/chocolate-satin-skirt.webp",
+   "assets/women/wardrobe-cutouts/chocolate-wide-leg-trousers.webp",
+   "assets/women/wardrobe-cutouts/cognac-crossbody.webp",
+   "assets/women/wardrobe-cutouts/cognac-loafers.webp",
+   "assets/women/wardrobe-cutouts/cream-hoodie.webp",
+   "assets/women/wardrobe-cutouts/cream-jogger.webp",
+   "assets/women/wardrobe-cutouts/ecru-straight-jeans.webp",
+   "assets/women/wardrobe-cutouts/gold-hoops.webp",
+   "assets/women/wardrobe-cutouts/indigo-straight-jeans.webp",
+   "assets/women/wardrobe-cutouts/ivory-crewneck-sweater.webp",
+   "assets/women/wardrobe-cutouts/ivory-ribbed-sleeveless-top.webp",
+   "assets/women/wardrobe-cutouts/mid-blue-denim-shorts.webp",
+   "assets/women/wardrobe-cutouts/navy-blazer.webp",
+   "assets/women/wardrobe-cutouts/nude-flat-sandals.webp",
+   "assets/women/wardrobe-cutouts/oatmeal-high-neck-bodysuit.webp",
+   "assets/women/wardrobe-cutouts/olive-crewneck-tank.webp",
+   "assets/women/wardrobe-cutouts/olive-shirt-dress.webp",
+   "assets/women/wardrobe-cutouts/olive-tailored-bermudas.webp",
+   "assets/women/wardrobe-cutouts/olive-utility-jacket.webp",
+   "assets/women/wardrobe-cutouts/sand-trench.webp",
+   "assets/women/wardrobe-cutouts/scarlet-pleated-trousers.webp",
+   "assets/women/wardrobe-cutouts/slim-black-corduroy.webp",
+   "assets/women/wardrobe-cutouts/tan-block-sandal.webp",
+   "assets/women/wardrobe-cutouts/tan-tote.webp",
+   "assets/women/wardrobe-cutouts/terracotta-tee.webp",
+   "assets/women/wardrobe-cutouts/white-fitted-tank.webp",
+   "assets/women/wardrobe-cutouts/white-linen-shirt.webp",
+   "assets/women/wardrobe-cutouts/white-sneakers.webp",
+   "assets/women/wardrobe-cutouts/white-straight-leg-jeans.webp",
+   "assets/women/wardrobe-cutouts/white-tee.webp",
+   "assets/women/wardrobe-cutouts/white-v-neck-cami-bodysuit.webp",
+   "assets/women/wardrobe-cutouts/white-wide-leg-trousers.webp",
+   "assets/women/wardrobe-cutouts/woven-raffia-clutch.webp"
   ]
  }
 }
