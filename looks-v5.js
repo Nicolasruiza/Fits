@@ -19,7 +19,7 @@
     expanded:previousView?.expanded||{},
     sheet:false,
     view:params.get('view')==='hidden'?'hidden':'main',
-    loadingWeather:false
+    loadingWeather:false,travelPicker:false,travelQuery:'',travelPrefs:false,travelAllSuggestions:false,travelAllReady:false,travelAllNear:false,travelExcluded:false
   };
   let todayRun=previousView?.todayRun||null,todayContext=null,todayNotice='',todayOptions=false;
   const groupingOptions=[['all','All'],['pants','Pants'],['outer','Outer layer'],['shirts','Shirt type']];
@@ -233,6 +233,60 @@
         ${travelOption('travel-style','relaxed','Relaxed','Comfort first',t.travelStyles.includes('relaxed'))}${travelOption('travel-style','balanced','Balanced','Flexible',t.travelStyles.includes('balanced'))}${travelOption('travel-style','polished','Polished','More formal',t.travelStyles.includes('polished'))}</div></div>
     </section>`;
   }
+  const plural=(n,word)=>n+' '+word+(n===1?'':'s');
+  const travelImg=(id,cls='')=>{const src=V.pieceImage(id),p=V.piece(id);return src?'<img class="'+cls+'" src="'+esc(src)+'" alt="'+esc(p?.name||'')+'" loading="lazy">':'<span class="travel-noimg">'+esc(p?.name||'')+'</span>'};
+  function travelPlannerLook(e,plan,near=false){
+    const l=e.look,missing=e.missing||[],isNew=plan.newLooks.some(n=>n.key===e.key);
+    return '<article class="travel-look"><a class="travel-look-picture" href="'+esc(V.detailHref(l))+'" data-action="open-look"><img src="'+esc(l.image)+'" alt="'+esc(l.name)+'" loading="lazy"><span class="travel-look-badge'+(near?' is-near':'')+'">'+(near?plural(missing.length,'piece')+' away':isNew?'✓ New':'✓ Ready')+'</span></a><strong class="travel-look-name">'+esc(l.name)+'</strong>'+
+      (near?'<div class="travel-look-missing">'+missing.map(id=>travelImg(id)).join('')+'</div><button type="button" class="travel-action-secondary" data-action="travel-add-look" data-look="'+esc(l.id)+'">Add '+plural(missing.length,'piece')+'</button>':'')+'</article>';
+  }
+  function travelPlanPicker(t,plan,st){
+    if(!ui.travelPicker)return '';
+    const selected=new Set(plan.ids),excluded=new Set(t.excluded),hidden=new Set(V.read('fitsHiddenPieces',[]));
+    const pieces=(D.pieces||[]).filter(p=>V.owned(p.id,st)&&!hidden.has(p.id)&&!excluded.has(p.id))
+      .sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id))||V.pieceKind(a).localeCompare(V.pieceKind(b))||a.name.localeCompare(b.name));
+    return '<section class="travel-editor" aria-label="Choose essentials"><div class="travel-title"><h3>Choose your essentials</h3><button type="button" class="v5-link" data-action="travel-picker">Done</button></div><input type="search" id="travel-search" aria-label="Search owned wardrobe" placeholder="Search your wardrobe" value="'+esc(ui.travelQuery)+'"><div class="travel-piece-grid">'+pieces.map(p=>{
+      const on=selected.has(p.id),matches=(p.name+' '+V.pieceKind(p)).toLowerCase().includes(ui.travelQuery.toLowerCase());
+      return '<button type="button" class="travel-piece-tile" data-travel-search="'+esc((p.name+' '+V.pieceKind(p)).toLowerCase())+'" data-action="travel-pick" data-id="'+esc(p.id)+'" aria-pressed="'+on+'" '+(matches?'':'hidden')+'><span class="travel-piece-photo">'+travelImg(p.id)+'<span class="travel-check '+(on?'is-on':'')+'">'+(on?'✓':'+')+'</span></span><strong>'+esc(p.name)+'</strong></button>';
+    }).join('')+'</div><p class="travel-note">Only clothes marked as owned. Choose the pieces you definitely want to take.</p></section>';
+  }
+  function travelPlanView(t,st,heading){
+    const plan=V.travelPlan(t,st),hasPrefs=t.climate&&t.purpose;
+    const styleLabels={relaxed:'Relaxed',balanced:'Balanced',polished:'Polished'};
+    const cap=x=>x?x[0].toUpperCase()+x.slice(1):'';
+    const prefs=[cap(t.climate),cap(t.purpose),...t.travelStyles.map(x=>styleLabels[x])].filter(Boolean).join(' · ');
+    const selectedTile=id=>{
+      const p=V.piece(id);if(!p)return '';
+      const loss=plan.losses(id),uses=plan.uses(id),missing=!V.owned(id,st);
+      return '<div class="travel-piece-tile"><button class="travel-piece-photo" type="button" data-action="travel-remove" data-id="'+esc(id)+'" title="'+esc(plural(loss,'look')+' lost if removed')+'" aria-label="'+esc('Remove '+p.name+'; '+plural(loss,'look')+' lost')+'">'+travelImg(id)+'<span class="travel-check is-on" title="Remove">✓</span></button><strong>'+esc(p.name)+'</strong><small>'+ (missing?'Ownership changed':plural(uses,'look'))+'</small></div>';
+    };
+    const suggestion=x=>{
+      const p=V.piece(x.id),visible=x.combines.slice(0,5);
+      return '<article class="travel-suggestion"><div class="travel-suggest-main"><div class="travel-suggest-photo">'+travelImg(x.id)+'</div><div class="travel-suggest-copy"><strong>'+esc(p.name)+'</strong><b>+'+plural(x.gain,'look')+'</b></div><button type="button" class="travel-plus" data-action="travel-add" data-id="'+esc(x.id)+'" aria-label="'+esc('Add '+p.name+'; unlock '+plural(x.gain,'look'))+'">+</button></div><div class="travel-combines"><span>Combines with</span><div class="travel-matches">'+visible.map(id=>'<span title="'+esc(V.piece(id)?.name)+'">'+travelImg(id)+'</span>').join('')+(x.combines.length>visible.length?'<small>+'+(x.combines.length-visible.length)+'</small>':'')+'</div><button type="button" class="travel-exclude" data-action="travel-exclude" data-id="'+esc(x.id)+'" aria-label="'+esc('Exclude '+p.name)+'">×</button></div></article>';
+    };
+    const newKeys=new Set(plan.newLooks.map(e=>e.key)),ordered=[...plan.ready].sort((a,b)=>Number(newKeys.has(b.key))-Number(newKeys.has(a.key)));
+    const readyShown=ui.travelAllReady?ordered:ordered.slice(0,4);
+    const near=plan.near.filter(e=>e.missing.length>1||!plan.suggestions.some(s=>s.id===e.missing[0]));
+    const nearShown=(ui.travelAllNear?plan.near:near.slice(0,2));
+    return heading+'<div class="travel-trip-line"><span>'+esc(prefs||'Set trip preferences')+'</span><button type="button" class="v5-link" data-action="travel-prefs" aria-expanded="'+(ui.travelPrefs||!hasPrefs)+ '">'+(ui.travelPrefs&&hasPrefs?'Done':'Edit')+'</button></div>'+
+      V.travelTabs('planning')+(ui.travelPrefs||!hasPrefs?travelQuestions(t):'')+
+      '<section class="travel-plan-summary" aria-live="polite"><span class="travel-kicker">'+(t.added.length?'YOUR TRAVEL PLAN':'STARTING PLAN')+'</span><div><strong>'+plan.ids.length+'</strong><b> pieces </b><em>→</em> <strong>'+plan.ready.length+'</strong><b> looks</b></div><p>'+(t.added.length?'Started with '+plural(t.baseline.length,'piece')+' · '+plural(plan.baseline.length,'look'):'Add a piece. Unlock more outfits.')+'</p></section>'+
+      '<section class="travel-plan-section"><div class="travel-title"><h2>Your essentials</h2><button class="v5-link" type="button" data-action="travel-picker" aria-expanded="'+ui.travelPicker+'">'+(ui.travelPicker?'Done':'Edit +')+'</button></div>'+
+      (t.baseline.length?'<div class="travel-piece-grid">'+t.baseline.map(selectedTile).join('')+'</div>':'<p class="travel-note">Start with the clothes you definitely want to take.</p><button class="travel-action-secondary travel-wide" type="button" data-action="travel-picker">Choose essentials</button>')+
+      travelPlanPicker(t,plan,st)+'</section>'+
+      (t.added.length?'<section class="travel-plan-section"><div class="travel-title"><h2>Added to your plan</h2><span class="travel-gain">+'+plural(plan.newLooks.length,'look')+'</span></div>'+t.added.map(id=>'<div class="travel-added-row"><div class="travel-suggest-photo">'+travelImg(id)+'</div><div class="travel-suggest-copy"><strong>'+esc(V.piece(id)?.name)+'</strong><small>'+plural(plan.uses(id),'look')+' · −'+plural(plan.losses(id),'look')+' if removed</small></div><button class="travel-remove-added" type="button" data-action="travel-remove" data-id="'+esc(id)+'" aria-label="'+esc('Remove '+V.piece(id)?.name)+'">✓</button></div>').join('')+'</section>':'')+
+      (hasPrefs?'<section class="travel-plan-section"><div class="travel-title"><h2>Unlock more looks</h2><span>Best first</span></div>'+
+        (plan.suggestions.length?(ui.travelAllSuggestions?plan.suggestions:plan.suggestions.slice(0,3)).map(suggestion).join(''):'<p class="travel-note">'+(plan.ids.length?'No one-piece additions unlock new outfits with these preferences. You can still choose more pieces or add a look below.':'Choose a few essentials to see what each extra piece unlocks.')+'</p>')+
+        (plan.suggestions.length>3?'<button type="button" class="v5-link travel-see-more" data-action="travel-suggestions">'+(ui.travelAllSuggestions?'Show less':'See more suggestions ›')+'</button>':'')+'</section>':'')+
+      '<section class="travel-plan-section"><div class="travel-title"><h2>Ready to wear</h2><span>'+ (plan.newLooks.length?plan.newLooks.length+' new · ':'')+plural(plan.ready.length,'look')+'</span></div>'+
+      (readyShown.length?'<div class="travel-look-grid">'+readyShown.map(e=>travelPlannerLook(e,plan)).join('')+'</div>':'<p class="travel-note">Your complete outfits will appear here as you choose pieces.</p>')+
+      (ordered.length>4?'<button type="button" class="v5-link travel-see-more" data-action="travel-ready">'+(ui.travelAllReady?'Show less':'See all '+plural(ordered.length,'look')+' ›')+'</button>':'')+'</section>'+
+      (hasPrefs&&plan.near.length?'<section class="travel-plan-section"><div class="travel-title"><h2>More outfit ideas</h2><button class="v5-link" type="button" data-action="travel-near">'+(ui.travelAllNear?'Show less':'See all')+'</button></div>'+
+        (nearShown.length?'<div class="travel-look-grid">'+nearShown.map(e=>travelPlannerLook(e,plan,true)).join('')+'</div>':'<p class="travel-note">Tap See all to add pieces directly from the looks.</p>')+'</section>':'')+
+      '<section class="travel-plan-section travel-excluded"><button class="travel-excluded-toggle" type="button" data-action="travel-excluded" aria-expanded="'+ui.travelExcluded+'">Excluded · '+plural(t.excluded.length,'piece')+' <span>'+(ui.travelExcluded?'⌃':'⌄')+'</span></button>'+
+      (ui.travelExcluded?(t.excluded.length?t.excluded.map(id=>'<div class="travel-added-row"><div class="travel-suggest-photo">'+travelImg(id)+'</div><strong class="travel-suggest-copy">'+esc(V.piece(id)?.name)+'</strong><button class="v5-link" type="button" data-action="travel-restore" data-id="'+esc(id)+'">Restore</button></div>').join(''):'<p class="travel-note">Excluded pieces are never suggested for this trip.</p>'):'')+'</section>'+
+      '<div class="travel-plan-section"><a class="travel-cta" href="wardrobe.html">Go to suitcase <span>→</span></a></div>';
+  }
   function travelingStyle(t){
     const values=t.travelStyles,checks=[['relaxed','Relaxed'],['balanced','Balanced'],['polished','Polished']].map(([value,label])=>{
       const checked=values.includes(value);
@@ -324,7 +378,7 @@
     const st=V.state();
     const travel=V.travel();
     const heading=`<header class="v5-header v5-looks-header"><h1>Looks</h1><div class="v5-looks-header-end">${V.travelModeControl()}${V.travel().mode==='everyday'?(window.FITS_NEWS?.bell()||''):''}</div></header>${V.travelPhaseControl()}`;
-    if(!women&&!(D.pieces||[]).some(p=>V.owned(p.id,st))){
+    if(travel.mode==='everyday'&&!women&&!(D.pieces||[]).some(p=>V.owned(p.id,st))){
       return `${heading}<section class="v5-welcome" aria-labelledby="welcome-heading">
         <h2 id="welcome-heading">Welcome to FITS</h2>
         <p>Build more outfits with fewer clothes. Mark what you own, then link pieces you’d wear in each other’s place. FITS uses those swaps to unlock more looks with what you already have.</p>
@@ -344,36 +398,13 @@
     const ready=V.sortByWarmth(cards.filter(c=>!c.missing.length),sortDir());
     const ideas=V.sortByWarmth(cards.filter(c=>c.missing.length),sortDir());
     if(travel.mode==='travel'){
-      const suitcase=new Set(V.suitcaseIds(travel));
-      const climateSeason={warm:'Summer',mild:'Transition',cold:'Winter'}[travel.climate];
-      const styleSets={relaxed:['Relaxed'],balanced:['Relaxed','Smart casual'],polished:['Smart casual','Sharp']};
-      const chosenStyles=[...new Set(travel.travelStyles.flatMap(x=>styleSets[x]||[]))];
-      const purposeMatch=look=>{
-        const badges=look.badges||[];
-        if(travel.purpose==='business')return badges.includes('Office')||badges.includes('Dinner');
-        if(travel.purpose==='vacation')return badges.includes('Weekend')||badges.includes('Travel');
-        return true;
-      };
-      let travelCards=V.familyCards({state:st,season:climateSeason,styles:chosenStyles,lookFilter:look=>!travel.purpose||purposeMatch(look),groupBy:ui.group==='all'?undefined:groupName})
-        .filter(c=>!c.missing.length);
-      if(travel.phase==='traveling')travelCards=travelCards.filter(c=>V.effectiveTravelPieceIds(c.look,st).every(id=>suitcase.has(id)));
-      else travelCards=[...travelCards].sort((a,b)=>{
-        const da=V.travelDelta(a.look,travel),db=V.travelDelta(b.look,travel);
-        const sa=travel.selected.includes(a.look.id),sb=travel.selected.includes(b.look.id);
-        return Number(sb)-Number(sa)||da.newItems.length-db.newItems.length||db.reused.length-da.reused.length;
-      });
-      const travelSort=V.read('fitsTravelSort','reuse');
-      if(travelSort==='warmer'||travelSort==='colder')travelCards=V.sortByWarmth(travelCards,travelSort);
-      const selected=V.selectedTravelLooks(travel).length,items=V.countedSuitcaseIds(travel).length;
-      const readyToPlan=travel.climate&&travel.purpose;
-      const favorites=travel.phase==='traveling'?travelCards.filter(c=>c.saved):[];
-      return`${heading}${travel.phase==='packing'?`<section class="travel-summary"><div><strong>${selected}</strong><span>Selected looks</span></div><div><strong>${items}</strong><span>Clothing items</span></div></section>`:''}
-        ${travel.phase==='packing'?travelQuestions(travel):''}
-        ${travel.phase==='traveling'?travelingStyle(travel):''}
-        ${travel.phase==='traveling'?favRow(favorites):''}
-        <div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">${travel.phase==='packing'?'Trip looks':'Available'}</h2>${viewControls(travel.phase==='packing')}</div>
-        ${travel.phase==='packing'?'<p class="travel-footwear-note">Shoes appear in your suitcase, but aren’t counted as new items.</p>':''}
-        ${!readyToPlan&&travel.phase==='packing'?'<p class="v5-empty travel-prompt">Tell FITS about the weather and purpose to build a useful suitcase.</p>':travelCards.length?travelResults(travelCards,travel):`<p class="v5-empty">${travel.phase==='traveling'?'Select looks while Packing to build your suitcase.':'No ready looks match this trip yet. Try Balanced or Mixed.'}</p>`}`;
+      if(travel.phase==='packing')return travelPlanView(travel,st,heading);
+      const plan=V.travelPlan(travel,st),dir=V.read('fitsTravelSort','reuse');
+      let cards=plan.ready.map(e=>({look:e.look,family:{looks:[e.look.id]},missing:[],swapCount:0,saved:!!st.saved[e.look.id],newBadge:'',group:ui.group==='all'?'':groupName(e.look)}));
+      if(dir==='warmer'||dir==='colder')cards=V.sortByWarmth(cards,dir);
+      return heading+travelingStyle(travel)+favRow(cards.filter(c=>c.saved))+
+        '<div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">Available · '+cards.length+'</h2>'+viewControls(true)+'</div>'+
+        (cards.length?travelResults(cards,travel):'<p class="v5-empty">No complete outfits match your suitcase and selected styles. Go back to Packing to adjust your plan.</p>');
     }
     let body='';
     if(ui.favoritesOnly){
@@ -444,6 +475,24 @@
     }
     if(a==='open-buy'){V.track('nextBuyTap');return}
     if(a==='travel-select'){e.preventDefault();V.toggleTravelLook(el.dataset.look);render();return}
+    if(['travel-picker','travel-pick','travel-remove','travel-add','travel-exclude','travel-restore','travel-add-look','travel-prefs','travel-suggestions','travel-ready','travel-near','travel-excluded'].includes(a)){
+      e.preventDefault();
+      const t=V.travel(),id=el.dataset.id;
+      if(a==='travel-picker'){ui.travelPicker=!ui.travelPicker;ui.travelQuery=''}
+      else if(a==='travel-pick'){V.suitcaseIds(t).includes(id)?V.travelRemove(id):V.travelAdd([id],true)}
+      else if(a==='travel-remove')V.travelRemove(id);
+      else if(a==='travel-add')V.travelAdd([id]);
+      else if(a==='travel-exclude')V.travelRemove(id,true);
+      else if(a==='travel-restore')V.travelRestore(id);
+      else if(a==='travel-add-look')V.travelAddLook(el.dataset.look);
+      else if(a==='travel-prefs')ui.travelPrefs=!ui.travelPrefs;
+      else if(a==='travel-suggestions')ui.travelAllSuggestions=!ui.travelAllSuggestions;
+      else if(a==='travel-ready')ui.travelAllReady=!ui.travelAllReady;
+      else if(a==='travel-near')ui.travelAllNear=!ui.travelAllNear;
+      else if(a==='travel-excluded')ui.travelExcluded=!ui.travelExcluded;
+      render();return;
+    }
+
     if(a==='close-sheet'){ui.sheet=false;render();return}
     e.preventDefault();
     if(a==='updates-toggle'){window.FITS_NEWS?.open();return}
@@ -464,10 +513,10 @@
     else if(a==='expand'){ui.expanded[el.dataset.key]=!ui.expanded[el.dataset.key]}
     else if(a==='season-sheet'){ui.sheet=true}
     else if(a==='set-season'){V.setSeason(el.dataset.value||null);ui.sheet=false}
-    else if(a==='travel-climate'){V.setTravel({climate:el.dataset.value})}
-    else if(a==='travel-purpose'){V.setTravel({purpose:el.dataset.value})}
+    else if(a==='travel-climate'){ui.travelPrefs=true;V.setTravel({climate:el.dataset.value})}
+    else if(a==='travel-purpose'){ui.travelPrefs=true;V.setTravel({purpose:el.dataset.value})}
     else if(a==='travel-style'){
-      const t=V.travel(),styles=new Set(t.travelStyles),value=el.dataset.value;
+      ui.travelPrefs=true;const t=V.travel(),styles=new Set(t.travelStyles),value=el.dataset.value;
       styles.has(value)?styles.delete(value):styles.add(value);
       if(!styles.size)styles.add(value);
       V.setTravel({travelStyles:[...styles]});
@@ -483,6 +532,7 @@
     if(a==='group')root.querySelector('.v5-group-control summary')?.focus({preventScroll:true});
     if(a==='group-open'||a==='group-back')root.querySelector('.v5-results-head')?.scrollIntoView({block:'start'});
   });
+  root.addEventListener('input',e=>{if(e.target.id==='travel-search'){ui.travelQuery=e.target.value;root.querySelectorAll('[data-travel-search]').forEach(el=>el.hidden=!el.dataset.travelSearch.includes(ui.travelQuery.toLowerCase()))}});
   root.addEventListener('change',e=>{
     const travelStyle=e.target.dataset.travelStyle;
     if(travelStyle){
@@ -516,5 +566,5 @@
 
   V.track('open');
   render();
-  refreshWeather(false);
+  if(V.travel().mode==='everyday')refreshWeather(false);
 })();

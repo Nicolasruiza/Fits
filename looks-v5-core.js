@@ -336,39 +336,130 @@
   function hideNav(){const el=document.querySelector('body>.v5-nav');if(el)el.hidden=true}
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-  /* ---------- Travel mode ----------
-     Travel is a context for the existing screens, not a separate area. The trip stays saved
-     while the user returns to Everyday, and selected looks are the single source of truth for
-     the suitcase. */
-  function travel(){
-    const saved=read('fitsTravelV1',{});
-    return{mode:!women&&saved.mode==='travel'?'travel':'everyday',phase:saved.phase==='traveling'?'traveling':'packing',
-      climate:['warm','mild','cold'].includes(saved.climate)?saved.climate:'',purpose:['business','vacation','mixed'].includes(saved.purpose)?saved.purpose:'',
-      travelStyles:Array.isArray(saved.travelStyles)?saved.travelStyles.filter(x=>['relaxed','balanced','polished'].includes(x)):
-        (['relaxed','balanced','polished'].includes(saved.travelStyle)?[saved.travelStyle]:['balanced']),
-      selected:[...new Set(Array.isArray(saved.selected)?saved.selected:[])].filter(id=>lookById.has(id))};
-  }
-  function setTravel(patch){const next={...travel(),...patch};write('fitsTravelV1',next);return next}
-  function selectedTravelLooks(t=travel()){return t.selected.map(look).filter(Boolean)}
+  /* ---------- Travel: one explicit packing plan, shared by Planning and Suitcase ----------
+     Keep the old selected-look IDs for safe migration. Once an item plan exists the
+     item IDs (not the selected looks) are authoritative. */
+  const uniqueIds=ids=>[...new Set(Array.isArray(ids)?ids:[])].filter(id=>pieceById.has(id));
   function effectiveTravelPieceIds(l,st=state()){
     const replacements=new Map(readiness(l,st).replacements.map(({original,replacement})=>[original.id,replacement.id]));
-    return[...new Set((l.pieces||[]).map(id=>replacements.get(id)||id))];
+    return [...new Set((l.pieces||[]).map(id=>replacements.get(id)||id))];
   }
-  function suitcaseIds(t=travel(),st=state()){return[...new Set(selectedTravelLooks(t).flatMap(l=>effectiveTravelPieceIds(l,st)))]}
-  const travelCountedPiece=id=>pieceKind(piece(id))!=='Shoes';
-  function countedSuitcaseIds(t=travel(),st=state()){return suitcaseIds(t,st).filter(travelCountedPiece)}
+  function travel(){
+    const saved=read('fitsTravelV1',{})||{};
+    const selected=[...new Set(Array.isArray(saved.selected)?saved.selected:[])].filter(id=>lookById.has(id));
+    const baseline=uniqueIds(Array.isArray(saved.baseline)?saved.baseline:selected.flatMap(id=>effectiveTravelPieceIds(look(id))));
+    const added=uniqueIds(saved.added).filter(id=>!baseline.includes(id));
+    const included=new Set([...baseline,...added]);
+    const excluded=uniqueIds(saved.excluded).filter(id=>!included.has(id));
+    const worn=uniqueIds(saved.worn).filter(id=>included.has(id));
+    const packed=uniqueIds(saved.packed).filter(id=>included.has(id)&&!worn.includes(id));
+    const travelStyles=(Array.isArray(saved.travelStyles)?saved.travelStyles:
+      (['relaxed','balanced','polished'].includes(saved.travelStyle)?[saved.travelStyle]:['balanced'])).filter(x=>['relaxed','balanced','polished'].includes(x));
+    return {mode:!women&&saved.mode==='travel'?'travel':'everyday',phase:saved.phase==='traveling'?'traveling':'packing',
+      climate:['warm','mild','cold'].includes(saved.climate)?saved.climate:'',purpose:['business','vacation','mixed'].includes(saved.purpose)?saved.purpose:'',
+      travelStyles:travelStyles.length?travelStyles:['balanced'],selected,baseline,added,excluded,worn,packed};
+  }
+  function setTravel(patch){
+    const next={...travel(),...patch};
+    const ids=new Set([...next.baseline,...next.added]);
+    next.packed=next.packed.filter(id=>ids.has(id)&&!next.worn.includes(id));
+    next.worn=next.worn.filter(id=>ids.has(id));
+    next.excluded=next.excluded.filter(id=>!ids.has(id));
+    write('fitsTravelV1',next);return next;
+  }
+  function suitcaseIds(t=travel()){return uniqueIds([...t.baseline,...t.added])}
+  const isCorePiece=id=>!['Shoes','Accessories'].includes(pieceKind(piece(id)))&&!['Shoes','Accessory','Accessories'].includes(piece(id)?.category);
+  function countedSuitcaseIds(t=travel()){return suitcaseIds(t)}
+  // A shoe/accessory variant can make a look wearable, but cannot inflate outfit counts.
+  function travelCoreKey(l,ids){return JSON.stringify([ids.filter(isCorePiece).sort(),l.styling||''])}
+  function travelEntries(t=travel(),st=state()){
+    const season={warm:'Summer',mild:'Transition',cold:'Winter'}[t.climate];
+    const styleSets={relaxed:['Relaxed'],balanced:['Relaxed','Smart casual'],polished:['Smart casual','Sharp']};
+    const chosen=[...new Set(t.travelStyles.flatMap(x=>styleSets[x]||[]))];
+    const hidden=new Set(read('fitsHiddenPieces',[])),included=new Set(suitcaseIds(t));
+    return (D.looks||[]).flatMap(l=>{
+      if(st.hidden.has(l.id)||season&&!seasonMatch(l,season)||!styleMatch(l,chosen))return [];
+      const badges=l.badges||[];
+      if(t.purpose==='business'&&!badges.some(b=>b==='Office'||b==='Dinner'))return [];
+      if(t.purpose==='vacation'&&!badges.some(b=>b==='Weekend'||b==='Travel'))return [];
+      if(readiness(l,st).missing.length)return [];
+      const ids=effectiveTravelPieceIds(l,st);
+      if(!ids.length||ids.some(id=>!piece(id)||hidden.has(id)&&!included.has(id)))return [];
+      return [{look:l,ids,key:travelCoreKey(l,ids)}];
+    });
+  }
+  const uniqueEntries=entries=>[...new Map(entries.map(e=>[e.key,e])).values()];
+  function travelPlan(t=travel(),st=state()){
+    const ids=suitcaseIds(t),included=new Set(ids),base=new Set(t.baseline),excluded=new Set(t.excluded);
+    const entries=travelEntries(t,st),allowed=entries.filter(e=>!e.ids.some(id=>excluded.has(id)));
+    const readyVariants=allowed.filter(e=>e.ids.every(id=>included.has(id)));
+    const ready=uniqueEntries(readyVariants),baseline=uniqueEntries(allowed.filter(e=>e.ids.every(id=>base.has(id))));
+    const keys=new Set(ready.map(x=>x.key)),baseKeys=new Set(baseline.map(x=>x.key));
+    const newLooks=ready.filter(e=>!baseKeys.has(e.key));
+    const pending=new Map(),near=[];
+    for(const entry of allowed){
+      if(keys.has(entry.key))continue;
+      const missing=entry.ids.filter(id=>!included.has(id));
+      if(!missing.length)continue;
+      near.push({...entry,missing});
+      if(missing.length===1){
+        const id=missing[0];if(!pending.has(id))pending.set(id,[]);
+        pending.get(id).push(entry);
+      }
+    }
+    const suggestions=[...pending].map(([id,rows])=>{
+      const looks=uniqueEntries(rows);
+      const combines=[...new Set(looks.flatMap(e=>e.ids.filter(p=>p!==id&&included.has(p)&&isCorePiece(p))))];
+      return {id,looks,gain:looks.length,combines};
+    }).sort((a,b)=>b.gain-a.gain||piece(a.id).name.localeCompare(piece(b.id).name));
+    const losses=id=>{const after=new Set(readyVariants.filter(e=>!e.ids.includes(id)).map(e=>e.key));return ready.filter(e=>!after.has(e.key)).length};
+    // Count outfits containing this garment, not shoe alternatives.
+    const uses=id=>new Set(readyVariants.filter(e=>e.ids.includes(id)).map(e=>e.key)).size;
+    // For a look with several possible shoe variants, keep the one requiring fewest additions.
+    near.sort((a,b)=>a.missing.length-b.missing.length||b.ids.length-a.ids.length);
+    const distinctNear=new Map();for(const e of near)if(!distinctNear.has(e.key))distinctNear.set(e.key,e);
+    return {ids,ready,baseline,newLooks,suggestions,near:[...distinctNear.values()],entries,losses,uses};
+  }
+  function selectedTravelLooks(t=travel(),st=state()){return travelPlan(t,st).ready.map(e=>e.look)}
   function travelDelta(l,t=travel(),st=state()){
-    const packed=new Set(countedSuitcaseIds(t,st)),ids=effectiveTravelPieceIds(l,st).filter(travelCountedPiece);
-    return{newItems:ids.filter(id=>!packed.has(id)),reused:ids.filter(id=>packed.has(id))};
+    const packed=new Set(suitcaseIds(t)),ids=effectiveTravelPieceIds(l,st);
+    return {newItems:ids.filter(id=>!packed.has(id)),reused:ids.filter(id=>packed.has(id))};
   }
-  function toggleTravelLook(id){const t=travel(),selected=new Set(t.selected);selected.has(id)?selected.delete(id):selected.add(id);return setTravel({selected:[...selected]})}
+  function travelAdd(ids,asBase=false){
+    const t=travel(),selected=new Set(suitcaseIds(t)),excluded=new Set(t.excluded);
+    const extra=uniqueIds(ids).filter(id=>!selected.has(id)&&!excluded.has(id)&&owned(id,state()));
+    return setTravel(asBase?{baseline:[...t.baseline,...extra]}:{added:[...t.added,...extra]});
+  }
+  function travelRemove(id,exclude=false){
+    const t=travel();
+    return setTravel({baseline:t.baseline.filter(p=>p!==id),added:t.added.filter(p=>p!==id),
+      excluded:exclude?uniqueIds([...t.excluded,id]):t.excluded});
+  }
+  function travelRestore(id){return setTravel({excluded:travel().excluded.filter(p=>p!==id)})}
+  function travelAddLook(id){const l=look(id);if(!l)return travel();const t=travel(),st=state();
+    const entry=travelEntries(t,st).find(e=>e.look.id===id);
+    if(!entry||entry.ids.some(p=>t.excluded.includes(p)))return t;
+    return travelAdd(entry.ids,!t.baseline.length&&!t.added.length);
+  }
+  function travelTogglePacked(id){
+    const t=travel();if(!suitcaseIds(t).includes(id)||t.worn.includes(id))return t;
+    return setTravel({packed:t.packed.includes(id)?t.packed.filter(p=>p!==id):[...t.packed,id]});
+  }
+  function travelToggleWorn(id){
+    const t=travel();if(!suitcaseIds(t).includes(id))return t;
+    return setTravel({worn:t.worn.includes(id)?t.worn.filter(p=>p!==id):[...t.worn,id]});
+  }
+  function toggleTravelLook(id){return travelAddLook(id)}
+  function travelTabs(active){
+    return '<div class="travel-plan-tabs" aria-label="Trip planning"><a href="looks.html" '+(active==='planning'?'aria-current="page"':'')+'>Planning</a><a href="wardrobe.html" '+(active==='suitcase'?'aria-current="page"':'')+'>Suitcase</a></div>';
+  }
   function travelModeControl(){
     const t=travel();
     return`<div class="travel-mode" role="radiogroup" aria-label="FITS mode"><button type="button" role="radio" aria-checked="${t.mode==='everyday'}" data-travel-mode="everyday">Everyday</button><button type="button" role="radio" aria-checked="${t.mode==='travel'}" data-travel-mode="travel" ${women?'disabled title="Not available for Women yet"':''}>Travel</button></div>`;
   }
   function travelPhaseControl(){
     const t=travel();if(t.mode!=='travel')return'';
-    return`<section class="travel-context"><div><span class="travel-kicker">TRAVEL MODE</span><strong>${t.phase==='packing'?'Pack less. Wear more.':'Ready to wear.'}</strong></div><div class="travel-phase" role="radiogroup" aria-label="Travel stage"><button type="button" role="radio" aria-checked="${t.phase==='packing'}" data-travel-phase="packing">Packing</button><button type="button" role="radio" aria-checked="${t.phase==='traveling'}" data-travel-phase="traveling" ${t.selected.length?'':'disabled'}>Traveling</button></div></section>`;
+    return`<section class="travel-context"><div><span class="travel-kicker">TRAVEL MODE</span><strong>${t.phase==='packing'?'Pack less. Wear more.':'Ready to wear.'}</strong></div><div class="travel-phase" role="radiogroup" aria-label="Travel stage"><button type="button" role="radio" aria-checked="${t.phase==='packing'}" data-travel-phase="packing">Packing</button><button type="button" role="radio" aria-checked="${t.phase==='traveling'}" data-travel-phase="traveling" ${suitcaseIds(t).length?'':'disabled'}>Traveling</button></div></section>`;
   }
   document.addEventListener('click',e=>{
     const mode=e.target.closest('[data-travel-mode]'),phase=e.target.closest('[data-travel-phase]');
@@ -383,7 +474,7 @@
         dialog.querySelector('[data-trip-close]').addEventListener('click',()=>dialog.close());
         dialog.addEventListener('close',()=>{
           const choice=dialog.returnValue;dialog.remove();
-          if(choice==='reset')setTravel({mode:'everyday',phase:'packing',selected:[]});
+          if(choice==='reset')setTravel({mode:'everyday',phase:'packing',selected:[],baseline:[],added:[],excluded:[],packed:[],worn:[]});
           else if(choice==='keep')setTravel({mode:'everyday'});
           else return;
           window.dispatchEvent(new CustomEvent('fitstravelchange'));
@@ -397,5 +488,5 @@
 
   window.FITS_V5={bestBuyCard,read,write,todayKey,piece,look,state,owned,readiness,missing,SEASONS,OCCASIONS,GARMENTS,season,setSeason,autoSeason,seasonMatch,occasion,setOccasion,occasionMatch,STYLES,styles,setStyles,styleMatch,garmentMatch,feel,warmth,isNewLook,familyCards,compactWinterCards,sortByWarmth,nextBuys,betterTogether,pairsWithOwned,pieceImage,detailHref,track,
     KINDS,pieceKind,pieceInSeason,wearRecords,pieceWearCounts,logWear,unlogWear,daysSince,relativeDay,pieceHref,nav,esc,SHOP_STORES,shopLinks,hideNav,
-    travel,setTravel,selectedTravelLooks,effectiveTravelPieceIds,suitcaseIds,countedSuitcaseIds,travelDelta,toggleTravelLook,travelModeControl,travelPhaseControl};
+    travel,setTravel,selectedTravelLooks,effectiveTravelPieceIds,suitcaseIds,countedSuitcaseIds,travelDelta,toggleTravelLook,travelModeControl,travelPhaseControl,travelPlan,travelAdd,travelRemove,travelRestore,travelAddLook,travelTogglePacked,travelToggleWorn,travelTabs};
 })();

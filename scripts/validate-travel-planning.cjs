@@ -1,0 +1,62 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const BASE=['white-tee','navy-polo','black-tee','white-shirt','light-blue-oxford','dark-denim','navy-trousers','white-leather-sneakers'];
+function browser(seed={},page='looks'){
+ const values=new Map(Object.entries(seed)),handlers={},storage={get length(){return values.size},key:i=>[...values.keys()][i],getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+ const root={innerHTML:'',addEventListener:(event,fn)=>{handlers[event]=fn},querySelector:()=>null,querySelectorAll:()=>[]};
+ const history={state:{},replaceState(s){this.state=s}};
+ const location=new URL('http://localhost/'+page+'.html?collection=men');
+ const c=vm.createContext({root,URL,URLSearchParams,localStorage:storage,sessionStorage:storage,location,history,CSS:{escape:String},document:{createElement:()=>({setAttribute(){},dataset:{}}),body:{appendChild(){}},getElementById:()=>root,querySelector:()=>null,addEventListener(){},documentElement:{hasAttribute:()=>false}},
+ scrollY:0,scrollTo(){},addEventListener(){},setTimeout,console});c.window=c;
+ const run=f=>vm.runInContext(fs.readFileSync(f,'utf8'),c,{filename:f});
+ run('fits-collection.js');run('fits-pipeline.js');c.FITS_PIPELINE.forEach(f=>run(f.split('?')[0]));c.PIECE_IMAGES=c.FITS_CATALOG_IMAGES||{};run('piece-image-overrides.js');run('looks-v5-core.js');run('today-looks.js');if(page==='looks'){run('fits-weather.js');run('looks-v5.js')}else run('wardrobe-v5.js');
+ c.click=(action,extra={})=>{const target={dataset:{action,...extra}};handlers.click({target:{closest:()=>target},preventDefault(){}})};
+ c.storage=storage;return c;
+}
+const first=browser(),allOwned=Object.fromEntries(first.FITS_DATA.pieces.map(p=>[p.id,'owned']));
+const seed={fitsWardrobe:JSON.stringify(allOwned),fitsTravelV1:JSON.stringify({mode:'travel',phase:'packing',purpose:'mixed',climate:'',travelStyles:['relaxed','balanced','polished'],baseline:BASE})};
+const c=browser(seed),V=c.FITS_V5;
+const t=V.travel(),initial=V.travelPlan(t);
+assert.equal(initial.ids.length,8);assert.equal(initial.ready.length,4);
+assert.equal(initial.suggestions.find(x=>x.id==='beige-chinos').gain,5);
+assert.equal(initial.suggestions.find(x=>x.id==='navy-crewneck').gain,2);
+assert.equal(initial.suggestions.find(x=>x.id==='beige-chinos').combines.length,5);
+assert(c.root.innerHTML.includes('Your essentials'));assert(c.root.innerHTML.includes('STARTING PLAN'));
+c.click('travel-add',{id:'beige-chinos'});
+const expanded=V.travelPlan();
+assert.equal(expanded.ids.length,9);assert.equal(expanded.ready.length,9);
+assert.equal(expanded.newLooks.length,5);assert.equal(expanded.baseline.length,4);
+assert.equal(expanded.suggestions.find(x=>x.id==='navy-crewneck').gain,6);
+assert.equal(expanded.losses('beige-chinos'),5);
+assert(c.root.innerHTML.includes('Added to your plan'));assert(c.root.innerHTML.includes('✓ New'));
+const warm=V.travelPlan({...V.travel(),climate:'warm'});assert.equal(warm.ready.length,9);assert(!warm.suggestions.some(x=>x.id==='navy-crewneck'));
+const mild=V.travelPlan({...V.travel(),climate:'mild'});assert.equal(mild.ready.length,3);
+c.click('travel-exclude',{id:'navy-crewneck'});assert(!V.travelPlan().suggestions.some(s=>s.id==='navy-crewneck'));assert(V.travel().excluded.includes('navy-crewneck'));
+c.click('travel-excluded');assert(c.root.innerHTML.includes('Restore'));
+c.click('travel-restore',{id:'navy-crewneck'});assert(V.travelPlan().suggestions.some(s=>s.id==='navy-crewneck'));
+V.travelAdd(['beige-chinos']);assert.equal(V.suitcaseIds().length,9);
+const w=browser({fitsWardrobe:seed.fitsWardrobe,fitsTravelV1:c.storage.getItem('fitsTravelV1')},'wardrobe');
+assert(w.root.innerHTML.includes('In the suitcase'));assert(w.root.innerHTML.includes('0 of 9 packed'));
+assert(w.root.innerHTML.includes('aria-checked="false"'));
+w.click('trip-packed',{id:'beige-chinos'});assert(w.FITS_V5.travel().packed.includes('beige-chinos'));assert(w.root.innerHTML.includes('1 of 9 packed'));
+w.click('trip-worn',{id:'beige-chinos'});assert(w.FITS_V5.travel().worn.includes('beige-chinos'));assert(!w.FITS_V5.travel().packed.includes('beige-chinos'));assert(w.root.innerHTML.includes('0 of 8 packed'));
+const reload=browser({fitsWardrobe:seed.fitsWardrobe,fitsTravelV1:w.storage.getItem('fitsTravelV1')},'wardrobe');
+assert(reload.FITS_V5.travel().worn.includes('beige-chinos'));assert(reload.root.innerHTML.includes('Move to suitcase'));
+reload.click('trip-worn',{id:'beige-chinos'});reload.click('trip-packed',{id:'beige-chinos'});assert(reload.FITS_V5.travel().packed.includes('beige-chinos'));
+reload.FITS_V5.travelRemove('beige-chinos');assert(!reload.FITS_V5.travel().packed.includes('beige-chinos'));assert.equal(reload.FITS_V5.travelPlan().ready.length,4);
+const legacy=browser({fitsWardrobe:seed.fitsWardrobe,fitsTravelV1:JSON.stringify({mode:'travel',phase:'traveling',climate:'warm',purpose:'vacation',selected:['look-10','look-171']})});
+const expected=new Set(['navy-polo','dark-denim','white-leather-sneakers','white-tee']);
+assert.equal(legacy.FITS_V5.suitcaseIds().length,expected.size);assert(legacy.FITS_V5.suitcaseIds().every(x=>expected.has(x)));
+assert(legacy.root.innerHTML.includes('Available'));assert(!legacy.root.innerHTML.includes('Your essentials'));
+legacy.FITS_V5.setTravel({mode:'everyday'});assert.equal(legacy.FITS_V5.suitcaseIds().length,4);
+legacy.FITS_V5.setTravel({mode:'travel',phase:'packing'});assert.equal(legacy.FITS_V5.suitcaseIds().length,4);
+const switchView=browser({fitsWardrobe:seed.fitsWardrobe,fitsTravelV1:legacy.storage.getItem('fitsTravelV1')});
+assert(switchView.root.innerHTML.includes('Your essentials'));
+// Two shoe variants of the same clothing must not double count an outfit.
+const shoes=V.travelPlan({...t,added:['owned-br-cognac-sneakers']});
+assert.equal(shoes.ready.length,4);assert.equal(shoes.losses('white-leather-sneakers'),3);
+assert.equal(shoes.uses('white-leather-sneakers'),4);
+// A near-ready look can add all missing owned pieces in one operation.
+const testNear=V.travelPlan().near.find(e=>e.missing.length>1);
+assert(testNear);
+V.travelAddLook(testNear.look.id);assert(testNear.ids.every(id=>V.suitcaseIds().includes(id)));
+console.log('Travel planner: exact 8→4 / 9→9, sweater +2→+6, climate, exclusion, no duplicate footwear, legacy migration, packed/worn persistence, near-look additions and rendered entry points verified.');

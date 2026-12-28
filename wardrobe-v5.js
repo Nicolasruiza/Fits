@@ -112,22 +112,28 @@
     </section>`;
   }
 
+  function suitcaseView(t){
+    const plan=V.travelPlan(t),ids=plan.ids,worn=new Set(t.worn),packed=new Set(t.packed);
+    const toPack=ids.filter(id=>!worn.has(id)),wornIds=ids.filter(id=>worn.has(id));
+    const checked=toPack.filter(id=>packed.has(id)).length;
+    const row=(id,onPlane)=>{
+      const p=V.piece(id),src=V.pieceImage(id);
+      return '<div class="travel-pack-row"><span class="travel-suggest-photo">'+(src?'<img src="'+esc(src)+'" alt="" loading="lazy">':'')+'</span><div class="travel-suggest-copy"><strong>'+esc(p.name)+'</strong><button class="v5-link travel-plane-link" type="button" data-action="trip-worn" data-id="'+esc(id)+'">'+(onPlane?'Move to suitcase':'Wear on the plane')+'</button></div>'+
+        (onPlane?'<span class="travel-plane-mark" aria-label="Worn on the plane">✓</span>':'<button type="button" role="checkbox" aria-checked="'+packed.has(id)+'" aria-label="'+esc('Packed '+p.name)+'" class="travel-pack-check'+(packed.has(id)?' is-packed':'')+'" data-action="trip-packed" data-id="'+esc(id)+'">'+(packed.has(id)?'✓':'')+'</button>')+'</div>';
+    };
+    return '<header class="v5-header"><h1>Suitcase</h1>'+V.travelModeControl()+'</header>'+V.travelPhaseControl()+ (t.phase==='packing'?V.travelTabs('suitcase'):'')+
+      '<section class="travel-plan-summary" aria-live="polite"><span class="travel-kicker">TRAVEL LIGHT</span><div><strong>'+toPack.length+'</strong><b> to pack </b><em>+</em> <strong>'+wornIds.length+'</strong><b> worn</b></div><p>'+ids.length+' total · '+plan.ready.length+' looks ready</p></section>'+
+      (ids.length?'<section class="travel-plan-section"><div class="travel-title"><h2>On the plane</h2><span>'+wornIds.length+' pieces</span></div>'+
+        (wornIds.length?wornIds.map(id=>row(id,true)).join(''):'<p class="travel-note">Mark what you will wear on the plane so it stays out of the packing checklist.</p>')+'</section>'+
+        '<section class="travel-plan-section"><div class="travel-title"><h2>In the suitcase</h2><span>'+checked+' of '+toPack.length+' packed</span></div>'+
+        (toPack.length?toPack.map(id=>row(id,false)).join(''):'<p class="travel-note">All selected pieces are marked to wear on the plane.</p>')+
+        '<p class="travel-note">Personal essentials are separate.</p></section>':'<section class="travel-plan-section"><p class="travel-note">Choose clothes in Planning to build your suitcase.</p><a class="travel-action-secondary travel-wide" href="looks.html">Back to planning</a></section>')+
+      (t.phase==='packing'&&ids.length?'<div class="travel-plan-section"><button class="travel-cta" type="button" data-action="trip-start">Start traveling <span>→</span></button></div>':'');
+  }
   function mainView(){
-    const m=model();
     const travel=V.travel();
-    if(travel.mode==='travel'){
-      const ids=new Set(V.suitcaseIds(travel));
-      const suitcase=m.pieces.filter(x=>ids.has(x.p.id));
-      const selectedLooks=V.selectedTravelLooks(travel);
-      const replacementIds=new Set(selectedLooks.flatMap(l=>V.readiness(l,m.st).replacements.map(({replacement})=>replacement.id)));
-      const uses=id=>selectedLooks.filter(l=>V.effectiveTravelPieceIds(l,m.st).includes(id)).length;
-      const selected=selectedLooks.length,clothing=V.countedSuitcaseIds(travel).length;
-      return`<header class="v5-header"><h1>Suitcase</h1>${V.travelModeControl()}</header>${V.travelPhaseControl()}
-        <section class="travel-summary"><div><strong>${selected}</strong><span>Selected looks</span></div><div><strong>${clothing}</strong><span>Clothing items</span></div></section>
-        ${chips(suitcase)}
-        <div class="v5-row-head v5-pad"><h2 class="v5-h2">What to pack</h2><span class="v5-count">${suitcase.filter(x=>ui.kind==='All'||x.kind===ui.kind).length} items</span></div>
-        ${suitcase.length?`<div class="w5-grid">${suitcase.filter(x=>ui.kind==='All'||x.kind===ui.kind).map(x=>pieceTile({...x,inSeason:true},`${replacementIds.has(x.p.id)?'Swap · ':''}In ${uses(x.p.id)} ${uses(x.p.id)===1?'look':'looks'}`,'dark')).join('')}</div>`:'<p class="v5-empty">Choose looks in Packing and their pieces will appear here once.</p>'}`;
-    }
+    if(travel.mode==='travel')return suitcaseView(travel);
+    const m=model();
     const owned=m.pieces.filter(x=>x.owned),miss=m.pieces.filter(x=>!x.owned);
     const list=ui.tab==='owned'?owned:miss;
     const inKind=x=>ui.kind==='All'||x.kind===ui.kind;
@@ -206,7 +212,10 @@
     const a=el.dataset.action;
     if(a==='open-buy'){V.track('nextBuyTap');return}
     e.preventDefault();
-    if(a==='tab'){ui.tab=el.dataset.tab;ui.rowAll=false;(window.fitsCollectionSession||sessionStorage).setItem('fitsV5WardTab',ui.tab)}
+    if(a==='trip-packed'){V.travelTogglePacked(el.dataset.id)}
+    else if(a==='trip-worn'){V.travelToggleWorn(el.dataset.id)}
+    else if(a==='trip-start'){V.setTravel({phase:'traveling'});location.href='looks.html';return}
+    else if(a==='tab'){ui.tab=el.dataset.tab;ui.rowAll=false;(window.fitsCollectionSession||sessionStorage).setItem('fitsV5WardTab',ui.tab)}
     else if(a==='suggest-swaps'){ui.showSuggestions=!ui.showSuggestions}
     else if(a==='link-suggestion'){S.link(el.dataset.id,el.dataset.other);V.track('swapLinked')}
     else if(a==='kind'){ui.kind=el.dataset.value;(window.fitsCollectionSession||sessionStorage).setItem('fitsV5WardKind',ui.kind)}
