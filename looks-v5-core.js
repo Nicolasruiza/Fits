@@ -357,7 +357,7 @@
       (['relaxed','balanced','polished'].includes(saved.travelStyle)?[saved.travelStyle]:['balanced'])).filter(x=>['relaxed','balanced','polished'].includes(x));
     return {mode:!women&&saved.mode==='travel'?'travel':'everyday',phase:saved.phase==='traveling'?'traveling':'packing',
       climate:['warm','mild','cold'].includes(saved.climate)?saved.climate:'',purpose:['business','vacation','mixed'].includes(saved.purpose)?saved.purpose:'',
-      travelStyles:travelStyles.length?travelStyles:['balanced'],selected,baseline,added,excluded,worn,packed};
+      travelStyles:travelStyles.length?travelStyles:['balanced'],selected,baseline,added,excluded,worn,packed,starterDismissed:!!saved.starterDismissed};
   }
   function setTravel(patch){
     const next={...travel(),...patch};
@@ -372,23 +372,94 @@
   function countedSuitcaseIds(t=travel()){return suitcaseIds(t)}
   // A shoe/accessory variant can make a look wearable, but cannot inflate outfit counts.
   function travelCoreKey(l,ids){return JSON.stringify([ids.filter(isCorePiece).sort(),l.styling||''])}
+  // Travel-only footwear compatibility. Never silently changes wardrobe links or ownership.
+  const isShoe=id=>piece(id)?.category==='Shoes'||pieceKind(piece(id))==='Shoes';
+  function shoeProfile(id){
+    const p=piece(id);if(!p)return null;
+    const n=(p.id+' '+p.name+' '+(p.colorIds||[]).join(' ')).toLowerCase();
+    const type=/sandal/.test(n)?'sandal':/espadrille/.test(n)?'espadrille':/loafer|moccasin/.test(n)?'loafer':/sneaker|trainer|court/.test(n)?'sneaker':/chelsea|chukka|boot/.test(n)?'boot':/derb|brogue|cap.toe|lace.up|dress shoe/.test(n)?'dress':'other';
+    const color=/white|ivory|cream|offwhite/.test(n)?'light':/black/.test(n)?'black':/navy|blue/.test(n)?'blue':/brown|chocolate|cognac|camel|taupe|tan|beige|sand|khaki/.test(n.replace(/sandals?/g,''))?'earth':/grey|gray|charcoal/.test(n)?'grey':'unknown';
+    return {type,color};
+  }
+  function travelShoeCompatible(original,replacement,l,t){
+    if(original===replacement)return true;
+    if(!isShoe(original)||!isShoe(replacement))return false;
+    const a=shoeProfile(original),b=shoeProfile(replacement);
+    if(!a||!b||a.color==='unknown'||a.color!==b.color||a.type==='other'||b.type==='other')return false;
+    const formal=Number(l.formal)||({Relaxed:1,'Smart casual':2,Sharp:4}[l.style]||3);
+    const resort=t.climate==='warm'&&t.purpose!=='business'&&formal<=2&&l.style!=='Sharp'&&(l.badges||[]).some(x=>x==='Weekend'||x==='Travel'||x==='Summer');
+    if(b.type==='sandal'||a.type==='sandal')return resort&&['sandal','loafer','espadrille'].includes(a.type)&&['sandal','loafer','espadrille'].includes(b.type);
+    if(a.type===b.type)return true;
+    return resort&&['loafer','espadrille'].includes(a.type)&&['loafer','espadrille'].includes(b.type);
+  }
   function travelEntries(t=travel(),st=state()){
     const season={warm:'Summer',mild:'Transition',cold:'Winter'}[t.climate];
     const styleSets={relaxed:['Relaxed'],balanced:['Relaxed','Smart casual'],polished:['Smart casual','Sharp']};
     const chosen=[...new Set(t.travelStyles.flatMap(x=>styleSets[x]||[]))];
     const hidden=new Set(read('fitsHiddenPieces',[])),included=new Set(suitcaseIds(t));
+    const usable=id=>!!piece(id)&&owned(id,st)&&(!hidden.has(id)||included.has(id));
+    const ownedShoes=(D.pieces||[]).map(p=>p.id).filter(id=>isShoe(id)&&usable(id));
     return (D.looks||[]).flatMap(l=>{
       if(st.hidden.has(l.id)||season&&!seasonMatch(l,season)||!styleMatch(l,chosen))return [];
       const badges=l.badges||[];
       if(t.purpose==='business'&&!badges.some(b=>b==='Office'||b==='Dinner'))return [];
       if(t.purpose==='vacation'&&!badges.some(b=>b==='Weekend'||b==='Travel'))return [];
-      if(readiness(l,st).missing.length)return [];
-      const ids=effectiveTravelPieceIds(l,st);
-      if(!ids.length||ids.some(id=>!piece(id)||hidden.has(id)&&!included.has(id)))return [];
-      return [{look:l,ids,key:travelCoreKey(l,ids)}];
+      const resolved=readiness(l,st),replacements=new Map(resolved.replacements.map(({original,replacement})=>[original.id,replacement.id]));
+      if(resolved.missing.some(id=>!isShoe(id)))return [];
+      const originals=[...new Set(l.pieces||[])],shoes=originals.filter(isShoe);
+      const nonShoes=originals.filter(id=>!isShoe(id)).map(id=>replacements.get(id)||id);
+      if(!nonShoes.length||nonShoes.some(id=>!usable(id)))return [];
+      let variants=[{ids:nonShoes,shoeSwaps:[]}];
+      for(const id of shoes){
+        const blocked=new Set(st.rejectedSwaps?.[l.id]?.[id]||[]);
+        const explicit=[replacements.get(id),...(st.swapGroups?.[id]||[])].filter(x=>x&&usable(x)&&!blocked.has(x)&&isShoe(x));
+        const candidates=[...new Set([...(usable(id)?[id]:[]),...explicit,...ownedShoes.filter(x=>!blocked.has(x)&&travelShoeCompatible(id,x,l,t))])];
+        if(!candidates.length)return [];
+        variants=variants.flatMap(v=>candidates.filter(x=>!v.ids.includes(x)).map(x=>({ids:[...v.ids,x],shoeSwaps:x===id?v.shoeSwaps:[...v.shoeSwaps,{original:id,replacement:x}]})));
+      }
+      return variants.map(v=>({look:l,...v,key:travelCoreKey(l,v.ids)}));
     });
   }
-  const uniqueEntries=entries=>[...new Map(entries.map(e=>[e.key,e])).values()];
+  const swapCount=e=>e.shoeSwaps?.length||0;
+  const uniqueEntries=entries=>{
+    const chosen=new Map();for(const e of entries){const prev=chosen.get(e.key);if(!prev||swapCount(e)<swapCount(prev))chosen.set(e.key,e)}
+    return [...chosen.values()];
+  };
+  // Search whole outfits, not the popularity of isolated pieces. A bounded beam
+  // tracks the best complete combinations at each suitcase size (no synthetic looks).
+  let startingCache=null;
+  function suggestTravelBaseline(t=travel(),st=state(),budget=7){
+    const cacheKey=JSON.stringify([budget,t.climate,t.purpose,t.travelStyles,t.baseline,t.added,t.excluded,st.wardrobe,st.swapGroups,st.swaps,st.rejectedSwaps,[...st.hidden],read('fitsHiddenPieces',[])]);
+    if(startingCache?.key===cacheKey)return startingCache.value;
+    const excluded=new Set(t.excluded),rows=travelEntries(t,st).filter(e=>!e.ids.some(id=>excluded.has(id))&&e.ids.length<=budget);
+    const pieceIds=[...new Set(rows.flatMap(e=>e.ids))],bits=new Map(pieceIds.map((id,i)=>[id,1n<<BigInt(i)]));
+    const grouped=new Map(),unions=new Map();
+    for(const e of rows){
+      const mask=e.ids.reduce((m,id)=>m|bits.get(id),0n);
+      if(!grouped.has(e.key))grouped.set(e.key,new Set());
+      grouped.get(e.key).add(mask);unions.set(mask,e.ids.length);
+    }
+    const groups=[...grouped.values()].map(s=>[...s]),moves=[...unions.keys()];
+    const pop=m=>{let n=0;while(m){m&=m-1n;n++}return n};
+    const score=m=>{let n=0;for(const variants of groups)if(variants.some(v=>(m&v)===v))n++;return n};
+    const buckets=Array.from({length:budget+1},()=>new Map()),seen=new Set();
+    const add=(m,size)=>{if(seen.has(m)||size>budget)return;seen.add(m);buckets[size].set(m,score(m))};
+    for(const [m,size] of unions)add(m,size);
+    let best=0n,bestScore=0,bestSize=Infinity;
+    const rank=(a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1);
+    for(let size=1;size<=budget;size++){
+      const top=[...buckets[size]].sort(rank).slice(0,24);
+      for(const [m,n] of top){
+        if(n>bestScore||(n===bestScore&&size<bestSize)){best=m;bestScore=n;bestSize=size}
+        if(size===budget)continue;
+        for(const next of moves){const union=m|next;if(union===m||seen.has(union))continue;const count=size+pop(next&~m);if(count<=budget)add(union,count)}
+      }
+      buckets[size].clear();
+    }
+    const ids=pieceIds.filter(id=>(best&bits.get(id))!==0n),selected=new Set(ids);
+    const ready=uniqueEntries(rows.filter(e=>e.ids.every(id=>selected.has(id))));
+    const value={ids,ready};startingCache={key:cacheKey,value};return value;
+  }
   function travelPlan(t=travel(),st=state()){
     const ids=suitcaseIds(t),included=new Set(ids),base=new Set(t.baseline),excluded=new Set(t.excluded);
     const entries=travelEntries(t,st),allowed=entries.filter(e=>!e.ids.some(id=>excluded.has(id)));
@@ -416,13 +487,13 @@
     // Count outfits containing this garment, not shoe alternatives.
     const uses=id=>new Set(readyVariants.filter(e=>e.ids.includes(id)).map(e=>e.key)).size;
     // For a look with several possible shoe variants, keep the one requiring fewest additions.
-    near.sort((a,b)=>a.missing.length-b.missing.length||b.ids.length-a.ids.length);
+    near.sort((a,b)=>a.missing.length-b.missing.length||swapCount(a)-swapCount(b)||b.ids.length-a.ids.length);
     const distinctNear=new Map();for(const e of near)if(!distinctNear.has(e.key))distinctNear.set(e.key,e);
     return {ids,ready,baseline,newLooks,suggestions,near:[...distinctNear.values()],entries,losses,uses};
   }
   function selectedTravelLooks(t=travel(),st=state()){return travelPlan(t,st).ready.map(e=>e.look)}
   function travelDelta(l,t=travel(),st=state()){
-    const packed=new Set(suitcaseIds(t)),ids=effectiveTravelPieceIds(l,st);
+    const packed=new Set(suitcaseIds(t)),entry=bestTravelEntry(l.id,t,st),ids=entry?.ids||effectiveTravelPieceIds(l,st);
     return {newItems:ids.filter(id=>!packed.has(id)),reused:ids.filter(id=>packed.has(id))};
   }
   function travelAdd(ids,asBase=false){
@@ -436,8 +507,9 @@
       excluded:exclude?uniqueIds([...t.excluded,id]):t.excluded});
   }
   function travelRestore(id){return setTravel({excluded:travel().excluded.filter(p=>p!==id)})}
+  function bestTravelEntry(id,t=travel(),st=state()){const packed=new Set(suitcaseIds(t)),blocked=new Set(t.excluded);return travelEntries(t,st).filter(e=>e.look.id===id&&!e.ids.some(p=>blocked.has(p))).sort((a,b)=>a.ids.filter(p=>!packed.has(p)).length-b.ids.filter(p=>!packed.has(p)).length||swapCount(a)-swapCount(b))[0]}
   function travelAddLook(id){const l=look(id);if(!l)return travel();const t=travel(),st=state();
-    const entry=travelEntries(t,st).find(e=>e.look.id===id);
+    const entry=bestTravelEntry(id,t,st);
     if(!entry||entry.ids.some(p=>t.excluded.includes(p)))return t;
     return travelAdd(entry.ids,!t.baseline.length&&!t.added.length);
   }
@@ -474,7 +546,7 @@
         dialog.querySelector('[data-trip-close]').addEventListener('click',()=>dialog.close());
         dialog.addEventListener('close',()=>{
           const choice=dialog.returnValue;dialog.remove();
-          if(choice==='reset')setTravel({mode:'everyday',phase:'packing',selected:[],baseline:[],added:[],excluded:[],packed:[],worn:[]});
+          if(choice==='reset')setTravel({mode:'everyday',phase:'packing',selected:[],baseline:[],added:[],excluded:[],packed:[],worn:[],starterDismissed:false});
           else if(choice==='keep')setTravel({mode:'everyday'});
           else return;
           window.dispatchEvent(new CustomEvent('fitstravelchange'));
@@ -488,5 +560,5 @@
 
   window.FITS_V5={bestBuyCard,read,write,todayKey,piece,look,state,owned,readiness,missing,SEASONS,OCCASIONS,GARMENTS,season,setSeason,autoSeason,seasonMatch,occasion,setOccasion,occasionMatch,STYLES,styles,setStyles,styleMatch,garmentMatch,feel,warmth,isNewLook,familyCards,compactWinterCards,sortByWarmth,nextBuys,betterTogether,pairsWithOwned,pieceImage,detailHref,track,
     KINDS,pieceKind,pieceInSeason,wearRecords,pieceWearCounts,logWear,unlogWear,daysSince,relativeDay,pieceHref,nav,esc,SHOP_STORES,shopLinks,hideNav,
-    travel,setTravel,selectedTravelLooks,effectiveTravelPieceIds,suitcaseIds,countedSuitcaseIds,travelDelta,toggleTravelLook,travelModeControl,travelPhaseControl,travelPlan,travelAdd,travelRemove,travelRestore,travelAddLook,travelTogglePacked,travelToggleWorn,travelTabs};
+    travel,setTravel,selectedTravelLooks,effectiveTravelPieceIds,suitcaseIds,countedSuitcaseIds,travelDelta,toggleTravelLook,travelModeControl,travelPhaseControl,travelPlan,suggestTravelBaseline,bestTravelEntry,travelShoeCompatible,travelAdd,travelRemove,travelRestore,travelAddLook,travelTogglePacked,travelToggleWorn,travelTabs};
 })();

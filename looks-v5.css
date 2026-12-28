@@ -471,3 +471,12 @@ svg{display:block}
 .travel-plane-mark{color:var(--v5-green);width:40px;text-align:center;font-weight:800}
 @media(min-width:700px){.travel-piece-grid{grid-template-columns:repeat(6,minmax(0,1fr))}.travel-look-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:365px){.travel-combines{gap:4px}.travel-combines>span{font-size:9px}.travel-matches>span{height:29px;width:29px;flex-basis:29px}.travel-title h2{font-size:16px}}
+
+/* Travel: compact unlock cards, genuine outfit preview and footwear alternatives */
+.travel-show-looks{padding:0;border:0;background:none;text-align:left;color:var(--v5-green);font-weight:750;font-size:12px;cursor:pointer;min-height:30px}
+.travel-add-btn{border:1px solid #d9e4dc;background:#f3f7f3;color:var(--v5-green);border-radius:9px;min-width:58px;min-height:40px;font-size:12px;font-weight:850;cursor:pointer}
+.travel-unlock-rail{display:flex;gap:9px;overflow-x:auto;scroll-snap-type:x mandatory;padding:9px 0 4px;-webkit-overflow-scrolling:touch}
+.travel-unlock-rail .travel-look{flex:0 0 126px;min-width:0;scroll-snap-align:start}
+.travel-dont-suggest{border:0;background:none;color:var(--v5-muted);font-size:11px;min-height:36px;padding:5px 0;cursor:pointer}
+.travel-shoe-label{display:block;padding:5px 7px;border-radius:8px;background:#edf3ef;color:var(--v5-green);font-weight:750;font-size:10px;line-height:1.3;overflow-wrap:anywhere}
+.travel-use-plan{width:100%;margin-top:15px;border:0;cursor:pointer}

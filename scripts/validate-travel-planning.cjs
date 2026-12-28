@@ -1,14 +1,14 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
 const BASE=['white-tee','navy-polo','black-tee','white-shirt','light-blue-oxford','dark-denim','navy-trousers','white-leather-sneakers'];
-function browser(seed={},page='looks'){
+function browser(seed={},page='looks',query=''){
  const values=new Map(Object.entries(seed)),handlers={},storage={get length(){return values.size},key:i=>[...values.keys()][i],getItem:k=>values.get(k)??null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
  const root={innerHTML:'',addEventListener:(event,fn)=>{handlers[event]=fn},querySelector:()=>null,querySelectorAll:()=>[]};
  const history={state:{},replaceState(s){this.state=s}};
- const location=new URL('http://localhost/'+page+'.html?collection=men');
+ const location=new URL('http://localhost/'+page+'.html?collection=men'+query);
  const c=vm.createContext({root,URL,URLSearchParams,localStorage:storage,sessionStorage:storage,location,history,CSS:{escape:String},document:{createElement:()=>({setAttribute(){},dataset:{}}),body:{appendChild(){}},getElementById:()=>root,querySelector:()=>null,addEventListener(){},documentElement:{hasAttribute:()=>false}},
  scrollY:0,scrollTo(){},addEventListener(){},setTimeout,console});c.window=c;
  const run=f=>vm.runInContext(fs.readFileSync(f,'utf8'),c,{filename:f});
- run('fits-collection.js');run('fits-pipeline.js');c.FITS_PIPELINE.forEach(f=>run(f.split('?')[0]));c.PIECE_IMAGES=c.FITS_CATALOG_IMAGES||{};run('piece-image-overrides.js');run('looks-v5-core.js');run('today-looks.js');if(page==='looks'){run('fits-weather.js');run('looks-v5.js')}else run('wardrobe-v5.js');
+ run('fits-collection.js');run('fits-pipeline.js');c.FITS_PIPELINE.forEach(f=>run(f.split('?')[0]));c.PIECE_IMAGES=c.FITS_CATALOG_IMAGES||{};run('piece-image-overrides.js');run('looks-v5-core.js');run('today-looks.js');if(page==='looks'){run('fits-weather.js');run('looks-v5.js')}else if(page==='detail')run('detail-v3.js');else run('wardrobe-v5.js');
  c.click=(action,extra={})=>{const target={dataset:{action,...extra}};handlers.click({target:{closest:()=>target},preventDefault(){}})};
  c.storage=storage;return c;
 }
@@ -60,3 +60,50 @@ const testNear=V.travelPlan().near.find(e=>e.missing.length>1);
 assert(testNear);
 V.travelAddLook(testNear.look.id);assert(testNear.ids.every(id=>V.suitcaseIds().includes(id)));
 console.log('Travel planner: exact 8→4 / 9→9, sweater +2→+6, climate, exclusion, no duplicate footwear, legacy migration, packed/worn persistence, near-look additions and rendered entry points verified.');
+// Automatic Travel footwear alternatives never depend on a manually linked swap.
+const resortIds=['white-linen-shirt','black-tee','cream-chinos','beige-chinos','brown-sandals'];
+const limited=Object.fromEntries(first.FITS_DATA.pieces.map(p=>[p.id,resortIds.includes(p.id)?'owned':'missing']));
+const resortSeed={fitsWardrobe:JSON.stringify(limited),fitsTravelV1:JSON.stringify({mode:'travel',phase:'packing',purpose:'vacation',climate:'warm',travelStyles:['balanced'],baseline:resortIds})};
+const resort=browser(resortSeed),R=resort.FITS_V5,rr=R.travelPlan();
+assert.equal(rr.ready.length,3);assert.equal(rr.ready.filter(e=>e.shoeSwaps.length).length,2);
+assert(rr.ready.every(e=>e.ids.includes('brown-sandals')&&!e.ids.includes('brown-loafers')));
+assert.equal(rr.losses('brown-sandals'),3);
+assert(resort.root.innerHTML.includes('With your brown leather sandals'));
+assert(!rr.suggestions.some(s=>s.id==='brown-loafers'));
+assert.equal(R.travelPlan({...R.travel(),purpose:'business'}).ready.length,0);
+assert(!R.travelShoeCompatible('brown-loafers','brown-sandals',R.look('look-166'),R.travel()));
+assert(!R.travelShoeCompatible('dark-loafers','brown-sandals',R.look('look-132'),R.travel()));
+assert(!R.travelShoeCompatible('brown-loafers','brown-sandals',R.look('look-132'),{...R.travel(),climate:'cold'}));
+const rejected=browser({...resortSeed,fitsRejectedSwaps:JSON.stringify({'look-132':{'brown-loafers':['brown-sandals']}})});
+assert(!rejected.FITS_V5.travelPlan().ready.some(e=>e.look.id==='look-132'));
+const both=browser({...resortSeed,fitsWardrobe:JSON.stringify({...limited,'brown-loafers':'owned'}),fitsTravelV1:JSON.stringify({...R.travel(),added:['brown-loafers']})});
+assert.equal(both.FITS_V5.travelPlan().ready.length,3);
+assert.equal(both.FITS_V5.travelPlan().ready.filter(e=>e.shoeSwaps.length).length,0);
+assert.equal(both.FITS_V5.travelPlan().losses('brown-loafers'),0);
+const travelRun=browser({...resortSeed,fitsTravelV1:JSON.stringify({...R.travel(),phase:'traveling'})});
+assert(travelRun.root.innerHTML.includes('Available · 3'));assert(travelRun.root.innerHTML.includes('With your brown leather sandals'));
+// Suggested starter captures a complete packable set and only modifies suitcase on acceptance.
+const startSeed={...seed,fitsTravelV1:JSON.stringify({mode:'travel',phase:'packing',purpose:'vacation',climate:'warm',travelStyles:['balanced'],baseline:[]})};
+const start=browser(startSeed),A=start.FITS_V5,proposal=A.suggestTravelBaseline();
+assert.equal(proposal.ids.length,7);assert.equal(proposal.ready.length,9);
+assert.equal(A.suitcaseIds().length,0);assert(start.root.innerHTML.includes('SUGGESTED STARTING PLAN'));
+start.click('travel-use-start');assert.equal(A.suitcaseIds().length,7);assert.equal(A.travelPlan().ready.length,9);
+const manual=browser(startSeed);manual.click('travel-own-start');assert.equal(manual.FITS_V5.suitcaseIds().length,0);
+assert(manual.root.innerHTML.includes('Choose your essentials'));assert(!manual.root.innerHTML.includes('SUGGESTED STARTING PLAN'));
+manual.click('travel-pick',{id:'white-tee'});assert.deepEqual(Array.from(manual.FITS_V5.suitcaseIds()),['white-tee']);
+const compact=browser({...seed,fitsTravelV1:JSON.stringify({...t,climate:'warm'})});
+assert(compact.root.innerHTML.includes('Show 5 looks'));assert(!compact.root.innerHTML.includes('travel-unlock-rail'));
+compact.click('travel-unlock-toggle',{id:'beige-chinos'});assert(compact.root.innerHTML.includes('travel-unlock-rail'));assert(compact.root.innerHTML.includes('Hide looks'));
+const unlocked=compact.FITS_V5.travelPlan().suggestions.find(x=>x.id==='beige-chinos');
+assert(unlocked.looks.every(e=>compact.root.innerHTML.includes(e.look.image)));
+compact.click('travel-unlock-toggle',{id:'beige-chinos'});assert(!compact.root.innerHTML.includes('travel-unlock-rail'));
+compact.click('travel-add',{id:'beige-chinos'});assert.equal(compact.FITS_V5.travelPlan().ready.length,9);
+console.log('New Travel: 5 pieces → 3 looks using 1 pair of sandals, 2 genuine alternatives, no duplicate counts, exclusions and rejected swaps respected, business/sharp/cold excluded, 7-piece starter → 9 actual looks, manual start and expanded previews verified.');
+
+const detail=browser(resortSeed,'detail','&look=look-132');
+assert(detail.root.innerHTML.includes('Ready with your travel footwear'));
+assert(detail.root.innerHTML.includes('Wear from your suitcase'));
+assert(detail.root.innerHTML.includes('Brown leather sandals'));
+assert.equal(JSON.parse(detail.storage.getItem('fitsWardrobe'))['brown-loafers'],'missing');
+assert(!JSON.parse(detail.storage.getItem('fitsTravelV1')).baseline.includes('brown-loafers'));
+console.log('Travel detail uses the packed shoe, not the pictured shoe, without altering ownership or linked swaps.');
