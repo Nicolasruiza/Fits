@@ -357,13 +357,14 @@
       (['relaxed','balanced','polished'].includes(saved.travelStyle)?[saved.travelStyle]:['balanced'])).filter(x=>['relaxed','balanced','polished'].includes(x));
     return {mode:!women&&saved.mode==='travel'?'travel':'everyday',phase:saved.phase==='traveling'?'traveling':'packing',
       climate:['warm','mild','cold'].includes(saved.climate)?saved.climate:'',purpose:['business','vacation','mixed'].includes(saved.purpose)?saved.purpose:'',
-      travelStyles:travelStyles.length?travelStyles:['balanced'],selected,baseline,added,excluded,worn,packed,starterDismissed:!!saved.starterDismissed};
+      travelStyles:travelStyles.length?travelStyles:['balanced'],selected,baseline,added,excluded,worn,packed,autoBaseline:!!saved.autoBaseline,mustPack:uniqueIds(saved.mustPack).filter(id=>included.has(id))};
   }
   function setTravel(patch){
     const next={...travel(),...patch};
     const ids=new Set([...next.baseline,...next.added]);
     next.packed=next.packed.filter(id=>ids.has(id)&&!next.worn.includes(id));
     next.worn=next.worn.filter(id=>ids.has(id));
+    next.mustPack=uniqueIds(next.mustPack).filter(id=>ids.has(id));
     next.excluded=next.excluded.filter(id=>!ids.has(id));
     write('fitsTravelV1',next);return next;
   }
@@ -428,11 +429,12 @@
   // Search whole outfits, not the popularity of isolated pieces. A bounded beam
   // tracks the best complete combinations at each suitcase size (no synthetic looks).
   let startingCache=null;
-  function suggestTravelBaseline(t=travel(),st=state(),budget=7){
-    const cacheKey=JSON.stringify([budget,t.climate,t.purpose,t.travelStyles,t.baseline,t.added,t.excluded,st.wardrobe,st.swapGroups,st.swaps,st.rejectedSwaps,[...st.hidden],read('fitsHiddenPieces',[])]);
+  function suggestTravelBaseline(t=travel(),st=state(),budget=7,required=[]){
+    required=uniqueIds(required);budget=Math.max(budget,required.length);
+    const cacheKey=JSON.stringify([budget,required,t.climate,t.purpose,t.travelStyles,t.baseline,t.added,t.excluded,st.wardrobe,st.swapGroups,st.swaps,st.rejectedSwaps,[...st.hidden],read('fitsHiddenPieces',[])]);
     if(startingCache?.key===cacheKey)return startingCache.value;
     const excluded=new Set(t.excluded),rows=travelEntries(t,st).filter(e=>!e.ids.some(id=>excluded.has(id))&&e.ids.length<=budget);
-    const pieceIds=[...new Set(rows.flatMap(e=>e.ids))],bits=new Map(pieceIds.map((id,i)=>[id,1n<<BigInt(i)]));
+    const pieceIds=[...new Set([...required,...rows.flatMap(e=>e.ids)])],bits=new Map(pieceIds.map((id,i)=>[id,1n<<BigInt(i)]));
     const grouped=new Map(),unions=new Map();
     for(const e of rows){
       const mask=e.ids.reduce((m,id)=>m|bits.get(id),0n);
@@ -444,8 +446,10 @@
     const score=m=>{let n=0;for(const variants of groups)if(variants.some(v=>(m&v)===v))n++;return n};
     const buckets=Array.from({length:budget+1},()=>new Map()),seen=new Set();
     const add=(m,size)=>{if(seen.has(m)||size>budget)return;seen.add(m);buckets[size].set(m,score(m))};
-    for(const [m,size] of unions)add(m,size);
-    let best=0n,bestScore=0,bestSize=Infinity;
+    const requiredMask=required.reduce((m,id)=>m|bits.get(id),0n);
+    if(requiredMask)add(requiredMask,required.length);
+    for(const [m] of unions){const union=m|requiredMask;add(union,pop(union))}
+    let best=requiredMask,bestScore=score(requiredMask),bestSize=required.length;
     const rank=(a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1);
     for(let size=1;size<=budget;size++){
       const top=[...buckets[size]].sort(rank).slice(0,24);
@@ -459,6 +463,27 @@
     const ids=pieceIds.filter(id=>(best&bits.get(id))!==0n),selected=new Set(ids);
     const ready=uniqueEntries(rows.filter(e=>e.ids.every(id=>selected.has(id))));
     const value={ids,ready};startingCache={key:cacheKey,value};return value;
+  }
+  // Automatic starting plan. Preserve explicitly chosen additions and packed/worn
+  // items when changing the base; pins are hard constraints, never recommendations.
+  function rebuildTravelBase(t=travel(),st=state(),pins=t.mustPack){
+    if(!t.climate||!t.purpose)return t;
+    const required=uniqueIds([...pins,...t.packed,...t.worn]);
+    const excluded=t.excluded.filter(id=>!required.includes(id));
+    const starter=suggestTravelBaseline({...t,excluded},st,7,required);
+    return setTravel({baseline:starter.ids,added:t.added.filter(id=>!starter.ids.includes(id)),excluded,mustPack:uniqueIds(pins),autoBaseline:true});
+  }
+  function ensureTravelBase(t=travel(),st=state()){
+    return t.mode==='travel'&&t.phase==='packing'&&t.climate&&t.purpose&&!t.autoBaseline&&!suitcaseIds(t).length?rebuildTravelBase(t,st):t;
+  }
+  function toggleTravelMustPack(id){
+    const t=travel(),st=state();if(!piece(id)||!owned(id,st))return t;
+    const pins=t.mustPack.includes(id)?t.mustPack.filter(p=>p!==id):uniqueIds([...t.mustPack,id]);
+    return rebuildTravelBase(t,st,pins);
+  }
+  function updateTravelPreferences(patch){
+    const t=setTravel(patch);
+    return t.phase==='packing'&&t.climate&&t.purpose&&(t.autoBaseline||!suitcaseIds(t).length)?rebuildTravelBase(t):t;
   }
   function travelPlan(t=travel(),st=state()){
     const ids=suitcaseIds(t),included=new Set(ids),base=new Set(t.baseline),excluded=new Set(t.excluded);
@@ -504,7 +529,7 @@
   function travelRemove(id,exclude=false){
     const t=travel();
     return setTravel({baseline:t.baseline.filter(p=>p!==id),added:t.added.filter(p=>p!==id),
-      excluded:exclude?uniqueIds([...t.excluded,id]):t.excluded});
+      excluded:exclude?uniqueIds([...t.excluded,id]):t.excluded,mustPack:t.mustPack.filter(p=>p!==id)});
   }
   function travelRestore(id){return setTravel({excluded:travel().excluded.filter(p=>p!==id)})}
   function bestTravelEntry(id,t=travel(),st=state()){const packed=new Set(suitcaseIds(t)),blocked=new Set(t.excluded);return travelEntries(t,st).filter(e=>e.look.id===id&&!e.ids.some(p=>blocked.has(p))).sort((a,b)=>a.ids.filter(p=>!packed.has(p)).length-b.ids.filter(p=>!packed.has(p)).length||swapCount(a)-swapCount(b))[0]}
@@ -546,7 +571,7 @@
         dialog.querySelector('[data-trip-close]').addEventListener('click',()=>dialog.close());
         dialog.addEventListener('close',()=>{
           const choice=dialog.returnValue;dialog.remove();
-          if(choice==='reset')setTravel({mode:'everyday',phase:'packing',selected:[],baseline:[],added:[],excluded:[],packed:[],worn:[],starterDismissed:false});
+          if(choice==='reset')setTravel({mode:'everyday',phase:'packing',selected:[],baseline:[],added:[],excluded:[],packed:[],worn:[],autoBaseline:false,mustPack:[]});
           else if(choice==='keep')setTravel({mode:'everyday'});
           else return;
           window.dispatchEvent(new CustomEvent('fitstravelchange'));
@@ -560,5 +585,5 @@
 
   window.FITS_V5={bestBuyCard,read,write,todayKey,piece,look,state,owned,readiness,missing,SEASONS,OCCASIONS,GARMENTS,season,setSeason,autoSeason,seasonMatch,occasion,setOccasion,occasionMatch,STYLES,styles,setStyles,styleMatch,garmentMatch,feel,warmth,isNewLook,familyCards,compactWinterCards,sortByWarmth,nextBuys,betterTogether,pairsWithOwned,pieceImage,detailHref,track,
     KINDS,pieceKind,pieceInSeason,wearRecords,pieceWearCounts,logWear,unlogWear,daysSince,relativeDay,pieceHref,nav,esc,SHOP_STORES,shopLinks,hideNav,
-    travel,setTravel,selectedTravelLooks,effectiveTravelPieceIds,suitcaseIds,countedSuitcaseIds,travelDelta,toggleTravelLook,travelModeControl,travelPhaseControl,travelPlan,suggestTravelBaseline,bestTravelEntry,travelShoeCompatible,travelAdd,travelRemove,travelRestore,travelAddLook,travelTogglePacked,travelToggleWorn,travelTabs};
+    travel,setTravel,selectedTravelLooks,effectiveTravelPieceIds,suitcaseIds,countedSuitcaseIds,travelDelta,toggleTravelLook,travelModeControl,travelPhaseControl,travelPlan,suggestTravelBaseline,rebuildTravelBase,ensureTravelBase,toggleTravelMustPack,updateTravelPreferences,bestTravelEntry,travelShoeCompatible,travelAdd,travelRemove,travelRestore,travelAddLook,travelTogglePacked,travelToggleWorn,travelTabs};
 })();
