@@ -480,3 +480,9 @@ svg{display:block}
 .travel-dont-suggest{border:0;background:none;color:var(--v5-muted);font-size:11px;min-height:36px;padding:5px 0;cursor:pointer}
 .travel-shoe-label{display:block;padding:5px 7px;border-radius:8px;background:#edf3ef;color:var(--v5-green);font-weight:750;font-size:10px;line-height:1.3;overflow-wrap:anywhere}
 .travel-use-plan{width:100%;margin-top:15px;border:0;cursor:pointer}
+
+/* Calculated Travel combinations use the actual product tiles, not a misleading model photo. */
+.travel-mix-picture{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr .52fr;gap:4px;padding:25px 6px 6px;box-sizing:border-box}
+.travel-mix-picture>img{object-fit:contain;min-height:0;min-width:0}
+.travel-mix-picture>img:last-child{grid-column:1/-1}
+.travel-mix-label{font-size:10px;color:var(--v5-green);font-weight:700}

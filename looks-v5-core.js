@@ -393,6 +393,79 @@
     if(a.type===b.type)return true;
     return resort&&['loafer','espadrille'].includes(a.type)&&['loafer','espadrille'].includes(b.type);
   }
+  // Travel mix-and-match: use the catalog as evidence, not as a closed list.
+  // Learn which color pairs and garment/shoe silhouettes have already worked in
+  // real summer outfits. Independently test each owned pair; no favored item IDs.
+  function travelPalette(id){
+    const p=piece(id),n=(p?.name||'').toLowerCase();
+    if(/stripe|gingham|check|print|pattern|plaid/.test(n))return null; // no speculative patterned swaps
+    const rules=[[/\b(white|ivory|ecru|off-white|offwhite|cream)\b/,'light'],
+      [/\b(light blue|sky blue|pale blue|periwinkle|baby blue|celeste)\b/,'light-blue'],
+      [/\b(navy|indigo|dark blue|ink|dark denim)\b/,'dark-blue'],
+      [/\b(blue|denim)\b/,'blue'],[/\b(beige|khaki|sand|taupe|camel|stone|tan)\b/,'sand'],
+      [/\b(olive|sage|green)\b/,'green'],[/\b(black)\b/,'black'],[/\b(grey|gray|charcoal)\b/,'grey'],
+      [/\b(brown|chocolate|cognac|tobacco)\b/,'brown'],[/\b(pink|rose|salmon)\b/,'pink'],
+      [/\b(burgundy|wine|red)\b/,'red'],[/\b(terracotta|orange|rust)\b/,'orange']];
+    return rules.find(([r])=>r.test(n))?.[1]||null;
+  }
+  function travelTopKind(id){
+    const p=piece(id),n=(p?.name||'').toLowerCase(),g=pieceKind(p);
+    if(/dress shirt|long.sleeve (?:polo|t-shirt|henley)|flannel|thermal/.test(n))return null;
+    if(g==='Shirts')return 'shirt';
+    if(g==='Tees & polos')return /polo/.test(n)?'polo':'tee';
+    return null;
+  }
+  function travelBottomKind(id){
+    const p=piece(id),n=(p?.name||'').toLowerCase(),g=pieceKind(p);
+    if(g==='Shorts')return 'shorts';
+    if(g==='Pants'&&/chino|denim|jean|linen|jogger|casual/.test(n))return /denim|jean/.test(n)?'denim':'pants';
+    return null;
+  }
+  const simpleTravelPair=ids=>{
+    const core=ids.filter(isCorePiece),tops=core.filter(travelTopKind),bottoms=core.filter(travelBottomKind);
+    return core.length===2&&tops.length===1&&bottoms.length===1?[tops[0],bottoms[0]]:null;
+  };
+  function tripMixEntries(t,st,rows,usable){
+    if(t.climate!=='warm'||t.purpose==='business'||!(t.autoBaseline||!suitcaseIds(t).length))return [];
+    const styles=new Set(t.travelStyles.flatMap(x=>({relaxed:['Relaxed'],balanced:['Relaxed','Smart casual'],polished:['Smart casual','Sharp']}[x]||[])));
+    const colorEvidence=new Set(),shapeEvidence=new Map(),hiddenPairs=new Set();
+    // Evidence can come from pieces you do not own; the resulting mix cannot.
+    for(const l of D.looks||[]){
+      if(!seasonMatch(l,'Summer')||!['Relaxed','Smart casual'].includes(l.style))continue;
+      if(!(l.badges||[]).some(b=>b==='Weekend'||b==='Travel'))continue;
+      const pair=simpleTravelPair(l.pieces||[]);if(!pair)continue;
+      if(st.hidden.has(l.id)){hiddenPairs.add(pair.join('|'));continue;}
+      const [a,b]=pair,ca=travelPalette(a),cb=travelPalette(b);
+      if(ca&&cb)colorEvidence.add(ca+'|'+cb);
+      if(!styles.has(l.style))continue;
+      const type=travelTopKind(a)+'|'+travelBottomKind(b),shapes=shapeEvidence.get(type)||new Map();
+      for(const id of l.pieces.filter(isShoe)){
+        const shoe=shoeProfile(id);if(!shoe||shoe.color==='unknown'||!['sneaker','loafer','espadrille','sandal'].includes(shoe.type))continue;
+        const key=shoe.type+'|'+shoe.color;if(!shapes.has(key))shapes.set(key,l.style);
+      }
+      shapeEvidence.set(type,shapes);
+    }
+    const available=(D.pieces||[]).map(p=>p.id).filter(usable),tops=available.filter(id=>travelTopKind(id)&&travelPalette(id)&&C.pieceWarmth(piece(id))<=0.6),bottoms=available.filter(id=>travelBottomKind(id)&&travelPalette(id)&&C.pieceWarmth(piece(id))<=0.5);
+    const shoes=available.filter(isShoe).map(id=>({id,profile:shoeProfile(id)})).filter(x=>x.profile);
+    const existing=new Map();for(const e of rows){const pair=simpleTravelPair(e.ids);if(!pair)continue;const key=pair.join('|');if(!existing.has(key))existing.set(key,[]);existing.get(key).push(e)}
+    const mixes=[];
+    for(const a of tops)for(const b of bottoms){
+      const ca=travelPalette(a),cb=travelPalette(b);
+      if(hiddenPairs.has(a+'|'+b)||!colorEvidence.has(ca+'|'+cb))continue;
+      const known=existing.get(a+'|'+b)||[];
+      const shape=shapeEvidence.get(travelTopKind(a)+'|'+travelBottomKind(b));if(!shape)continue;
+      for(const {id,profile} of shoes){
+        const style=shape.get(profile.type+'|'+profile.color);if(!style)continue;
+        if(known.some(e=>e.ids.includes(id)))continue;
+        if(known.some(e=>e.look.pieces.filter(isShoe).some(original=>(st.rejectedSwaps?.[e.look.id]?.[original]||[]).includes(id))))continue;
+        const ids=[a,b,id],key=known[0]?.key||JSON.stringify([[a,b].sort(),'']);
+        const l={id:'travel-mix:'+a+':'+b,name:piece(a).name+' + '+piece(b).name,pieces:ids,style,badges:['Summer','Travel','Weekend'],styling:''};
+        l.climate=C.classifyLook(l);if(!seasonMatch(l,'Summer'))continue;
+        mixes.push({look:l,ids,key,shoeSwaps:[],mix:true});
+      }
+    }
+    return mixes;
+  }
   function travelEntries(t=travel(),st=state()){
     const season={warm:'Summer',mild:'Transition',cold:'Winter'}[t.climate];
     const styleSets={relaxed:['Relaxed'],balanced:['Relaxed','Smart casual'],polished:['Smart casual','Sharp']};
@@ -400,7 +473,7 @@
     const hidden=new Set(read('fitsHiddenPieces',[])),included=new Set(suitcaseIds(t));
     const usable=id=>!!piece(id)&&owned(id,st)&&(!hidden.has(id)||included.has(id));
     const ownedShoes=(D.pieces||[]).map(p=>p.id).filter(id=>isShoe(id)&&usable(id));
-    return (D.looks||[]).flatMap(l=>{
+    const rows=(D.looks||[]).flatMap(l=>{
       if(st.hidden.has(l.id)||season&&!seasonMatch(l,season)||!styleMatch(l,chosen))return [];
       const badges=l.badges||[];
       if(t.purpose==='business'&&!badges.some(b=>b==='Office'||b==='Dinner'))return [];
@@ -420,35 +493,39 @@
       }
       return variants.map(v=>({look:l,...v,key:travelCoreKey(l,v.ids)}));
     });
+    return [...rows,...tripMixEntries(t,st,rows,usable)];
   }
   const swapCount=e=>e.shoeSwaps?.length||0;
   const uniqueEntries=entries=>{
-    const chosen=new Map();for(const e of entries){const prev=chosen.get(e.key);if(!prev||swapCount(e)<swapCount(prev))chosen.set(e.key,e)}
+    const chosen=new Map();for(const e of entries){const prev=chosen.get(e.key);if(!prev||Number(!!e.mix)<Number(!!prev.mix)||!!e.mix===!!prev.mix&&swapCount(e)<swapCount(prev))chosen.set(e.key,e)}
     return [...chosen.values()];
   };
   // Search whole outfits, not the popularity of isolated pieces. A bounded beam
-  // tracks the best complete combinations at each suitcase size (no synthetic looks).
+  // tracks the best complete combinations at each suitcase size, including evidence-backed mixes.
   let startingCache=null;
   function suggestTravelBaseline(t=travel(),st=state(),budget=7,required=[]){
     required=uniqueIds(required);budget=Math.max(budget,required.length);
-    const cacheKey=JSON.stringify([budget,required,t.climate,t.purpose,t.travelStyles,t.baseline,t.added,t.excluded,st.wardrobe,st.swapGroups,st.swaps,st.rejectedSwaps,[...st.hidden],read('fitsHiddenPieces',[])]);
+    const cacheKey=JSON.stringify([budget,required,t.climate,t.purpose,t.travelStyles,t.autoBaseline,t.baseline,t.added,t.excluded,st.wardrobe,st.swapGroups,st.swaps,st.rejectedSwaps,[...st.hidden],read('fitsHiddenPieces',[])]);
     if(startingCache?.key===cacheKey)return startingCache.value;
     const excluded=new Set(t.excluded),rows=travelEntries(t,st).filter(e=>!e.ids.some(id=>excluded.has(id))&&e.ids.length<=budget);
     const pieceIds=[...new Set([...required,...rows.flatMap(e=>e.ids)])],bits=new Map(pieceIds.map((id,i)=>[id,1n<<BigInt(i)]));
     const grouped=new Map(),unions=new Map(),warmLeisure=t.climate==='warm'&&t.purpose!=='business';
     for(const e of rows){
       const mask=e.ids.reduce((m,id)=>m|bits.get(id),0n);
-      if(!grouped.has(e.key))grouped.set(e.key,{masks:new Set(),shorts:e.ids.some(id=>pieceKind(piece(id))==='Shorts'),warmth:warmth(e.look)});
+      if(!grouped.has(e.key))grouped.set(e.key,{masks:new Set(),shorts:e.ids.some(id=>pieceKind(piece(id))==='Shorts'),warmth:warmth(e.look),mix:!!e.mix});
       grouped.get(e.key).masks.add(mask);unions.set(mask,e.ids.length);
     }
     const groups=[...grouped.values()].map(g=>({...g,masks:[...g.masks]})),moves=[...unions.keys()];
     const pop=m=>{let n=0;while(m){m&=m-1n;n++}return n};
-    const score=m=>{let count=0,shorts=0,heat=0;for(const g of groups)if(g.masks.some(v=>(m&v)===v)){count++;if(g.shorts)shorts++;heat+=g.warmth}return {count,shorts,heat}};
+    // Each suitcase has at most seven pieces: enumerate its <=128 subsets and
+    // use a direct mask index, rather than scanning every catalog outfit per candidate.
+    const byMask=new Map();groups.forEach((g,i)=>g.masks.forEach(mask=>{if(!byMask.has(mask))byMask.set(mask,[]);byMask.get(mask).push(i)}));
+    const score=m=>{let count=0,shorts=0,heat=0,photo=0;const matched=new Set();if(pop(m)<=12){for(let sub=m;sub;sub=(sub-1n)&m)for(const i of byMask.get(sub)||[])matched.add(i)}else groups.forEach((g,i)=>{if(g.masks.some(mask=>(m&mask)===mask))matched.add(i)});for(const i of matched){const g=groups[i];count++;if(g.shorts)shorts++;if(!g.mix)photo++;heat+=g.warmth}return {count,shorts,heat,photo}};
     // Warm leisure needs at least one genuinely wearable shorts outfit when possible.
     // Within that constraint maximize distinct looks; then minimize the suitcase,
     // prefer additional warm-weather options, and use actual catalog warmth as tie-break.
     const climateFit=(a,b)=>warmLeisure?(Number(b.shorts>0)-Number(a.shorts>0)):0;
-    const thermalTie=(a,b)=>t.climate==='warm'?((warmLeisure?b.shorts-a.shorts:0)||a.heat-b.heat):t.climate==='cold'?b.heat-a.heat:0;
+    const thermalTie=(a,b)=>t.climate==='warm'?((warmLeisure?b.shorts-a.shorts:0)||b.photo-a.photo||a.heat-b.heat):t.climate==='cold'?b.heat-a.heat:0;
     const compare=(a,b)=>climateFit(a,b)||b.count-a.count;
     const buckets=Array.from({length:budget+1},()=>new Map()),seen=new Set();
     const add=(m,size)=>{if(seen.has(m)||size>budget)return;seen.add(m);buckets[size].set(m,score(m))};
@@ -457,14 +534,29 @@
     for(const [m] of unions){const union=m|requiredMask;add(union,pop(union))}
     let best=requiredMask,bestScore=score(requiredMask),bestSize=required.length;
     const rank=(a,b)=>compare(a[1],b[1])||thermalTie(a[1],b[1])||(a[0]<b[0]?-1:1);
-    for(let size=1;size<=budget;size++){
-      const top=[...buckets[size]].sort(rank).slice(0,24);
-      for(const [m,n] of top){
-        const better=compare(n,bestScore);if(better<0||(!better&&(size<bestSize||(size===bestSize&&thermalTie(n,bestScore)<0)))){best=m;bestScore=n;bestSize=size}
-        if(size===budget)continue;
-        for(const next of moves){const union=m|next;if(union===m||seen.has(union))continue;const count=size+pop(next&~m);if(count<=budget)add(union,count)}
+    const consider=(m,n,size)=>{const better=compare(n,bestScore);if(better<0||(!better&&(size<bestSize||(size===bestSize&&thermalTie(n,bestScore)<0)))){best=m;bestScore=n;bestSize=size;return true}return false};
+    // Small personal wardrobes: exact constrained search. Large catalogs: bounded
+    // beam followed by an exhaustive one-piece exchange to fix local blind spots.
+    if(pieceIds.length<=16){
+      const optional=pieceIds.filter(id=>!required.includes(id)).map(id=>bits.get(id));
+      const visit=(i,m,size)=>{consider(m,score(m),size);if(size>=budget)return;for(let j=i;j<optional.length;j++)visit(j+1,m|optional[j],size+1)};
+      visit(0,requiredMask,required.length);
+    }else{
+      for(let size=1;size<=budget;size++){
+        const top=[...buckets[size]].sort(rank).slice(0,24);
+        for(const [m,n] of top){
+          consider(m,n,size);
+          if(size===budget)continue;
+          for(const next of moves){const union=m|next;if(union===m||seen.has(union))continue;const count=size+pop(next&~m);if(count<=budget)add(union,count)}
+        }
+        buckets[size].clear();
       }
-      buckets[size].clear();
+      for(let pass=0;pass<7;pass++){
+        const prev=best,chosen=pieceIds.map(id=>bits.get(id)).filter(bit=>(prev&bit)!==0n&&(requiredMask&bit)===0n),other=pieceIds.map(id=>bits.get(id)).filter(bit=>(prev&bit)===0n);
+        for(const bit of chosen){const removed=prev&~bit;consider(removed,score(removed),pop(removed));for(const add of other){const m=removed|add;consider(m,score(m),pop(m))}}
+        if(pop(prev)<budget)for(const bit of other){const m=prev|bit;consider(m,score(m),pop(m))}
+        if(prev===best)break;
+      }
     }
     const ids=pieceIds.filter(id=>(best&bits.get(id))!==0n),selected=new Set(ids);
     const ready=uniqueEntries(rows.filter(e=>e.ids.every(id=>selected.has(id))));
@@ -476,16 +568,13 @@
     if(!t.climate||!t.purpose)return t;
     const required=uniqueIds([...pins,...t.packed,...t.worn]);
     const excluded=t.excluded.filter(id=>!required.includes(id));
-    const starter=suggestTravelBaseline({...t,excluded},st,7,required);
-    return setTravel({baseline:starter.ids,added:t.added.filter(id=>!starter.ids.includes(id)),excluded,mustPack:uniqueIds(pins),autoBaseline:true,baselineRevision:2});
+    const starter=suggestTravelBaseline({...t,excluded,autoBaseline:true},st,7,required);
+    return setTravel({baseline:starter.ids,added:t.added.filter(id=>!starter.ids.includes(id)),excluded,mustPack:uniqueIds(pins),autoBaseline:true,baselineRevision:3});
   }
   function ensureTravelBase(t=travel(),st=state()){
     if(t.mode!=='travel'||t.phase!=='packing'||!t.climate||!t.purpose)return t;
     if(!suitcaseIds(t).length&&!t.autoBaseline)return rebuildTravelBase(t,st);
-    if(t.autoBaseline&&t.baselineRevision<2&&t.climate==='warm'&&t.purpose!=='business'){
-      const hasShortLook=travelPlan(t,st).baseline.some(e=>e.ids.some(id=>pieceKind(piece(id))==='Shorts'));
-      return hasShortLook?setTravel({baselineRevision:2}):rebuildTravelBase(t,st);
-    }
+    if(t.autoBaseline&&t.baselineRevision<3&&t.climate==='warm'&&t.purpose!=='business')return rebuildTravelBase(t,st);
     return t;
   }
   function toggleTravelMustPack(id){
@@ -544,8 +633,8 @@
       excluded:exclude?uniqueIds([...t.excluded,id]):t.excluded,mustPack:t.mustPack.filter(p=>p!==id)});
   }
   function travelRestore(id){return setTravel({excluded:travel().excluded.filter(p=>p!==id)})}
-  function bestTravelEntry(id,t=travel(),st=state()){const packed=new Set(suitcaseIds(t)),blocked=new Set(t.excluded);return travelEntries(t,st).filter(e=>e.look.id===id&&!e.ids.some(p=>blocked.has(p))).sort((a,b)=>a.ids.filter(p=>!packed.has(p)).length-b.ids.filter(p=>!packed.has(p)).length||swapCount(a)-swapCount(b))[0]}
-  function travelAddLook(id){const l=look(id);if(!l)return travel();const t=travel(),st=state();
+  function bestTravelEntry(id,t=travel(),st=state()){const packed=new Set(suitcaseIds(t)),blocked=new Set(t.excluded);return travelEntries(t,st).filter(e=>e.look.id===id&&!e.ids.some(p=>blocked.has(p))).sort((a,b)=>a.ids.filter(p=>!packed.has(p)).length-b.ids.filter(p=>!packed.has(p)).length||Number(!!a.mix)-Number(!!b.mix)||swapCount(a)-swapCount(b))[0]}
+  function travelAddLook(id){const t=travel(),st=state();
     const entry=bestTravelEntry(id,t,st);
     if(!entry||entry.ids.some(p=>t.excluded.includes(p)))return t;
     return travelAdd(entry.ids,!t.baseline.length&&!t.added.length);

@@ -177,12 +177,13 @@
   }
   function travelResults(cards,travel){
     const opts={travel:travel.phase==='packing'?travel:null,travelMode:true};
-    if(ui.group==='all')return cards.length?`<div class="v5-grid">${cards.map(c=>card(c,opts)).join('')}</div>`:'';
+    const tile=c=>c.travelEntry?.mix?travelPlannerLook(c.travelEntry,{newLooks:[]}):card(c,opts);
+    if(ui.group==='all')return cards.length?`<div class="v5-grid">${cards.map(tile).join('')}</div>`:'';
     const groups=new Map();
     cards.forEach(c=>{if(!groups.has(c.group))groups.set(c.group,[]);groups.get(c.group).push(c)});
     const open=groups.get(ui.openGroup);
-    if(open)return`<div class="v5-pad"><button class="v5-link" type="button" data-action="group-back">‹ All groups</button></div><div class="v5-grid">${open.map(c=>card(c,opts)).join('')}</div>`;
-    return[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,list])=>`<section class="v5-favs v5-look-group"><div class="v5-row-head"><h3 class="v5-h3">${esc(name)} <span class="v5-count">${list.length} ${list.length===1?'look':'looks'}</span></h3><button class="v5-link" type="button" data-action="group-open" data-value="${esc(name)}" aria-label="View group: ${esc(name)}">View group</button></div><div class="v5-rail" aria-label="${esc(name)}" data-look-group="${esc(name)}">${list.map(c=>card(c,opts)).join('')}</div></section>`).join('');
+    if(open)return`<div class="v5-pad"><button class="v5-link" type="button" data-action="group-back">‹ All groups</button></div><div class="v5-grid">${open.map(tile).join('')}</div>`;
+    return[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0])).map(([name,list])=>`<section class="v5-favs v5-look-group"><div class="v5-row-head"><h3 class="v5-h3">${esc(name)} <span class="v5-count">${list.length} ${list.length===1?'look':'looks'}</span></h3><button class="v5-link" type="button" data-action="group-open" data-value="${esc(name)}" aria-label="View group: ${esc(name)}">View group</button></div><div class="v5-rail" aria-label="${esc(name)}" data-look-group="${esc(name)}">${list.map(tile).join('')}</div></section>`).join('');
   }
   function needsText(card){
     const m=card.missing;
@@ -240,6 +241,7 @@
   const shoeLabel=e=>shoeNote(e)?'<span class="travel-shoe-label">With your '+esc(shoeNote(e).toLowerCase())+'</span>':'';
   function travelPlannerLook(e,plan,near=false){
     const l=e.look,missing=e.missing||[],isNew=plan.newLooks.some(n=>n.key===e.key);
+    if(e.mix)return '<article class="travel-look"><div class="travel-look-picture travel-mix-picture" role="img" aria-label="'+esc(e.ids.map(id=>V.piece(id)?.name).join(', '))+'"><span class="travel-look-badge'+(near?' is-near':'')+'">'+(near?plural(missing.length,'piece')+' away':plan.preview?'Unlocks':isNew?'✓ New':'✓ Ready')+'</span>'+e.ids.map(id=>travelImg(id)).join('')+'</div><span class="travel-mix-label">Mix &amp; match</span><strong class="travel-look-name">'+esc(l.name)+'</strong>'+(near?'<button type="button" class="travel-action-secondary" data-action="travel-add-look" data-look="'+esc(l.id)+'">Add '+plural(missing.length,'piece')+'</button>':'')+'</article>';
     return '<article class="travel-look"><a class="travel-look-picture" href="'+esc(V.detailHref(l))+'" data-action="open-look"><img src="'+esc(l.image)+'" alt="'+esc(l.name)+'" loading="lazy"><span class="travel-look-badge'+(near?' is-near':'')+'">'+(near?plural(missing.length,'piece')+' away':plan.preview?'Unlocks':isNew?'✓ New':'✓ Ready')+'</span></a>'+shoeLabel(e)+'<strong class="travel-look-name">'+esc(l.name)+'</strong>'+
       (near?'<div class="travel-look-missing">'+missing.map(id=>travelImg(id)).join('')+'</div><button type="button" class="travel-action-secondary" data-action="travel-add-look" data-look="'+esc(l.id)+'">Add '+plural(missing.length,'piece')+'</button>':'')+'</article>';
   }
@@ -275,9 +277,9 @@
     const nearShown=(ui.travelAllNear?plan.near:near.slice(0,2));
     const top=heading+'<div class="travel-trip-line"><span>'+esc(prefs||'Set trip preferences')+'</span><button type="button" class="v5-link" data-action="travel-prefs" aria-expanded="'+(ui.travelPrefs||!hasPrefs)+ '">'+(ui.travelPrefs&&hasPrefs?'Done':'Edit')+'</button></div>'+
       V.travelTabs('planning')+(ui.travelPrefs||!hasPrefs?travelQuestions(t):'');
-    const alternatives=plan.ready.filter(e=>shoeNote(e)).length;
+    const alternatives=plan.ready.filter(e=>shoeNote(e)).length,mixes=plan.ready.filter(e=>e.mix).length;
     return top+
-      '<section class="travel-plan-summary" aria-live="polite"><span class="travel-kicker">'+(t.added.length?'YOUR TRAVEL PLAN':t.autoBaseline?'OPTIMIZED STARTING PLAN':'STARTING PLAN')+'</span><div><strong>'+plan.ids.length+'</strong><b> pieces </b><em>→</em> <strong>'+plan.ready.length+'</strong><b> looks</b></div><p>'+(t.added.length?'Started with '+plural(t.baseline.length,'piece')+' · '+plural(plan.baseline.length,'look'):alternatives?plural(alternatives,'look')+' with footwear alternatives':'Add a piece. Unlock more outfits.')+'</p></section>'+
+      '<section class="travel-plan-summary" aria-live="polite"><span class="travel-kicker">'+(t.added.length?'YOUR TRAVEL PLAN':t.autoBaseline?'OPTIMIZED STARTING PLAN':'STARTING PLAN')+'</span><div><strong>'+plan.ids.length+'</strong><b> pieces </b><em>→</em> <strong>'+plan.ready.length+'</strong><b> looks</b></div><p>'+(t.added.length?'Started with '+plural(t.baseline.length,'piece')+' · '+plural(plan.baseline.length,'look'):mixes?plural(plan.ready.length-mixes,'catalog look')+' · '+plural(mixes,'mix & match outfit'):alternatives?plural(alternatives,'look')+' with footwear alternatives':'Add a piece. Unlock more outfits.')+'</p></section>'+
       '<section class="travel-plan-section"><div class="travel-title"><h2>Starting pieces</h2>'+(hasPrefs?'<button class="v5-link" type="button" data-action="travel-picker" aria-expanded="'+ui.travelPicker+'">'+(ui.travelPicker?'Done':'Must-pack +')+'</button>':'')+'</div>'+
       (t.baseline.length?'<div class="travel-piece-grid">'+t.baseline.map(selectedTile).join('')+'</div>':'<p class="travel-note">'+(hasPrefs?'No complete outfits match your owned wardrobe and trip preferences.':'Set your trip preferences to generate the starting plan automatically.')+'</p>')+
       (hasPrefs&&!t.autoBaseline&&plan.ids.length?'<button class="travel-action-secondary travel-wide" type="button" data-action="travel-optimize-base">Optimize starting plan</button>':'')+
@@ -408,7 +410,7 @@
     if(travel.mode==='travel'){
       if(travel.phase==='packing')return travelPlanView(travel,st,heading);
       const plan=V.travelPlan(travel,st),dir=V.read('fitsTravelSort','reuse');
-      let cards=plan.ready.map(e=>({look:e.look,travelEntry:e,family:{looks:[e.look.id]},missing:[],swapCount:0,saved:!!st.saved[e.look.id],newBadge:'',group:ui.group==='all'?'':groupName(e.look)}));
+      let cards=plan.ready.map(e=>({look:e.look,travelEntry:e,family:{looks:[e.look.id]},missing:[],swapCount:0,saved:!e.mix&&!!st.saved[e.look.id],newBadge:'',group:ui.group==='all'?'':groupName(e.look)}));
       if(dir==='warmer'||dir==='colder')cards=V.sortByWarmth(cards,dir);
       return heading+travelingStyle(travel)+favRow(cards.filter(c=>c.saved))+
         '<div class="v5-row-head v5-pad v5-results-head"><h2 class="v5-h2">Available · '+cards.length+'</h2>'+viewControls(true)+'</div>'+

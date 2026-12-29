@@ -85,18 +85,18 @@ assert(travelRun.root.innerHTML.includes('Available · 3'));assert(travelRun.roo
 // Suggested starter captures a complete packable set and only modifies suitcase on acceptance.
 const startSeed={...seed,fitsTravelV1:JSON.stringify({mode:'travel',phase:'packing',purpose:'vacation',climate:'warm',travelStyles:['balanced'],baseline:[]})};
 const start=browser(startSeed),A=start.FITS_V5,proposal=A.suggestTravelBaseline();
-assert.equal(proposal.ids.length,7);assert.equal(proposal.ready.length,9);
-assert.equal(A.suitcaseIds().length,7);assert.equal(A.travelPlan().ready.length,9);
+assert.equal(proposal.ids.length,7);assert(proposal.ready.length>=9);
+assert.equal(A.suitcaseIds().length,7);assert.equal(A.travelPlan().ready.length,proposal.ready.length);
 assert(start.root.innerHTML.includes('OPTIMIZED STARTING PLAN'));
 assert(!start.root.innerHTML.includes('Use this plan'));assert(!start.root.innerHTML.includes('Choose my own'));assert(!start.root.innerHTML.includes('Choose essentials'));
-assert(!A.suitcaseIds().includes('white-linen-shirt'));
+// A revised optimum may already include the linen shirt; pin state is independent.
 start.click('travel-picker');assert(start.root.innerHTML.includes('Must-pack items'));
 start.click('travel-pick',{id:'white-linen-shirt'});
 assert(A.travel().mustPack.includes('white-linen-shirt'));assert(A.suitcaseIds().includes('white-linen-shirt'));
 assert(A.suitcaseIds().length<=7);assert(A.travelPlan().ready.length>0);
 const pinnedReload=browser({...startSeed,fitsTravelV1:start.storage.getItem('fitsTravelV1')});
 assert(pinnedReload.FITS_V5.travel().mustPack.includes('white-linen-shirt'));
-start.click('travel-pick',{id:'white-linen-shirt'});assert(!A.travel().mustPack.includes('white-linen-shirt'));assert.equal(A.travelPlan().ready.length,9);
+start.click('travel-pick',{id:'white-linen-shirt'});assert(!A.travel().mustPack.includes('white-linen-shirt'));assert.equal(A.travelPlan().ready.length,proposal.ready.length);
 const legacyWithPlan=browser({...startSeed,fitsTravelV1:JSON.stringify({...t,climate:'warm',purpose:'vacation'})});
 assert.equal(legacyWithPlan.FITS_V5.suitcaseIds().length,8);
 assert(legacyWithPlan.root.innerHTML.includes('Optimize starting plan'));
@@ -114,7 +114,7 @@ const unlocked=compact.FITS_V5.travelPlan().suggestions.find(x=>x.id==='beige-ch
 assert(unlocked.looks.every(e=>compact.root.innerHTML.includes(e.look.image)));
 compact.click('travel-unlock-toggle',{id:'beige-chinos'});assert(!compact.root.innerHTML.includes('travel-unlock-rail'));
 compact.click('travel-add',{id:'beige-chinos'});assert.equal(compact.FITS_V5.travelPlan().ready.length,9);
-console.log('New Travel: 5 pieces → 3 looks using 1 pair of sandals, 2 genuine alternatives, no duplicate counts, exclusions and rejected swaps respected, business/sharp/cold excluded, 7-piece starter → 9 actual looks, automatic start, must-pack constraints and expanded previews verified.');
+console.log('New Travel: 5 pieces → 3 looks using 1 pair of sandals, 2 genuine alternatives, no duplicate counts, exclusions and rejected swaps respected, business/sharp/cold excluded, 7-piece starter maximizes available and evidence-backed looks, automatic start, must-pack constraints and expanded previews verified.');
 
 const detail=browser(resortSeed,'detail','&look=look-132');
 assert(detail.root.innerHTML.includes('Ready with your travel footwear'));
@@ -127,7 +127,7 @@ console.log('Travel detail uses the packed shoe, not the pictured shoe, without 
 const oldWarm={mode:'travel',phase:'packing',climate:'warm',purpose:'vacation',travelStyles:['balanced'],autoBaseline:true,baseline:['white-tee','navy-polo','black-tee','beige-chinos','dark-denim','navy-trousers','white-leather-sneakers'],packed:['white-tee']};
 const warmUpgrade=browser({...startSeed,fitsTravelV1:JSON.stringify(oldWarm)}),WU=warmUpgrade.FITS_V5;
 const hasShortLook=(v,t=v.travel())=>v.travelPlan(t).ready.some(e=>e.ids.some(id=>v.pieceKind(v.piece(id))==='Shorts'));
-assert(hasShortLook(WU));assert(WU.travel().packed.includes('white-tee'));assert(WU.travel().baselineRevision===2);
+assert(hasShortLook(WU));assert(WU.travel().packed.includes('white-tee'));assert(WU.travel().baselineRevision===3);
 assert(hasShortLook(A));
 const noShorts=Object.fromEntries(first.FITS_DATA.pieces.map(p=>[p.id,A.pieceKind(p)==='Shorts'?'missing':'owned']));
 const noShortPlan=browser({...startSeed,fitsWardrobe:JSON.stringify(noShorts)});
@@ -138,3 +138,29 @@ const excludedShorts=first.FITS_DATA.pieces.filter(p=>A.pieceKind(p)==='Shorts')
 const exclusion=browser({...startSeed,fitsTravelV1:JSON.stringify({...oldWarm,autoBaseline:false,baseline:[],packed:[],excluded:excludedShorts})});
 assert(exclusion.FITS_V5.travelPlan().ready.length>0);assert(!hasShortLook(exclusion.FITS_V5));
 console.log('Warm leisure prioritizes a usable shorts outfit, retains packed items, falls back when shorts are not owned/excluded, and does not force shorts for business.');
+// Evidence-backed summer combinations: use actual colors, garment categories and shoe shape.
+// The three candidate shorts compete against identical tops, with no color preference constants.
+const candidates=['white-leather-sneakers','white-tee','navy-polo','light-blue-linen-shirt','olive-shorts','navy-tailored-shorts','khaki-shorts'];
+const candidateWardrobe=Object.fromEntries(first.FITS_DATA.pieces.map(p=>[p.id,candidates.includes(p.id)?'owned':'missing']));
+const candidate=browser({fitsWardrobe:JSON.stringify(candidateWardrobe),fitsTravelV1:JSON.stringify({...oldWarm,baseline:[],packed:[],mustPack:['white-leather-sneakers'],autoBaseline:false})});
+const M=candidate.FITS_V5,mt=M.travel(),common=candidates.slice(0,4);
+const compareShort=id=>M.travelPlan({...mt,autoBaseline:true,baseline:[...common,id]}).ready;
+const olive=compareShort('olive-shorts'),navy=compareShort('navy-tailored-shorts'),khaki=compareShort('khaki-shorts');
+assert.equal(olive.length,1);assert.equal(navy.length,3);assert.equal(khaki.length,3);
+assert(khaki.some(e=>e.mix&&e.ids.includes('light-blue-linen-shirt')));
+assert(navy.every(e=>e.ids.every(id=>candidateWardrobe[id]==='owned')));
+const limitedBase=M.suggestTravelBaseline({...mt,autoBaseline:true},M.state(),5,['white-leather-sneakers']);
+assert.equal(limitedBase.ready.length,4);assert(!limitedBase.ids.includes('olive-shorts'));
+const forced=M.suggestTravelBaseline({...mt,autoBaseline:true},M.state(),5,['white-leather-sneakers','olive-shorts']);
+assert(forced.ids.includes('olive-shorts'));assert(forced.ids.includes('white-leather-sneakers'));
+const rejectedMix=M.travelPlan({...mt,autoBaseline:true,baseline:[...common,'khaki-shorts'],excluded:['khaki-shorts']});
+assert(!rejectedMix.ready.some(e=>e.ids.includes('khaki-shorts')));
+const cardPage=browser({fitsWardrobe:JSON.stringify(candidateWardrobe),fitsTravelV1:JSON.stringify({...mt,autoBaseline:true,baseline:common,baselineRevision:3})});
+const CP=cardPage.FITS_V5;
+const addKhaki=CP.travelPlan().suggestions.find(e=>e.id==='khaki-shorts');assert(addKhaki.gain===3);
+cardPage.click('travel-unlock-toggle',{id:'khaki-shorts'});assert(cardPage.root.innerHTML.includes('Mix &amp; match'));
+assert(cardPage.root.innerHTML.includes('travel-mix-picture'));
+cardPage.click('travel-add',{id:'khaki-shorts'});assert(CP.travelPlan().ready.length===3);
+const mixTravel=browser({fitsWardrobe:JSON.stringify(candidateWardrobe),fitsTravelV1:JSON.stringify({...CP.travel(),phase:'traveling'})});
+assert(mixTravel.root.innerHTML.includes('Available · 3'));assert(mixTravel.root.innerHTML.includes('travel-mix-picture'));
+console.log('Objective comparison of identical tops: olive 1, navy 3, khaki 3. Exact small selection, required pins, exclusions, actual mixed garment thumbnails and packing/traveling views verified.');
