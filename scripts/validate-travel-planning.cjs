@@ -123,3 +123,18 @@ assert(detail.root.innerHTML.includes('Brown leather sandals'));
 assert.equal(JSON.parse(detail.storage.getItem('fitsWardrobe'))['brown-loafers'],'missing');
 assert(!JSON.parse(detail.storage.getItem('fitsTravelV1')).baseline.includes('brown-loafers'));
 console.log('Travel detail uses the packed shoe, not the pictured shoe, without altering ownership or linked swaps.');
+// Climate-first warm leisure: at least one genuine shorts outfit if possible.
+const oldWarm={mode:'travel',phase:'packing',climate:'warm',purpose:'vacation',travelStyles:['balanced'],autoBaseline:true,baseline:['white-tee','navy-polo','black-tee','beige-chinos','dark-denim','navy-trousers','white-leather-sneakers'],packed:['white-tee']};
+const warmUpgrade=browser({...startSeed,fitsTravelV1:JSON.stringify(oldWarm)}),WU=warmUpgrade.FITS_V5;
+const hasShortLook=(v,t=v.travel())=>v.travelPlan(t).ready.some(e=>e.ids.some(id=>v.pieceKind(v.piece(id))==='Shorts'));
+assert(hasShortLook(WU));assert(WU.travel().packed.includes('white-tee'));assert(WU.travel().baselineRevision===2);
+assert(hasShortLook(A));
+const noShorts=Object.fromEntries(first.FITS_DATA.pieces.map(p=>[p.id,A.pieceKind(p)==='Shorts'?'missing':'owned']));
+const noShortPlan=browser({...startSeed,fitsWardrobe:JSON.stringify(noShorts)});
+assert(noShortPlan.FITS_V5.travelPlan().ready.length>0);assert(!hasShortLook(noShortPlan.FITS_V5));
+const business=browser({...startSeed,fitsTravelV1:JSON.stringify({...oldWarm,autoBaseline:false,baseline:[],packed:[],purpose:'business'})});
+assert(business.FITS_V5.travelPlan().ready.length>0);assert(!hasShortLook(business.FITS_V5));
+const excludedShorts=first.FITS_DATA.pieces.filter(p=>A.pieceKind(p)==='Shorts').map(p=>p.id);
+const exclusion=browser({...startSeed,fitsTravelV1:JSON.stringify({...oldWarm,autoBaseline:false,baseline:[],packed:[],excluded:excludedShorts})});
+assert(exclusion.FITS_V5.travelPlan().ready.length>0);assert(!hasShortLook(exclusion.FITS_V5));
+console.log('Warm leisure prioritizes a usable shorts outfit, retains packed items, falls back when shorts are not owned/excluded, and does not force shorts for business.');

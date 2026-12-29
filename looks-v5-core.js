@@ -357,7 +357,7 @@
       (['relaxed','balanced','polished'].includes(saved.travelStyle)?[saved.travelStyle]:['balanced'])).filter(x=>['relaxed','balanced','polished'].includes(x));
     return {mode:!women&&saved.mode==='travel'?'travel':'everyday',phase:saved.phase==='traveling'?'traveling':'packing',
       climate:['warm','mild','cold'].includes(saved.climate)?saved.climate:'',purpose:['business','vacation','mixed'].includes(saved.purpose)?saved.purpose:'',
-      travelStyles:travelStyles.length?travelStyles:['balanced'],selected,baseline,added,excluded,worn,packed,autoBaseline:!!saved.autoBaseline,mustPack:uniqueIds(saved.mustPack).filter(id=>included.has(id))};
+      travelStyles:travelStyles.length?travelStyles:['balanced'],selected,baseline,added,excluded,worn,packed,autoBaseline:!!saved.autoBaseline,baselineRevision:Number(saved.baselineRevision)||0,mustPack:uniqueIds(saved.mustPack).filter(id=>included.has(id))};
   }
   function setTravel(patch){
     const next={...travel(),...patch};
@@ -435,26 +435,32 @@
     if(startingCache?.key===cacheKey)return startingCache.value;
     const excluded=new Set(t.excluded),rows=travelEntries(t,st).filter(e=>!e.ids.some(id=>excluded.has(id))&&e.ids.length<=budget);
     const pieceIds=[...new Set([...required,...rows.flatMap(e=>e.ids)])],bits=new Map(pieceIds.map((id,i)=>[id,1n<<BigInt(i)]));
-    const grouped=new Map(),unions=new Map();
+    const grouped=new Map(),unions=new Map(),warmLeisure=t.climate==='warm'&&t.purpose!=='business';
     for(const e of rows){
       const mask=e.ids.reduce((m,id)=>m|bits.get(id),0n);
-      if(!grouped.has(e.key))grouped.set(e.key,new Set());
-      grouped.get(e.key).add(mask);unions.set(mask,e.ids.length);
+      if(!grouped.has(e.key))grouped.set(e.key,{masks:new Set(),shorts:e.ids.some(id=>pieceKind(piece(id))==='Shorts'),warmth:warmth(e.look)});
+      grouped.get(e.key).masks.add(mask);unions.set(mask,e.ids.length);
     }
-    const groups=[...grouped.values()].map(s=>[...s]),moves=[...unions.keys()];
+    const groups=[...grouped.values()].map(g=>({...g,masks:[...g.masks]})),moves=[...unions.keys()];
     const pop=m=>{let n=0;while(m){m&=m-1n;n++}return n};
-    const score=m=>{let n=0;for(const variants of groups)if(variants.some(v=>(m&v)===v))n++;return n};
+    const score=m=>{let count=0,shorts=0,heat=0;for(const g of groups)if(g.masks.some(v=>(m&v)===v)){count++;if(g.shorts)shorts++;heat+=g.warmth}return {count,shorts,heat}};
+    // Warm leisure needs at least one genuinely wearable shorts outfit when possible.
+    // Within that constraint maximize distinct looks; then minimize the suitcase,
+    // prefer additional warm-weather options, and use actual catalog warmth as tie-break.
+    const climateFit=(a,b)=>warmLeisure?(Number(b.shorts>0)-Number(a.shorts>0)):0;
+    const thermalTie=(a,b)=>t.climate==='warm'?((warmLeisure?b.shorts-a.shorts:0)||a.heat-b.heat):t.climate==='cold'?b.heat-a.heat:0;
+    const compare=(a,b)=>climateFit(a,b)||b.count-a.count;
     const buckets=Array.from({length:budget+1},()=>new Map()),seen=new Set();
     const add=(m,size)=>{if(seen.has(m)||size>budget)return;seen.add(m);buckets[size].set(m,score(m))};
     const requiredMask=required.reduce((m,id)=>m|bits.get(id),0n);
     if(requiredMask)add(requiredMask,required.length);
     for(const [m] of unions){const union=m|requiredMask;add(union,pop(union))}
     let best=requiredMask,bestScore=score(requiredMask),bestSize=required.length;
-    const rank=(a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1);
+    const rank=(a,b)=>compare(a[1],b[1])||thermalTie(a[1],b[1])||(a[0]<b[0]?-1:1);
     for(let size=1;size<=budget;size++){
       const top=[...buckets[size]].sort(rank).slice(0,24);
       for(const [m,n] of top){
-        if(n>bestScore||(n===bestScore&&size<bestSize)){best=m;bestScore=n;bestSize=size}
+        const better=compare(n,bestScore);if(better<0||(!better&&(size<bestSize||(size===bestSize&&thermalTie(n,bestScore)<0)))){best=m;bestScore=n;bestSize=size}
         if(size===budget)continue;
         for(const next of moves){const union=m|next;if(union===m||seen.has(union))continue;const count=size+pop(next&~m);if(count<=budget)add(union,count)}
       }
@@ -471,10 +477,16 @@
     const required=uniqueIds([...pins,...t.packed,...t.worn]);
     const excluded=t.excluded.filter(id=>!required.includes(id));
     const starter=suggestTravelBaseline({...t,excluded},st,7,required);
-    return setTravel({baseline:starter.ids,added:t.added.filter(id=>!starter.ids.includes(id)),excluded,mustPack:uniqueIds(pins),autoBaseline:true});
+    return setTravel({baseline:starter.ids,added:t.added.filter(id=>!starter.ids.includes(id)),excluded,mustPack:uniqueIds(pins),autoBaseline:true,baselineRevision:2});
   }
   function ensureTravelBase(t=travel(),st=state()){
-    return t.mode==='travel'&&t.phase==='packing'&&t.climate&&t.purpose&&!t.autoBaseline&&!suitcaseIds(t).length?rebuildTravelBase(t,st):t;
+    if(t.mode!=='travel'||t.phase!=='packing'||!t.climate||!t.purpose)return t;
+    if(!suitcaseIds(t).length&&!t.autoBaseline)return rebuildTravelBase(t,st);
+    if(t.autoBaseline&&t.baselineRevision<2&&t.climate==='warm'&&t.purpose!=='business'){
+      const hasShortLook=travelPlan(t,st).baseline.some(e=>e.ids.some(id=>pieceKind(piece(id))==='Shorts'));
+      return hasShortLook?setTravel({baselineRevision:2}):rebuildTravelBase(t,st);
+    }
+    return t;
   }
   function toggleTravelMustPack(id){
     const t=travel(),st=state();if(!piece(id)||!owned(id,st))return t;
@@ -571,7 +583,7 @@
         dialog.querySelector('[data-trip-close]').addEventListener('click',()=>dialog.close());
         dialog.addEventListener('close',()=>{
           const choice=dialog.returnValue;dialog.remove();
-          if(choice==='reset')setTravel({mode:'everyday',phase:'packing',selected:[],baseline:[],added:[],excluded:[],packed:[],worn:[],autoBaseline:false,mustPack:[]});
+          if(choice==='reset')setTravel({mode:'everyday',phase:'packing',selected:[],baseline:[],added:[],excluded:[],packed:[],worn:[],autoBaseline:false,baselineRevision:0,mustPack:[]});
           else if(choice==='keep')setTravel({mode:'everyday'});
           else return;
           window.dispatchEvent(new CustomEvent('fitstravelchange'));
