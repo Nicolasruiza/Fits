@@ -250,10 +250,10 @@
     const selected=new Set(t.mustPack),hidden=new Set(V.read('fitsHiddenPieces',[]));
     const pieces=(D.pieces||[]).filter(p=>V.owned(p.id,st)&&!hidden.has(p.id))
       .sort((a,b)=>Number(selected.has(b.id))-Number(selected.has(a.id))||V.pieceKind(a).localeCompare(V.pieceKind(b))||a.name.localeCompare(b.name));
-    return '<section class="travel-editor" aria-label="Must-pack items"><div class="travel-title"><h3>Must-pack items</h3><button type="button" class="v5-link" data-action="travel-picker">Done</button></div><input type="search" id="travel-search" aria-label="Search owned wardrobe" placeholder="Search your wardrobe" value="'+esc(ui.travelQuery)+'"><div class="travel-piece-grid">'+pieces.map(p=>{
+    return '<section class="travel-editor" aria-label="Choose pieces manually"><div class="travel-title"><h3>Choose pieces manually</h3></div><input type="search" id="travel-search" aria-label="Search owned wardrobe" placeholder="Search your wardrobe" value="'+esc(ui.travelQuery)+'"><div class="travel-piece-grid">'+pieces.map(p=>{
       const on=selected.has(p.id),matches=(p.name+' '+V.pieceKind(p)).toLowerCase().includes(ui.travelQuery.toLowerCase());
       return '<button type="button" class="travel-piece-tile" data-travel-search="'+esc((p.name+' '+V.pieceKind(p)).toLowerCase())+'" data-action="travel-pick" data-id="'+esc(p.id)+'" aria-pressed="'+on+'" '+(matches?'':'hidden')+'><span class="travel-piece-photo">'+travelImg(p.id)+'<span class="travel-check '+(on?'is-on':'')+'">'+(on?'✓':'+')+'</span></span><strong>'+esc(p.name)+'</strong></button>';
-    }).join('')+'</div><p class="travel-note">Pin a special item and we’ll optimize the other pieces around it.</p></section>';
+    }).join('')+'</div><p class="travel-note">Pinned pieces stay in your plan. FITS optimizes the rest.</p></section>';
   }
   function travelPlanView(t,st,heading){
     t=V.ensureTravelBase(t,st);
@@ -264,7 +264,7 @@
     const selectedTile=id=>{
       const p=V.piece(id);if(!p)return '';
       const loss=plan.losses(id),uses=plan.uses(id),missing=!V.owned(id,st);
-      return '<div class="travel-piece-tile"><button class="travel-piece-photo" type="button" data-action="travel-remove" data-id="'+esc(id)+'" title="'+esc(plural(loss,'look')+' lost if removed')+'" aria-label="'+esc('Remove '+p.name+'; '+plural(loss,'look')+' lost')+'">'+travelImg(id)+'<span class="travel-check is-on" title="Remove">✓</span></button><strong>'+esc(p.name)+'</strong><small>'+ (missing?'Ownership changed':(t.mustPack.includes(id)?'Must-pack · ':'')+plural(uses,'look'))+'</small></div>';
+      return '<div class="travel-piece-tile"><button class="travel-piece-photo" type="button" data-action="travel-remove" data-id="'+esc(id)+'" title="'+esc(plural(loss,'look')+' lost if removed')+'" aria-label="'+esc('Remove '+p.name+'; '+plural(loss,'look')+' lost')+'">'+travelImg(id)+'<span class="travel-check is-on" title="Remove">✓</span></button><strong>'+esc(p.name)+'</strong><small>'+ (missing?'Ownership changed':(t.mustPack.includes(id)?'Pinned · ':'')+plural(uses,'look'))+'</small></div>';
     };
     const suggestion=x=>{
       const p=V.piece(x.id),open=!!ui.travelExpanded[x.id];
@@ -280,7 +280,7 @@
     const alternatives=plan.ready.filter(e=>shoeNote(e)).length,mixes=plan.ready.filter(e=>e.mix).length;
     return top+
       '<section class="travel-plan-summary" aria-live="polite"><span class="travel-kicker">'+(t.added.length?'YOUR TRAVEL PLAN':t.autoBaseline?'OPTIMIZED STARTING PLAN':'STARTING PLAN')+'</span><div><strong>'+plan.ids.length+'</strong><b> pieces </b><em>→</em> <strong>'+plan.ready.length+'</strong><b> looks</b></div><p>'+(t.added.length?'Started with '+plural(t.baseline.length,'piece')+' · '+plural(plan.baseline.length,'look'):mixes?plural(plan.ready.length-mixes,'catalog look')+' · '+plural(mixes,'mix & match outfit'):alternatives?plural(alternatives,'look')+' with footwear alternatives':'Add a piece. Unlock more outfits.')+'</p></section>'+
-      '<section class="travel-plan-section"><div class="travel-title"><h2>Starting pieces</h2>'+(hasPrefs?'<button class="v5-link" type="button" data-action="travel-picker" aria-expanded="'+ui.travelPicker+'">'+(ui.travelPicker?'Done':'Must-pack +')+'</button>':'')+'</div>'+
+      '<section class="travel-plan-section"><div class="travel-title"><h2>Starting pieces</h2>'+(hasPrefs?'<button class="travel-manual-btn" type="button" data-action="travel-picker" aria-expanded="'+ui.travelPicker+'">'+(ui.travelPicker?'Done':'<span aria-hidden="true">+</span> Add manually'+(t.mustPack.length?' <span class="travel-pin-count" aria-label="'+t.mustPack.length+' pinned">'+t.mustPack.length+'</span>':''))+'</button>':'')+'</div>'+
       (t.baseline.length?'<div class="travel-piece-grid">'+t.baseline.map(selectedTile).join('')+'</div>':'<p class="travel-note">'+(hasPrefs?'No complete outfits match your owned wardrobe and trip preferences.':'Set your trip preferences to generate the starting plan automatically.')+'</p>')+
       (hasPrefs&&!t.autoBaseline&&plan.ids.length?'<button class="travel-action-secondary travel-wide" type="button" data-action="travel-optimize-base">Optimize starting plan</button>':'')+
       travelPlanPicker(t,plan,st)+'</section>'+

@@ -486,3 +486,8 @@ svg{display:block}
 .travel-mix-picture>img{object-fit:contain;min-height:0;min-width:0}
 .travel-mix-picture>img:last-child{grid-column:1/-1}
 .travel-mix-label{font-size:10px;color:var(--v5-green);font-weight:700}
+
+/* Manual starting pieces are a visible secondary action alongside the automatic plan. */
+.travel-manual-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:36px;flex-shrink:0;border:1px solid #d3e4da;background:#eaf3ed;color:var(--v5-green);padding:7px 11px;border-radius:999px;font:inherit;font-size:12px;font-weight:750;line-height:1.15;white-space:nowrap}
+.travel-manual-btn>span:first-child{font-size:17px;line-height:1;font-weight:700}
+.travel-manual-btn>.travel-pin-count{font-size:10px;min-width:17px;height:17px;line-height:17px;display:inline-block;text-align:center;background:var(--v5-green);color:white;border-radius:50%}

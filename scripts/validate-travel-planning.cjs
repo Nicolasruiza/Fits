@@ -87,10 +87,10 @@ const startSeed={...seed,fitsTravelV1:JSON.stringify({mode:'travel',phase:'packi
 const start=browser(startSeed),A=start.FITS_V5,proposal=A.suggestTravelBaseline();
 assert.equal(proposal.ids.length,7);assert(proposal.ready.length>=9);
 assert.equal(A.suitcaseIds().length,7);assert.equal(A.travelPlan().ready.length,proposal.ready.length);
-assert(start.root.innerHTML.includes('OPTIMIZED STARTING PLAN'));
+assert(start.root.innerHTML.includes('OPTIMIZED STARTING PLAN'));assert(start.root.innerHTML.includes('Add manually'));assert(start.root.innerHTML.includes('travel-manual-btn'));
 assert(!start.root.innerHTML.includes('Use this plan'));assert(!start.root.innerHTML.includes('Choose my own'));assert(!start.root.innerHTML.includes('Choose essentials'));
 // A revised optimum may already include the linen shirt; pin state is independent.
-start.click('travel-picker');assert(start.root.innerHTML.includes('Must-pack items'));
+start.click('travel-picker');assert(start.root.innerHTML.includes('Choose pieces manually'));
 start.click('travel-pick',{id:'white-linen-shirt'});
 assert(A.travel().mustPack.includes('white-linen-shirt'));assert(A.suitcaseIds().includes('white-linen-shirt'));
 assert(A.suitcaseIds().length<=7);assert(A.travelPlan().ready.length>0);
